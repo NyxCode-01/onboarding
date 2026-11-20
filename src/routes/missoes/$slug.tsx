@@ -30,13 +30,21 @@ import {
 } from "@/lib/missoes";
 
 const REPO_ESTUDOS = "https://github.com/Unidunedev/estudos";
-const EXTENSOES: Record<LinguagemMissao, string> = { c: ".c", python: ".py", java: ".java" };
+const EXTENSOES: Record<LinguagemMissao, string> = {
+  c: ".c",
+  python: ".py",
+  java: ".java",
+  javascript: ".js",
+  typescript: ".ts",
+  dart: ".dart",
+  go: ".go",
+};
 
 export const Route = createFileRoute("/missoes/$slug")({
   head: () =>
     pageHead(
       "Uma missão para resolver",
-      "Escolha uma missão e aprenda a planejar sua solução em C, Python ou Java no Desafio 2.",
+      "Escolha uma missão e aprenda a planejar sua solução no Desafio 2, na linguagem que você está estudando.",
     ),
   component: DetalhesDaMissao,
 });
@@ -187,8 +195,7 @@ function DetalhesDaMissao() {
               </div>
             ) : (
               <p className="mis-linguagem-placeholder">
-                ☕ Escolha C, Python ou Java para descobrir como começar sem receber a solução
-                pronta.
+                ☕ Escolha uma linguagem para descobrir como começar sem receber a solução pronta.
               </p>
             )}
           </section>
@@ -357,7 +364,7 @@ function DetalhesDaMissao() {
             </button>
             {!escolhas.linguagem && (
               <p className="mis-passo-aguardando">
-                Escolha C, Python ou Java nesta página para continuar.
+                Escolha uma linguagem nesta página para continuar.
               </p>
             )}
             {escolhida && (

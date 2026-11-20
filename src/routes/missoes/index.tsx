@@ -49,11 +49,28 @@ const NOMES_LINGUAGENS: Record<LinguagemMissao, string> = {
   c: "C",
   python: "Python",
   java: "Java",
+  javascript: "JavaScript",
+  typescript: "TypeScript",
+  dart: "Dart",
+  go: "Go",
 };
 const DICAS_LINGUAGEM: Record<LinguagemMissao, string> = {
   c: "Para praticar lógica, variáveis, condições e, aos poucos, funções e structs.",
   python: "Para experimentar ideias com uma sintaxe acolhedora, listas e funções.",
   java: "Para desenvolver sua lógica e começar a organizar programas em classes.",
+  javascript: "Para quem quer web: a linguagem que roda em todo navegador e no Node.js.",
+  typescript: "JavaScript com tipos: os erros aparecem no editor antes de rodar.",
+  dart: "A linguagem do Flutter, para quem sonha com apps de celular.",
+  go: "Simples e rápida, muito usada em back-end e infraestrutura.",
+};
+const SIMBOLOS_LINGUAGEM: Record<LinguagemMissao, string> = {
+  c: "{ }",
+  python: "py",
+  java: "J",
+  javascript: "JS",
+  typescript: "TS",
+  dart: "◆",
+  go: "Go",
 };
 
 function MissoesDaComunidade() {
@@ -208,7 +225,7 @@ function MissoesDaComunidade() {
                   </h2>
                   <p>
                     Encontre uma história, conheça quem precisa da sua ajuda e resolva um problema
-                    com C, Python ou Java.
+                    na linguagem que você está estudando.
                   </p>
                   <div className="mis-portal-detalhes">
                     <span>5 histórias para descobrir</span>
@@ -388,7 +405,7 @@ function MissoesDaComunidade() {
                   onClick={() => guardar({ linguagem: opcao.id })}
                 >
                   <span className="mis-cinema-linguagem-simbolo">
-                    {opcao.id === "c" ? "{ }" : opcao.id === "python" ? "py" : "J"}
+                    {SIMBOLOS_LINGUAGEM[opcao.id]}
                   </span>
                   <span>
                     <strong>{opcao.nome}</strong>

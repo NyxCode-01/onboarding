@@ -9,6 +9,10 @@ const PASTAS: Record<string, string> = {
   c: "linguagens/c",
   python: "linguagens/python",
   java: "linguagens/java",
+  javascript: "linguagens/javascript",
+  typescript: "linguagens/typescript",
+  dart: "linguagens/dart",
+  go: "linguagens/go",
 };
 function existeAula(trilha: string, slug: string) {
   const pasta = resolve(__dirname, "../../estudos/conteudo", PASTAS[trilha] ?? trilha);
