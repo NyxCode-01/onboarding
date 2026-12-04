@@ -67,7 +67,7 @@ export function EntradaGitHub({ onInscrever }: { onInscrever: (github?: string) 
         </div>
         <div className="entrada-membro-acoes">
           <Link to="/jornada" className="entrada-botao">
-            Minha jornada <ArrowRight size={16} aria-hidden="true" />
+            Meu cantinho <ArrowRight size={16} aria-hidden="true" />
           </Link>
           <button type="button" className="entrada-link" onClick={sair}>
             Não é você?

@@ -48,6 +48,27 @@ export const NOME_DO_ESTILO: Record<Estilo, string> = {
   terminal: "Terminal",
   brutalismo: "Brutalismo",
 };
+// "Posso ajudar com" e "Quero aprender" (opcionais no card). Lista fechada para a combinação
+// entre quem ajuda e quem quer aprender funcionar. Mantenha igual em scripts/validar-membros.mjs.
+export const TEMAS = [
+  "Git e GitHub",
+  "Lógica",
+  "C",
+  "Python",
+  "Java",
+  "JavaScript",
+  "TypeScript",
+  "Dart e Flutter",
+  "Go",
+  "HTML e CSS",
+  "React",
+  "Banco de dados",
+  "Design e Figma",
+  "Testes",
+  "Linux e terminal",
+  "Inglês",
+] as const;
+export type Tema = (typeof TEMAS)[number];
 // Avatar: link https:// (DiceBear, GitHub...) ou um dos arquivos de public/avatares/
 const LOCAL_AVATAR = /^\/avatares\/[a-z]+\/\d{2}\.svg$/;
 export function isValidAvatar(value: string) {
@@ -90,14 +111,22 @@ export const registrationSchema = profileSchema
       });
   });
 export type Registration = z.infer<typeof registrationSchema>;
-/** O card público. `estilo` é o voto no design do projeto; cards antigos não têm. */
+/**
+ * O card público. `estilo` é o voto no design do projeto; cards antigos não têm.
+ * `ajudo` e `aprendendo` são opcionais: a pessoa acrescenta no próprio card por PR.
+ */
 export type Member = z.infer<typeof profileSchema> & {
   entrouEm: string;
   estilo?: Estilo | undefined;
+  ajudo?: Tema[] | undefined;
+  aprendendo?: Tema[] | undefined;
 };
+const temas = z.array(z.enum(TEMAS)).max(5).optional();
 const memberSchema = profileSchema.extend({
   entrouEm: z.string(),
   estilo: z.enum(ESTILOS).optional(),
+  ajudo: temas,
+  aprendendo: temas,
 });
 export function makePassport(data: Registration, date: string): Member {
   const { github, nome, avatar, periodo, areas, frase } = data;
