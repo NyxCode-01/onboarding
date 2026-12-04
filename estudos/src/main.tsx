@@ -15,6 +15,7 @@ import { PaginaTrilha } from "./pages/trilha";
 import { PaginaAula } from "./pages/aula";
 import { NaoEncontrada } from "./pages/nao-encontrada";
 import { buscarTrilha } from "./catalogo";
+import { registrarRecuperacaoDeModulo } from "./recuperar-modulo";
 import "./estudos.css";
 import "./memoria.css";
 import "./trilhas-novas.css";
@@ -23,6 +24,8 @@ import "./components/mini-player.css";
 import "./components/pomodoro.css";
 import "./cantinho/cantinho.css";
 import "./cantinho/ambientes.css";
+
+registrarRecuperacaoDeModulo();
 
 const raiz = createRootRoute({
   component: () => (

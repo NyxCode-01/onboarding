@@ -1,0 +1,3 @@
+# Revalidar o HTML, inclusive nas rotas atendidas pelo fallback da SPA.
+/*
+  Cache-Control: no-cache
