@@ -88,6 +88,110 @@ const POR_LINGUAGEM: Record<LinguagemMissao, Record<Tema, Aula>> = {
     funcoes: { trilha: "java", slug: "metodos", titulo: "Java · Métodos" },
     registros: { trilha: "java", slug: "classes-e-objetos", titulo: "Java · Classes e objetos" },
   },
+  javascript: {
+    variaveis: {
+      trilha: "javascript",
+      slug: "primeiros-passos",
+      titulo: "JavaScript · Primeiros passos",
+    },
+    operacoes: {
+      trilha: "javascript",
+      slug: "primeiros-passos",
+      titulo: "JavaScript · Primeiros passos",
+    },
+    condicionais: {
+      trilha: "javascript",
+      slug: "decisoes-e-repeticoes",
+      titulo: "JavaScript · Decisões e repetições",
+    },
+    repeticao: {
+      trilha: "javascript",
+      slug: "decisoes-e-repeticoes",
+      titulo: "JavaScript · Decisões e repetições",
+    },
+    colecoes: {
+      trilha: "javascript",
+      slug: "arrays-e-objetos",
+      titulo: "JavaScript · Arrays e objetos",
+    },
+    funcoes: { trilha: "javascript", slug: "funcoes", titulo: "JavaScript · Funções" },
+    registros: {
+      trilha: "javascript",
+      slug: "arrays-e-objetos",
+      titulo: "JavaScript · Arrays e objetos",
+    },
+  },
+  typescript: {
+    variaveis: {
+      trilha: "typescript",
+      slug: "por-que-typescript",
+      titulo: "TypeScript · Por que TypeScript?",
+    },
+    operacoes: {
+      trilha: "typescript",
+      slug: "tipos-basicos-e-funcoes",
+      titulo: "TypeScript · Tipos básicos e funções",
+    },
+    condicionais: {
+      trilha: "javascript",
+      slug: "decisoes-e-repeticoes",
+      titulo: "JavaScript · Decisões e repetições",
+    },
+    repeticao: {
+      trilha: "javascript",
+      slug: "decisoes-e-repeticoes",
+      titulo: "JavaScript · Decisões e repetições",
+    },
+    colecoes: {
+      trilha: "javascript",
+      slug: "arrays-e-objetos",
+      titulo: "JavaScript · Arrays e objetos",
+    },
+    funcoes: {
+      trilha: "typescript",
+      slug: "tipos-basicos-e-funcoes",
+      titulo: "TypeScript · Tipos básicos e funções",
+    },
+    registros: {
+      trilha: "typescript",
+      slug: "interfaces-e-types",
+      titulo: "TypeScript · Interfaces e types",
+    },
+  },
+  dart: {
+    variaveis: { trilha: "dart", slug: "primeiros-passos", titulo: "Dart · Primeiros passos" },
+    operacoes: { trilha: "dart", slug: "primeiros-passos", titulo: "Dart · Primeiros passos" },
+    condicionais: {
+      trilha: "dart",
+      slug: "decisoes-e-repeticoes",
+      titulo: "Dart · Decisões e repetições",
+    },
+    repeticao: {
+      trilha: "dart",
+      slug: "decisoes-e-repeticoes",
+      titulo: "Dart · Decisões e repetições",
+    },
+    colecoes: { trilha: "dart", slug: "listas-e-mapas", titulo: "Dart · Listas e mapas" },
+    funcoes: { trilha: "dart", slug: "funcoes", titulo: "Dart · Funções" },
+    registros: { trilha: "dart", slug: "classes-e-objetos", titulo: "Dart · Classes e objetos" },
+  },
+  go: {
+    variaveis: { trilha: "go", slug: "primeiros-passos", titulo: "Go · Primeiros passos" },
+    operacoes: { trilha: "go", slug: "primeiros-passos", titulo: "Go · Primeiros passos" },
+    condicionais: {
+      trilha: "go",
+      slug: "decisoes-e-repeticoes",
+      titulo: "Go · Decisões e repetições",
+    },
+    repeticao: {
+      trilha: "go",
+      slug: "decisoes-e-repeticoes",
+      titulo: "Go · Decisões e repetições",
+    },
+    colecoes: { trilha: "go", slug: "slices-e-maps", titulo: "Go · Slices e maps" },
+    funcoes: { trilha: "go", slug: "funcoes-e-erros", titulo: "Go · Funções e erros" },
+    registros: { trilha: "go", slug: "structs-e-interfaces", titulo: "Go · Structs e interfaces" },
+  },
 };
 
 /** Traduz o texto livre dos conceitos da missão para um tema de estudo. */

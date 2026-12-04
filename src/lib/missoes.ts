@@ -4,6 +4,10 @@ export const LINGUAGENS_MISSAO = [
   { id: "c", nome: "C", trilha: "c" },
   { id: "python", nome: "Python", trilha: "python" },
   { id: "java", nome: "Java", trilha: "java" },
+  { id: "javascript", nome: "JavaScript", trilha: "javascript" },
+  { id: "typescript", nome: "TypeScript", trilha: "typescript" },
+  { id: "dart", nome: "Dart", trilha: "dart" },
+  { id: "go", nome: "Go", trilha: "go" },
 ] as const;
 
 export type LinguagemMissao = (typeof LINGUAGENS_MISSAO)[number]["id"];
@@ -84,7 +88,7 @@ export const MISSOES: Missao[] = [
     historia:
       "O abrigo Patinhas Felizes recebeu novos moradores. As fichas estão misturadas, e ninguém consegue encontrar rapidamente um animal para adoção.",
     objetivo:
-      "Crie um cadastro de animais com nome, espécie e idade. Use classes em Python ou Java e structs em C para organizar os registros.",
+      "Crie um cadastro de animais com nome, espécie e idade. Use classes (em Python, Java, JavaScript, TypeScript ou Dart) ou structs (em C e Go) para organizar os registros.",
     areas: ["Back-end", "Mobile", "Banco de Dados"],
     nivel: "Modelando dados",
     conceitos: ["registros", "classes ou structs", "coleções", "busca"],

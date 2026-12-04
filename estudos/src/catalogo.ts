@@ -622,13 +622,6 @@ export const TRILHAS: Trilha[] = [
     emoji: "🥤",
     frase: "Está em todo lugar, todo mundo já tomou e, de vez em quando, dá um susto.",
     linguagem: "javascript",
-    pratica: {
-      titulo: "Exercícios com correção",
-      texto:
-        "A trilha de JavaScript do Exercism é gratuita, roda no navegador e tem mentoria voluntária. Resolva sem IA e compare depois.",
-      url: "https://exercism.org/tracks/javascript",
-      rotulo: "Abrir o Exercism",
-    },
     documentacao: [
       {
         titulo: "Guia de JavaScript da MDN",
@@ -710,13 +703,6 @@ export const TRILHAS: Trilha[] = [
     emoji: "🥤",
     frase: "A mesma cola, agora com a tabela nutricional no rótulo.",
     linguagem: "typescript",
-    pratica: {
-      titulo: "Exercícios com correção",
-      texto:
-        "A trilha de TypeScript do Exercism é gratuita e roda no navegador. Resolva sem IA e compare depois.",
-      url: "https://exercism.org/tracks/typescript",
-      rotulo: "Abrir o Exercism",
-    },
     documentacao: [
       {
         titulo: "The TypeScript Handbook",
@@ -784,13 +770,6 @@ export const TRILHAS: Trilha[] = [
     emoji: "🥤",
     frase: "Tudo batido num copo só: um código, apps para várias telas.",
     linguagem: "dart",
-    pratica: {
-      titulo: "Exercícios com correção",
-      texto:
-        "A trilha de Dart do Exercism é gratuita e roda no navegador. Depois, o codelab oficial do Flutter monta um app inteiro.",
-      url: "https://exercism.org/tracks/dart",
-      rotulo: "Abrir o Exercism",
-    },
     documentacao: [
       {
         titulo: "A linguagem Dart (dart.dev)",
@@ -872,13 +851,6 @@ export const TRILHAS: Trilha[] = [
     emoji: "⚡",
     frase: "Leve, rápido e feito para aguentar muita coisa ao mesmo tempo.",
     linguagem: "go",
-    pratica: {
-      titulo: "Exercícios com correção",
-      texto:
-        "A trilha de Go do Exercism é gratuita, roda no navegador e tem mentoria voluntária. Resolva sem IA e compare depois.",
-      url: "https://exercism.org/tracks/go",
-      rotulo: "Abrir o Exercism",
-    },
     documentacao: [
       {
         titulo: "A Tour of Go",

@@ -48,14 +48,23 @@ describe("Missões da Comunidade — Desafio 2", () => {
     }
   });
 
-  it("libera somente as três linguagens que estão no Café de Estudos", () => {
-    expect(LINGUAGENS_MISSAO.map((linguagem) => linguagem.id)).toEqual(["c", "python", "java"]);
-    expect(eLinguagemMissao("javascript")).toBe(false);
+  it("libera as linguagens que têm trilha no Café de Estudos", () => {
+    expect(LINGUAGENS_MISSAO.map((linguagem) => linguagem.id)).toEqual([
+      "c",
+      "python",
+      "java",
+      "javascript",
+      "typescript",
+      "dart",
+      "go",
+    ]);
+    expect(eLinguagemMissao("javascript")).toBe(true);
+    expect(eLinguagemMissao("kotlin")).toBe(false);
     expect(eLinguagemMissao("java")).toBe(true);
     expect(procurarMissao("missao-inexistente")).toBeUndefined();
   });
 
-  it("oferece pistas para todas as missões em C Python e Java sem entregar código", () => {
+  it("oferece pistas para todas as missões em todas as linguagens sem entregar código", () => {
     for (const missao of MISSOES) {
       for (const linguagem of LINGUAGENS_MISSAO) {
         const guia = orientacaoDaMissao(missao.id, linguagem.id);
@@ -66,6 +75,7 @@ describe("Missões da Comunidade — Desafio 2", () => {
       }
     }
     expect(orientacaoDaMissao("castelo", "c").descricao).toContain("C não tem classes");
+    expect(orientacaoDaMissao("castelo", "go").descricao).toContain("não há classes");
   });
 
   it("usa a área como sugestão sem ocultar nenhuma das missões", () => {
@@ -82,9 +92,9 @@ describe("Missões da Comunidade — Desafio 2", () => {
   it("guarda apenas valores válidos e descarta uma linguagem ainda não lançada", () => {
     expect(eAreaMissao("Mobile")).toBe(true);
     expect(eAreaMissao("astronauta")).toBe(false);
-    expect(
-      normalizarEscolhas({ area: "astronauta", linguagem: "javascript", missaoId: "x" }),
-    ).toEqual(ESCOLHAS_INICIAIS);
+    expect(normalizarEscolhas({ area: "astronauta", linguagem: "kotlin", missaoId: "x" })).toEqual(
+      ESCOLHAS_INICIAIS,
+    );
   });
 
   it("persiste e recupera a escolha local sem servidor", () => {

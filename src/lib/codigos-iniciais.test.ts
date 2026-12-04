@@ -4,7 +4,7 @@ import { codigoInicialDaMissao } from "./codigos-iniciais";
 import { LINGUAGENS_MISSAO, MISSOES, missoesEmCartaz } from "./missoes";
 
 describe("Códigos de partida das missões", () => {
-  it("fornece um começo copiável em C, Python e Java para todas as missões", () => {
+  it("fornece um começo copiável em todas as linguagens para todas as missões", () => {
     for (const missao of MISSOES) {
       for (const linguagem of LINGUAGENS_MISSAO) {
         const codigo = codigoInicialDaMissao(missao.id, linguagem.id);
@@ -37,6 +37,14 @@ describe("Códigos de partida das missões", () => {
     expect(codigoInicialDaMissao("castelo", "python")).toContain(
       "quantidade_de_itens = int(input())",
     );
+  });
+
+  it("lê a entrada do jeito de cada linguagem nova", () => {
+    expect(codigoInicialDaMissao("gatinho", "javascript")).toContain('require("node:fs")');
+    expect(codigoInicialDaMissao("gatinho", "typescript")).toContain("number[]");
+    expect(codigoInicialDaMissao("nave", "dart")).toContain("double.parse");
+    expect(codigoInicialDaMissao("cafeteria", "go")).toContain("fmt.Scan(&cafes, &bolos, &chas)");
+    expect(codigoInicialDaMissao("abrigo", "go")).toContain("bufio.NewScanner");
   });
 
   it("usa uma classe Java sem public para não exigir Main.java como nome do arquivo", () => {
