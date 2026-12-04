@@ -196,23 +196,199 @@
 }
 .ct-passaporte-foto {
   display: grid;
+  align-content: start;
   justify-items: center;
-  gap: 10px;
+  gap: 12px;
 }
 .ct-passaporte-foto .ct-avatar {
   border-radius: 14px;
   border: 4px solid white;
   box-shadow: 0 6px 16px oklch(0.35 0.05 45 / 0.18);
 }
-.ct-passaporte-estilo {
-  /* reaproveita as cores das faixas do mural */
-  padding: 3px 9px;
-  border-radius: 999px;
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+/* Selo do voto: uma etiqueta no estilo que a pessoa votou, com o "clima" dele animado ao fundo. */
+.ct-voto {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  justify-items: center;
+  gap: 1px;
+  width: 120px;
+  padding: 6px 8px 7px;
+  overflow: hidden;
+  border-radius: 6px;
+  text-align: center;
   white-space: nowrap;
+}
+.ct-voto::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.ct-voto small {
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+.ct-voto strong {
+  font-size: 13px;
+  line-height: 1.15;
+}
+
+.ct-voto--gamificado {
+  border: 2px solid #b6ff6a;
+  border-radius: 4px;
+  background: #2b1a5c;
+  color: #b6ff6a;
+  box-shadow:
+    0 0 0 2px #2b1a5c,
+    0 0 14px #b6ff6a55;
+}
+.ct-voto--gamificado::before {
+  background-image:
+    linear-gradient(#b6ff6a1f 1px, transparent 1px),
+    linear-gradient(90deg, #b6ff6a1f 1px, transparent 1px);
+  background-size: 8px 8px;
+  animation: ct-voto-grade 3s linear infinite;
+}
+.ct-voto--gamificado strong {
+  font-family: "Silkscreen", var(--font-mono);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.ct-voto--floresta {
+  border: 1px solid #c9a95a;
+  background: linear-gradient(135deg, #1f3d2b, #35603f);
+  color: #f2d98a;
+}
+.ct-voto--floresta::before {
+  background:
+    radial-gradient(circle at 20% 30%, #f2d98a33, transparent 35%),
+    radial-gradient(circle at 80% 70%, #f2d98a26, transparent 30%);
+  background-size: 200% 200%;
+  animation: ct-voto-luz 7s ease-in-out infinite alternate;
+}
+.ct-voto--floresta strong {
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-style: italic;
+  font-weight: 600;
+}
+
+.ct-voto--clean {
+  border: 1px solid #e3e3e6;
+  background: #ffffff;
+  color: #1c1c1e;
+}
+.ct-voto--clean::before {
+  background: linear-gradient(105deg, transparent 35%, #eef0f5 50%, transparent 65%);
+  background-size: 250% 100%;
+  animation: ct-voto-brilho 3.5s ease-in-out infinite;
+}
+.ct-voto--clean strong {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-size: 11.5px;
+}
+
+.ct-voto--lofi {
+  background: #3a2a42;
+  color: #ffe2c2;
+}
+.ct-voto--lofi::before {
+  background: linear-gradient(110deg, #3a2a42, #6b4a5c, #a0704f, #6b4a5c, #3a2a42);
+  background-size: 300% 100%;
+  animation: ct-voto-por-do-sol 9s ease-in-out infinite alternate;
+}
+.ct-voto--lofi strong {
+  font-family: "Nunito", var(--font-sans);
+  font-weight: 800;
+}
+
+.ct-voto--terminal {
+  border: 1px solid #1fae5c;
+  border-radius: 3px;
+  background: #0b0f0c;
+  color: #3dff8a;
+  text-shadow: 0 0 6px #3dff8a88;
+}
+.ct-voto--terminal::before {
+  background: repeating-linear-gradient(0deg, #3dff8a14 0 1px, transparent 1px 3px);
+  animation: ct-voto-varredura 2.5s linear infinite;
+}
+.ct-voto--terminal strong {
+  font-family: "VT323", var(--font-mono);
+  font-size: 17px;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+}
+.ct-voto--terminal strong::after {
+  content: "_";
+  animation: ct-voto-cursor 1s steps(1) infinite;
+}
+
+.ct-voto--brutalismo {
+  border: 2px solid #000;
+  border-radius: 2px;
+  background: #ffd600;
+  color: #000;
+  box-shadow: 3px 3px 0 #000;
+}
+.ct-voto--brutalismo::before {
+  background: repeating-linear-gradient(-45deg, #0000000f 0 6px, transparent 6px 12px);
+  background-size: 34px 34px;
+  animation: ct-voto-listras 2s linear infinite;
+}
+.ct-voto--brutalismo strong {
+  font-family: "Space Grotesk", var(--font-sans);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+@keyframes ct-voto-grade {
+  to {
+    background-position: 8px 8px;
+  }
+}
+@keyframes ct-voto-luz {
+  to {
+    background-position: 100% 100%;
+  }
+}
+@keyframes ct-voto-brilho {
+  from {
+    background-position: 120% 0;
+  }
+  to {
+    background-position: -120% 0;
+  }
+}
+@keyframes ct-voto-por-do-sol {
+  to {
+    background-position: 100% 0;
+  }
+}
+@keyframes ct-voto-varredura {
+  to {
+    background-position: 0 6px;
+  }
+}
+@keyframes ct-voto-cursor {
+  50% {
+    opacity: 0;
+  }
+}
+@keyframes ct-voto-listras {
+  to {
+    background-position: 34px 0;
+  }
 }
 .ct-passaporte-dados {
   display: grid;
@@ -1135,6 +1311,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .ct-voto::before,
+  .ct-voto strong::after {
+    animation: none;
+  }
   .ct-passaporte,
   .ct-polaroid,
   .ct-carimbo-icone,

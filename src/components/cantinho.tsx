@@ -122,8 +122,12 @@ export function Passaporte({
         <div className="ct-passaporte-foto">
           <Avatar membro={membro} tamanho={112} />
           {membro.estilo && (
-            <span className={`ct-passaporte-estilo faixa-estilo--${membro.estilo}`}>
-              {NOME_DO_ESTILO[membro.estilo]}
+            <span
+              className={`ct-voto ct-voto--${membro.estilo}`}
+              title={`Votou no estilo ${NOME_DO_ESTILO[membro.estilo]} para o projeto da galera`}
+            >
+              <small>votou em</small>
+              <strong>{NOME_DO_ESTILO[membro.estilo]}</strong>
             </span>
           )}
         </div>
