@@ -9,6 +9,7 @@ import "./styles-missoes-cinema.css";
 import "./styles-missoes-pinturas.css";
 import "./styles-missoes-arte-inteira.css";
 import "./styles-comunidade.css";
+import "./styles-cantinho.css";
 
 const router = createRouter({ routeTree, scrollRestoration: true });
 

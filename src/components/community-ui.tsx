@@ -31,9 +31,9 @@ export function Header() {
           <Github size={16} /> GitHub
         </a>
         {membro && (
-          <Link to="/jornada" className="nav-eu" aria-label={`Minha jornada (@${membro.github})`}>
+          <Link to="/jornada" className="nav-eu" aria-label={`Meu cantinho (@${membro.github})`}>
             <img src={membro.avatar} alt="" width={30} height={30} />
-            <span className="nav-longo">Minha jornada</span>
+            <span className="nav-longo">Meu cantinho</span>
           </Link>
         )}
       </nav>

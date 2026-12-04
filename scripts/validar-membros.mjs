@@ -32,6 +32,33 @@ const PERIODOS = [
 
 const ESTILOS = ["gamificado", "floresta", "clean", "lofi", "terminal", "brutalismo"];
 
+// Mantenha igual a TEMAS em src/lib/community.ts.
+const TEMAS = [
+  "Git e GitHub",
+  "Lógica",
+  "C",
+  "Python",
+  "Java",
+  "JavaScript",
+  "TypeScript",
+  "Dart e Flutter",
+  "Go",
+  "HTML e CSS",
+  "React",
+  "Banco de dados",
+  "Design e Figma",
+  "Testes",
+  "Linux e terminal",
+  "Inglês",
+];
+const listaDeTemas = (campo) =>
+  z
+    .array(z.enum(TEMAS, { errorMap: () => ({ message: `temas válidos: ${TEMAS.join(", ")}` }) }))
+    .min(1, `se usar o campo "${campo}", coloque pelo menos um tema`)
+    .max(5, `escolha até 5 temas em "${campo}"`)
+    .refine((lista) => new Set(lista).size === lista.length, "não repita temas")
+    .optional();
+
 const membro = z
   .object({
     github: z
@@ -63,6 +90,8 @@ const membro = z
     estilo: z
       .enum(ESTILOS, { errorMap: () => ({ message: `estilos válidos: ${ESTILOS.join(", ")}` }) })
       .optional(),
+    ajudo: listaDeTemas("ajudo"),
+    aprendendo: listaDeTemas("aprendendo"),
   })
   .strict();
 

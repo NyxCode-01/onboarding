@@ -1,4 +1,4 @@
-// Tipos da tabela public.inscricoes (supabase/migrations/0001_inscricoes.sql).
+// Tipos das tabelas públicas (supabase/migrations/).
 export type Database = {
   public: {
     Tables: {
@@ -34,12 +34,22 @@ export type Database = {
         Update: Partial<Database["public"]["Tables"]["inscricoes"]["Insert"]>;
         Relationships: [];
       };
+      medos: {
+        Row: { id: string; created_at: string; medos: string[] };
+        Insert: { id?: string; created_at?: string; medos: string[] };
+        Update: Partial<Database["public"]["Tables"]["medos"]["Insert"]>;
+        Relationships: [];
+      };
     };
     Views: Record<string, never>;
     Functions: {
       resumo_inscricoes: {
         Args: Record<string, never>;
         Returns: { total: number; areas: Record<string, number> };
+      };
+      resumo_medos: {
+        Args: Record<string, never>;
+        Returns: { total: number; medos: Record<string, number> };
       };
     };
     Enums: Record<string, never>;
