@@ -1,0 +1,320 @@
+<Aquecimento perguntas={[
+  { p: "O que map, filter e reduce fazem com a quantidade de itens?", r: "map mantém, filter diminui e reduce entrega um valor só." },
+  { p: "Quais são as três partes do reduce?", r: "O acumulado, o item da vez e o valor inicial." },
+  { p: "Quando preferir um laço comum?", r: "Quando há efeito colateral, necessidade de parar no meio, muitos ifs ou desempenho medido." },
+]} />
+
+Você já passou função para função nas aulas anteriores — era isso que ia dentro do `map` e do `filter`. Esta aula dá nome a esse poder e mostra o que dá para construir com ele: funções que fabricam funções, funções que embrulham outras e receitas montadas juntando receitas.
+
+## A receita que recebe outra receita
+
+<Nota tipo="analogia" titulo="Pensa assim: 'finalize a gosto'">
+
+Uma ficha técnica diz: "cozinhe o arroz, e **finalize a gosto**". O "a gosto" é um buraco deixado de propósito: alho frito, manteiga, açafrão. A receita é a mesma; o acabamento entra como ingrediente.
+
+**Função de ordem superior** é essa receita com buraco: ela recebe outra função para decidir um pedaço do comportamento. É o que permite escrever uma rotina de ordenação que serve para qualquer critério, ou uma rotina de repetição que serve para qualquer operação.
+
+</Nota>
+
+## Função de ordem superior
+
+A definição é simples: uma função que **recebe** outra função como argumento, ou que **devolve** uma função. Só isso.
+
+```javascript
+// recebe função: o critério de ordenação é um parâmetro
+pedidos.sort((a, b) => a.valor - b.valor);
+
+// recebe função: o que fazer quando o botão for clicado
+botao.addEventListener("click", () => salvar());
+
+// devolve função: fábrica de validadores
+function tamanhoMinimo(minimo) {
+  return (texto) => texto.length >= minimo;
+}
+
+const senhaValida = tamanhoMinimo(8);
+senhaValida("12345");      // false
+senhaValida("12345678");   // true
+```
+
+O segundo caso — função que devolve função — é o que mais surpreende quem está começando, e o mais útil: você fabrica funções configuradas na hora, sem repetir código.
+
+## Closure: a função que lembra
+
+Quando uma função é criada dentro de outra, ela **guarda** o ambiente onde nasceu. Isso se chama *closure* (fechamento):
+
+```python
+def criar_contador(inicio=0):
+    contagem = inicio
+
+    def proximo():
+        nonlocal contagem
+        contagem += 1
+        return contagem
+
+    return proximo
+
+contador = criar_contador()
+contador()   # 1
+contador()   # 2
+
+outro = criar_contador(100)
+outro()      # 101 — ambiente próprio, independente
+```
+
+A variável `contagem` não existe fora dali, não aparece em lugar nenhum do programa, e mesmo assim sobrevive entre as chamadas. É um jeito de guardar estado **privado** sem criar uma classe.
+
+<Nota tipo="dica" titulo="Onde você já usou closure sem saber">
+
+| Situação | A closure está em |
+| --- | --- |
+| `pedidos.filter((p) => p.valor > limite)` | a função lembra o `limite` de fora |
+| Botão que salva o item da linha | o ouvinte lembra qual item era |
+| `setTimeout(() => console.log(nome), 1000)` | a função lembra o `nome` |
+| Middleware de framework web | a função embrulhada lembra a configuração |
+
+</Nota>
+
+<Nota tipo="cuidado" titulo="A armadilha clássica: closure dentro de laço">
+
+```javascript
+const funcoes = [];
+for (var i = 0; i < 3; i++) {
+  funcoes.push(() => console.log(i));
+}
+funcoes.forEach((f) => f());   // 3, 3, 3  😱
+```
+
+Com `var`, as três funções fecham sobre **a mesma** variável, que no fim vale 3. Com `let`, cada volta do laço cria uma nova ligação e a saída vira `0, 1, 2`.
+
+Em Python o mesmo acontece com variável de laço capturada em `lambda`; a solução ali é o argumento padrão: `lambda i=i: ...`. É um bug sutil e muito comum em código de interface.
+
+</Nota>
+
+## Embrulhar comportamento
+
+Um uso prático e profissional: escrever uma função que **envolve** outra, acrescentando comportamento sem tocar na original.
+
+```python
+import time
+
+def com_tentativas(funcao, vezes=3, espera=1):
+    def embrulhada(*args, **kwargs):
+        ultimo_erro = None
+        for tentativa in range(1, vezes + 1):
+            try:
+                return funcao(*args, **kwargs)
+            except Exception as erro:
+                ultimo_erro = erro
+                if tentativa < vezes:
+                    time.sleep(espera)
+        raise ultimo_erro
+    return embrulhada
+
+buscar_com_tentativas = com_tentativas(buscar_cotacao, vezes=3)
+```
+
+A função `buscar_cotacao` não sabe que existe repetição; a repetição não sabe o que é cotação. Cada uma faz uma coisa, e você combina — exatamente a filosofia do cano, lá da trilha do terminal.
+
+Esse padrão é tão comum que Python tem uma sintaxe própria para ele, o **decorador**:
+
+```python
+from functools import wraps
+
+def registrar(funcao):
+    @wraps(funcao)
+    def embrulhada(*args, **kwargs):
+        print(f"→ chamando {funcao.__name__}")
+        resultado = funcao(*args, **kwargs)
+        print(f"← {funcao.__name__} devolveu {resultado!r}")
+        return resultado
+    return embrulhada
+
+@registrar
+def somar(a, b):
+    return a + b
+
+somar(2, 3)
+```
+
+```saida
+→ chamando somar
+← somar devolveu 5
+```
+
+Se você já usou `@app.route` no Flask, `@pytest.fixture` ou `@Override` no Java, já usou ordem superior — eles são funções que recebem a sua função e devolvem outra.
+
+## Composição: juntar receitas
+
+Compor é encadear funções pequenas em uma maior, onde a saída de uma é a entrada da outra:
+
+```javascript
+const tirarEspacos = (t) => t.trim();
+const minusculo = (t) => t.toLowerCase();
+const semAcento = (t) => t.normalize("NFD").replace(/[̀-ͯ]/g, "");
+const porTraco = (t) => t.replace(/\s+/g, "-");
+
+// montando o "cano" à mão
+const pipe = (...funcoes) => (valor) => funcoes.reduce((v, f) => f(v), valor);
+
+const gerarSlug = pipe(tirarEspacos, minusculo, semAcento, porTraco);
+
+gerarSlug("  Café com Leite ");   // "cafe-com-leite"
+```
+
+Olhe o `pipe`: ele é um `reduce` sobre uma lista de funções. Quatro funções de uma linha, cada uma testável sozinha, formando uma transformação completa — e para mudar o resultado você reordena ou acrescenta uma peça.
+
+```python
+from functools import reduce
+
+def pipe(*funcoes):
+    return lambda valor: reduce(lambda v, f: f(v), funcoes, valor)
+
+gerar_slug = pipe(str.strip, str.lower, sem_acento, por_traco)
+```
+
+<Nota tipo="dica" titulo="Aplicação parcial: fixar o primeiro ingrediente">
+
+Às vezes você quer a mesma função com um argumento já preenchido:
+
+```python
+from functools import partial
+
+def aplicar_desconto(percentual, valor):
+    return valor * (1 - percentual / 100)
+
+desconto_black_friday = partial(aplicar_desconto, 30)
+
+desconto_black_friday(200)   # 140.0
+```
+
+Isso se chama **aplicação parcial**. Em JavaScript, sai com closure: `const d30 = (v) => aplicarDesconto(30, v)`. É útil justamente para encaixar funções em `map`, `filter` e `pipe`, que esperam receber um argumento só.
+
+</Nota>
+
+<Explique pergunta="Por que uma função que devolve função é mais útil do que parece à primeira vista?">
+
+Porque ela permite **configurar comportamento sem repetir código**. Em vez de escrever dez validadores parecidos, você escreve uma fábrica e cria os dez com uma linha cada; em vez de espalhar `try/except` com repetição por todo o projeto, você escreve o embrulho uma vez e aplica onde quiser. Além disso, a função devolvida carrega o ambiente onde nasceu (closure), então ela "lembra" da configuração sem precisar de objeto, atributo ou variável global — o que mantém o estado privado e o código testável, já que cada função criada é independente das outras.
+
+</Explique>
+
+<Tarefa titulo="Fabrique, embrulhe e componha">
+
+1. **Fábrica de validadores**: escreva `tamanho_minimo(n)`, `contem(texto)` e `apenas_numeros()`, cada uma devolvendo uma função que recebe um texto e responde verdadeiro ou falso. Use as três para validar uma senha.
+2. **Closure com estado**: escreva `criar_carrinho()` que devolve três funções (`adicionar`, `total`, `itens`) compartilhando o mesmo estado privado. Prove com teste que dois carrinhos criados são independentes.
+3. **A armadilha do laço**: reproduza o bug do `var` (ou do `lambda` em Python) e conserte. Explique em uma linha o que mudou.
+4. **Embrulho**: escreva `com_tempo(funcao)`, que devolve uma função igual à original mas que imprime quanto tempo a chamada levou. Aplique numa função lenta de propósito.
+5. **Composição**: implemente `pipe` e use para montar `gerar_slug` com pelo menos quatro passos. Escreva teste para cada passo isolado **e** para a composição.
+6. **Aplicação parcial**: crie `desconto_de(percentual)` e use com `map` para aplicar 15% numa lista de preços.
+7. **Caça no seu código**: ache um trecho com repetição de estrutura (vários `try/except` iguais, várias validações parecidas) e substitua por uma função de ordem superior.
+
+<Dica>
+
+No item 2, o segredo é que as três funções internas fecham sobre a mesma lista:
+
+```python
+def criar_carrinho():
+    itens = []
+    def adicionar(nome, preco):
+        itens.append({"nome": nome, "preco": preco})
+    def total():
+        return sum(i["preco"] for i in itens)
+    return adicionar, total, lambda: list(itens)
+```
+
+Repare no `list(itens)` do final: devolver uma cópia impede que quem chamou altere o estado interno — a aula de imutabilidade aplicada.
+
+</Dica>
+
+<Resposta>
+
+Os itens 1, 4 e 5, resolvidos:
+
+```python
+# 1
+def tamanho_minimo(n):
+    return lambda texto: len(texto) >= n
+
+def contem(trecho):
+    return lambda texto: trecho in texto
+
+def apenas_numeros():
+    return lambda texto: texto.isdigit()
+
+regras = [tamanho_minimo(8), contem("@")]
+senha = "ana@exemplo"
+valida = all(regra(senha) for regra in regras)
+```
+
+```python
+# 4
+import time
+from functools import wraps
+
+def com_tempo(funcao):
+    @wraps(funcao)
+    def embrulhada(*args, **kwargs):
+        inicio = time.perf_counter()
+        try:
+            return funcao(*args, **kwargs)
+        finally:
+            print(f"{funcao.__name__} levou {time.perf_counter() - inicio:.3f}s")
+    return embrulhada
+```
+
+```python
+# 5
+def pipe(*funcoes):
+    def aplicar(valor):
+        for funcao in funcoes:
+            valor = funcao(valor)
+        return valor
+    return aplicar
+```
+
+Dois detalhes profissionais no item 4: o `@wraps` preserva o nome e a documentação da função original (sem ele, todo mundo vira `embrulhada`, e isso atrapalha depuração), e o `finally` garante que o tempo é impresso mesmo quando a função lança exceção.
+
+</Resposta>
+
+</Tarefa>
+
+<Quiz
+  pergunta="O que é uma função de ordem superior?"
+  opcoes={[
+    "Uma função muito longa",
+    "Uma função que recebe outra função ou devolve uma função",
+    "Uma função que só roda em paralelo",
+  ]}
+  correta={1}
+  explicacao="É o que você já usa em sort, map, filter, ouvintes de evento e decoradores."
+/>
+
+<Quiz
+  pergunta="O que é closure?"
+  opcoes={[
+    "Fechar o programa com segurança",
+    "Uma função que guarda o ambiente onde foi criada e continua acessando aquelas variáveis",
+    "Um tipo de laço",
+  ]}
+  correta={1}
+  explicacao="É o que permite guardar estado privado sem classe — e o que causa o bug clássico do laço com var."
+/>
+
+<Cartoes itens={[
+  { frente: "Função de ordem superior", verso: "Recebe outra função como argumento, ou devolve uma função. Ex.: sort, map, decoradores." },
+  { frente: "O que é closure?", verso: "Função que guarda o ambiente onde nasceu e continua acessando aquelas variáveis, mesmo depois." },
+  { frente: "A armadilha do laço", verso: "Com var (ou lambda capturando a variável do laço), todas as funções fecham sobre a mesma variável. Use let ou argumento padrão." },
+  { frente: "Para que serve embrulhar uma função?", verso: "Acrescentar comportamento (repetição, tempo, log, cache) sem tocar na função original." },
+  { frente: "O que é composição?", verso: "Encadear funções pequenas: a saída de uma vira a entrada da outra. pipe(f, g, h)." },
+  { frente: "O pipe é feito de quê?", verso: "De um reduce sobre a lista de funções." },
+  { frente: "Aplicação parcial", verso: "Fixar um argumento e devolver uma função que espera o resto (functools.partial, ou closure em JS)." },
+]} />
+
+## Resumindo
+
+- **Ordem superior**: função que recebe ou devolve função. Você já usa em `sort`, `map` e eventos.
+- **Closure** é a função que lembra onde nasceu: estado privado sem classe.
+- Cuidado com closure **dentro de laço**: use `let` ou argumento padrão.
+- **Embrulhar** acrescenta repetição, tempo e log sem tocar na função original (os decoradores).
+- **Compor** monta transformações grandes com funções pequenas e testáveis; o `pipe` é um `reduce`.
+- **Aplicação parcial** fixa argumentos e encaixa funções no `map` e no `pipe`.

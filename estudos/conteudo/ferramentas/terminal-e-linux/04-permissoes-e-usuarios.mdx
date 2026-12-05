@@ -1,0 +1,252 @@
+<Aquecimento perguntas={[
+  { p: "O que o cano (|) faz?", r: "Liga a saída de um comando na entrada do outro: cada comando faz uma coisa e passa adiante." },
+  { p: "Qual é a receita do 'top 5'?", r: "cut -d\" \" -f1 | sort | uniq -c | sort -rn | head -5" },
+  { p: "Qual a diferença entre > e >>?", r: "O > sobrescreve (esvazia o arquivo antes), o >> acrescenta no fim." },
+]} />
+
+Esta é a aula que separa quem usa o terminal de quem **administra** um sistema. Permissão é o assunto por trás de metade das mensagens de erro em servidor (`Permission denied`) e de boa parte dos vazamentos de dados que viram notícia.
+
+## Quem tem a chave de quê
+
+<Nota tipo="analogia" titulo="Pensa assim: as chaves do restaurante">
+
+No restaurante, nem todo mundo abre tudo. O garçom entra no salão e na cozinha, mas não no cofre. O cozinheiro abre a despensa, mas não mexe na folha de pagamento. O dono abre tudo — e justamente por isso ele **não** fica andando com o molho inteiro no bolso o dia todo: o risco de perder é grande demais.
+
+No Linux é igual: cada arquivo tem um dono, um grupo e uma regra do que cada um pode fazer. E existe o `root`, que abre tudo — por isso ninguém trabalha logado como root o dia inteiro.
+
+</Nota>
+
+## Lendo o `ls -l`
+
+```terminal
+$ ls -l
+-rw-r--r--  1 joao devs   1024 dez  5 14:30 notas.txt
+drwxr-xr-x  2 joao devs   4096 dez  5 14:31 projetos
+-rwxr-xr-x  1 joao devs    220 dez  5 14:32 deploy.sh
+```
+
+A primeira coluna tem dez caracteres, e cada um diz uma coisa:
+
+```texto
+ -  rw-  r--  r--
+ │   │    │    └── OUTROS: todo mundo mais
+ │   │    └─────── GRUPO: quem está no grupo do arquivo
+ │   └──────────── DONO: quem é dono do arquivo
+ └──────────────── TIPO: - arquivo, d pasta, l atalho (link)
+```
+
+E as três letras, em cada grupo:
+
+| Letra | Em arquivo | Em pasta |
+| --- | --- | --- |
+| **r** (*read*) | pode ler o conteúdo | pode listar o que tem dentro |
+| **w** (*write*) | pode alterar | pode criar e apagar arquivos dentro |
+| **x** (*execute*) | pode executar como programa | **pode entrar** na pasta (`cd`) |
+
+<Nota tipo="cuidado" titulo="O x da pasta não é 'executar'">
+
+Numa pasta, o `x` significa **atravessar**: sem ele, você não consegue nem entrar com `cd`, mesmo tendo `r`. É por isso que pasta quase sempre aparece como `drwxr-xr-x`: todo mundo precisa poder atravessar.
+
+E o contrário também pega gente: pasta com `w` deixa **apagar arquivos lá dentro**, mesmo arquivos que não são seus. Permissão de pasta é mais poderosa do que parece.
+
+</Nota>
+
+## Os números: 4, 2, 1
+
+Cada letra vale um número, e a soma descreve cada grupo:
+
+| Letra | Valor |
+| --- | --- |
+| r | 4 |
+| w | 2 |
+| x | 1 |
+
+| Número | Letras | Significa |
+| --- | --- | --- |
+| 7 | rwx | tudo |
+| 6 | rw- | ler e escrever |
+| 5 | r-x | ler e executar |
+| 4 | r-- | só ler |
+| 0 | --- | nada |
+
+Então `644` = dono lê e escreve, grupo lê, outros leem. E `755` = dono faz tudo, resto lê e executa. São as duas combinações que você vai usar em 90% dos casos:
+
+| Valor | Para quê |
+| --- | --- |
+| **644** | arquivo comum (texto, imagem, código) |
+| **755** | pasta, ou script que precisa rodar |
+| **600** | arquivo secreto: só o dono lê (chave SSH, `.env`) |
+| **777** | todo mundo faz tudo — **quase sempre errado** |
+
+## Mudando: chmod
+
+```terminal
+$ chmod 755 deploy.sh        # forma numérica
+$ chmod +x deploy.sh         # forma simbólica: adiciona execução
+$ chmod -x deploy.sh         # remove execução
+$ chmod u+w,g-w arquivo      # dono ganha escrita, grupo perde
+$ chmod -R 755 pasta/        # aplica na pasta e em tudo dentro
+```
+
+Na forma simbólica: `u` dono, `g` grupo, `o` outros, `a` todos; `+` adiciona, `-` remove, `=` define exatamente.
+
+O caso mais comum do dia a dia: você escreveu um script e ele não roda.
+
+```terminal
+$ ./deploy.sh
+bash: ./deploy.sh: Permission denied
+
+$ chmod +x deploy.sh
+$ ./deploy.sh
+```
+
+<Nota tipo="cuidado" titulo="chmod 777 é bandeira vermelha">
+
+Quando algo não funciona, a internet sugere `chmod -R 777`. Funciona — e abre o sistema. `777` quer dizer "qualquer usuário desta máquina pode ler, alterar e executar". Em servidor web, isso permite que um processo invadido reescreva o seu código.
+
+Em entrevista, dizer que resolveu um problema com 777 é um sinal ruim. O certo é descobrir **qual** usuário precisa de **qual** permissão: normalmente `644` para arquivo, `755` para pasta e script, e acertar o **dono** com `chown`.
+
+</Nota>
+
+## Dono e grupo: chown
+
+```terminal
+$ whoami                       # qual usuário sou eu
+$ id                           # meu id, meu grupo e os grupos a que pertenço
+$ groups                       # só os grupos
+
+$ sudo chown joao arquivo.txt        # troca o dono
+$ sudo chown joao:devs arquivo.txt   # dono e grupo
+$ sudo chown -R www-data:www-data /var/www   # a pasta inteira do site
+```
+
+Grupo existe para dar acesso a várias pessoas sem abrir para todo mundo: a equipe entra no grupo `devs`, o arquivo é do grupo `devs`, e o `g` da permissão vale para todas elas.
+
+## sudo: a chave do dono
+
+`sudo` roda **um comando** como administrador (`root`):
+
+```terminal
+$ apt install git
+E: Could not open lock file - Permission denied
+
+$ sudo apt install git
+[sudo] senha para joao:
+```
+
+Três coisas importantes:
+
+- **Não fique como root.** Trabalhar logado como administrador significa que qualquer erro de digitação (ou qualquer programa que você rodar) tem poder total. `sudo` existe para você pedir esse poder só na hora exata.
+- **Tudo que você faz com `sudo` fica registrado** no log do sistema. Isso é bom: dá para auditar.
+- **`sudo` não conserta permissão errada.** Se você precisa de `sudo` para editar um arquivo do seu próprio projeto, o problema é o dono do arquivo — conserte com `chown`, não com `sudo` todo dia.
+
+<Nota tipo="dica" titulo="Os arquivos que precisam de 600">
+
+Alguns arquivos **recusam funcionar** se estiverem abertos demais. A chave privada de SSH é o caso clássico: se ela não estiver em `600`, o próprio SSH se recusa a usá-la.
+
+```terminal
+$ chmod 600 ~/.ssh/id_ed25519
+```
+
+Vale a mesma regra para o seu arquivo `.env` com segredos: `600`, e **fora do Git** (a trilha de Segurança para devs tem uma aula só sobre isso).
+
+</Nota>
+
+<Nota tipo="curiosidade" titulo="E no Windows?">
+
+O Windows tem outro sistema de permissões (ACL, com regras por usuário e herança de pastas), configurado pelo Explorer ou pelo `icacls`. O Git Bash **finge** permissões do Linux para os comandos funcionarem, mas o `chmod` muitas vezes não muda nada de verdade ali.
+
+No WSL 2, se você trabalhar dentro do sistema de arquivos do Linux (`~/projetos`, e não `/mnt/c/...`), as permissões funcionam de verdade. É mais um motivo para manter o projeto dentro do WSL.
+
+</Nota>
+
+<Explique pergunta="Por que `chmod -R 777` numa pasta de site é um problema de segurança, mesmo que 'resolva' o erro?">
+
+Porque 777 dá a **qualquer** usuário ou processo da máquina o direito de ler, alterar e executar aqueles arquivos. Num servidor web, o processo que atende a internet passa a poder reescrever o próprio código do site: se alguém explorar qualquer falha naquele processo, ele consegue gravar um arquivo malicioso e passar a executá-lo. Além disso, 777 esconde o problema real, que quase sempre é o **dono** errado — a solução correta é acertar o dono com `chown` e usar 644 para arquivos e 755 para pastas.
+
+</Explique>
+
+<Tarefa titulo="Dono, grupo e o script que não rodava">
+
+1. Crie um arquivo: `echo 'echo "oi, mundo"' > ola.sh`.
+2. Rode `ls -l ola.sh` e **escreva em português** o que as dez primeiras letras significam.
+3. Tente executar com `./ola.sh`. Anote a mensagem de erro.
+4. Dê permissão de execução e rode de novo. Qual flag você usou?
+5. Rode `ls -l` outra vez: o que mudou na primeira coluna?
+6. Traduza para números: quanto é `rw-r--r--`? E `rwxr-x---`?
+7. Deixe o arquivo em `600` e tente rodar. O que acontece e por quê?
+8. Descubra quem você é e a quais grupos pertence (dois comandos).
+9. Procure, no seu sistema, um arquivo com permissão aberta demais:
+   `find . -type f -perm -o+w 2>/dev/null | head`
+10. Explique, em duas linhas, por que `chmod 777` "funciona" e mesmo assim é uma má ideia.
+
+<Dica>
+
+No item 7, lembre que `6` é `rw-`: sem o `x`, o sistema não executa o arquivo, nem para você. Esse é o caso mais comum de `Permission denied` em script.
+
+</Dica>
+
+<Resposta>
+
+```terminal
+$ ls -l ola.sh
+-rw-r--r-- 1 joao joao 19 dez  5 15:02 ola.sh
+```
+
+Lendo: arquivo comum (`-`), dono lê e escreve (`rw-`), grupo lê (`r--`), outros leem (`r--`), dono `joao`, grupo `joao`.
+
+| Item | Resposta |
+| --- | --- |
+| 3 | `bash: ./ola.sh: Permission denied` — falta o `x` |
+| 4 | `chmod +x ola.sh` (ou `chmod 755 ola.sh`) |
+| 5 | virou `-rwxr-xr-x`: apareceu o `x` nos três grupos |
+| 6 | `rw-r--r--` = 644; `rwxr-x---` = 750 |
+| 7 | volta o `Permission denied`: 600 é `rw-------`, sem execução |
+| 8 | `whoami` e `groups` (ou `id`) |
+
+E a resposta do item 10, em uma frase: 777 funciona porque libera para todo mundo, e é má ideia exatamente por isso — libera também para todo processo e todo usuário da máquina, escondendo o problema real, que é o dono do arquivo.
+
+</Resposta>
+
+</Tarefa>
+
+<Quiz
+  pergunta="O que significa 644?"
+  opcoes={[
+    "Dono lê e escreve; grupo e outros só leem",
+    "Todos fazem tudo",
+    "Só o dono pode ler",
+  ]}
+  correta={0}
+  explicacao="6 = rw- (4+2), 4 = r--. É a permissão padrão de arquivo comum."
+/>
+
+<Quiz
+  pergunta="Seu script retorna 'Permission denied'. Qual é a primeira coisa a conferir?"
+  opcoes={[
+    "Rodar com sudo",
+    "Se o arquivo tem permissão de execução (x) para você",
+    "Aplicar chmod -R 777 na pasta",
+  ]}
+  correta={1}
+  explicacao="Quase sempre é só o `x` faltando: `chmod +x arquivo`. sudo e 777 escondem o problema."
+/>
+
+<Cartoes itens={[
+  { frente: "As dez letras do ls -l", verso: "Tipo (- arquivo, d pasta, l link) + rwx do dono + rwx do grupo + rwx dos outros." },
+  { frente: "O que o x faz numa pasta?", verso: "Permite atravessar, ou seja, entrar com cd. Sem ele não adianta ter r." },
+  { frente: "Os números das permissões", verso: "r=4, w=2, x=1. 644 arquivo comum, 755 pasta e script, 600 segredo." },
+  { frente: "Meu script não roda: Permission denied", verso: "Falta o x: chmod +x arquivo.sh" },
+  { frente: "Por que 777 é bandeira vermelha?", verso: "Libera leitura, escrita e execução para todo usuário e processo da máquina, e esconde o problema real (o dono)." },
+  { frente: "chown serve para quê?", verso: "Trocar o dono e o grupo do arquivo: sudo chown usuario:grupo arquivo." },
+  { frente: "Quais arquivos precisam de 600?", verso: "Chave privada de SSH e arquivos de segredo como .env — o SSH recusa chave aberta demais." },
+]} />
+
+## Resumindo
+
+- Cada arquivo tem **dono, grupo e outros**, com permissões **r, w, x**.
+- Na pasta, o `x` é **entrar**, e o `w` permite **apagar** arquivos lá dentro.
+- Números: r=4, w=2, x=1 → **644** arquivo, **755** pasta e script, **600** segredo.
+- `chmod +x` resolve o `Permission denied` mais comum da vida.
+- **777 é bandeira vermelha**: conserte o dono com `chown` em vez de abrir tudo.
+- `sudo` é para um comando por vez; ninguém trabalha o dia inteiro como root.

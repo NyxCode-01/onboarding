@@ -511,6 +511,134 @@ export function Bebida({ trilha, tamanho = 120 }: { trilha: TrilhaId; tamanho?: 
         </g>
       )}
 
+      {/* A faca do chef: a ferramenta mais simples e a mais rápida da cozinha. */}
+      {trilha === "terminal" && (
+        <g>
+          <rect x="12" y="72" width="96" height="28" rx="8" fill="#b97a3d" />
+          <rect x="12" y="72" width="96" height="7" rx="3.5" fill="#9c6128" />
+          <g className="com-respira">
+            <rect
+              x="10"
+              y="52"
+              width="26"
+              height="14"
+              rx="6"
+              fill="#43301f"
+              transform="rotate(-8 23 59)"
+            />
+            <path d="M32 50 L94 42q7-1 4 6L34 66z" fill="#e3e8ee" />
+            <path d="M36 57 L90 48" stroke="#b4bcc6" strokeWidth="2.4" strokeLinecap="round" />
+            <circle cx="22" cy="55" r="1.8" fill="#8f8f8f" />
+            <circle cx="28" cy="61" r="1.8" fill="#8f8f8f" />
+          </g>
+          <text
+            x="60"
+            y="93"
+            textAnchor="middle"
+            fontFamily="JetBrains Mono, monospace"
+            fontWeight="700"
+            fontSize="14"
+            fill="#fff4e4"
+          >
+            $ _
+          </text>
+        </g>
+      )}
+
+      {/* A colher de prova: ninguém serve sem provar. */}
+      {trilha === "testes" && (
+        <g>
+          <ellipse cx="58" cy="104" rx="32" ry="5" fill="#000" opacity="0.1" />
+          <g className="com-respira">
+            <path d="M56 44 L96 28a5.5 5.5 0 0 1 4 10L60 54z" fill="#d2dae2" />
+            <path d="M14 48h48a24 22 0 0 1-48 0z" fill="#dfe6ec" />
+            <ellipse cx="38" cy="48" rx="24" ry="6" fill="#c9823e" />
+            <ellipse cx="38" cy="47" rx="17" ry="3" fill="#dd9a52" />
+          </g>
+          <circle className="beb-bolha" cx="38" cy="80" r="4" fill="#c9823e" />
+          <circle cx="86" cy="74" r="15" fill="#3f7a59" />
+          <path
+            d="M79 74l5 6 10-12"
+            fill="none"
+            stroke="#fffaf3"
+            strokeWidth="4"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </g>
+      )}
+
+      {/* Mel: puro, sempre igual, e não muda o que encosta nele. */}
+      {trilha === "funcional" && (
+        <g>
+          <ellipse cx="60" cy="104" rx="28" ry="5" fill="#000" opacity="0.1" />
+          <path d="M34 44h52v42a10 10 0 0 1-10 10H44a10 10 0 0 1-10-10z" fill="#e8b04a" />
+          <path d="M34 44h52v10H34z" fill="#d79a33" />
+          <rect x="30" y="32" width="60" height="13" rx="5" fill="#8a5a3b" />
+          <rect x="42" y="60" width="36" height="22" rx="4" fill="#fff8ef" />
+          <text
+            x="60"
+            y="76"
+            textAnchor="middle"
+            fontFamily="JetBrains Mono, monospace"
+            fontWeight="700"
+            fontSize="14"
+            fill="#a9622a"
+          >
+            f(x)
+          </text>
+          <path
+            className="mel-pingo"
+            d="M96 40c0 0-5 8-5 12a5 5 0 0 0 10 0c0-4-5-12-5-12z"
+            fill="#e8b04a"
+          />
+        </g>
+      )}
+
+      {/* A brigada de cozinha: a planta do salão, com cada posto no seu lugar. */}
+      {trilha === "arquitetura" && (
+        <g>
+          <rect x="14" y="20" width="92" height="80" rx="6" fill="#2f4a63" />
+          <path
+            d="M14 40h92M14 60h92M14 80h92M38 20v80M62 20v80M86 20v80"
+            stroke="#4a6880"
+            strokeWidth="1.4"
+          />
+          <rect x="22" y="28" width="34" height="20" rx="3" fill="#f3e6d3" />
+          <rect x="64" y="28" width="34" height="20" rx="3" fill="#e8b04a" />
+          <rect x="22" y="72" width="34" height="20" rx="3" fill="#7aa35a" />
+          <rect x="64" y="72" width="34" height="20" rx="3" fill="#c96a3a" />
+          <path
+            d="M39 50v18M81 50v18M56 38h6M56 82h6"
+            stroke="#f3e6d3"
+            strokeWidth="2.6"
+            strokeLinecap="round"
+          />
+          <circle cx="39" cy="60" r="4" fill="#f3e6d3" />
+          <circle cx="81" cy="60" r="4" fill="#f3e6d3" />
+        </g>
+      )}
+
+      {/* A louça e o uniforme: tudo igual em toda mesa. */}
+      {trilha === "design-system" && (
+        <g>
+          <ellipse cx="60" cy="100" rx="40" ry="7" fill="#000" opacity="0.1" />
+          <ellipse cx="60" cy="90" rx="38" ry="10" fill="#d9c8b4" />
+          <ellipse cx="60" cy="86" rx="38" ry="10" fill="#fffaf3" />
+          <ellipse cx="60" cy="76" rx="33" ry="9" fill="#d9c8b4" />
+          <ellipse cx="60" cy="72" rx="33" ry="9" fill="#fffaf3" />
+          <ellipse cx="60" cy="63" rx="28" ry="8" fill="#d9c8b4" />
+          <ellipse cx="60" cy="59" rx="28" ry="8" fill="#fffaf3" />
+          <ellipse cx="60" cy="59" rx="14" ry="4" fill="#f1e6d6" />
+          <g className="com-respira">
+            <circle cx="33" cy="33" r="9" fill="#c96a3a" />
+            <circle cx="52" cy="29" r="9" fill="#e8b04a" />
+            <circle cx="71" cy="29" r="9" fill="#7aa35a" />
+            <circle cx="90" cy="33" r="9" fill="#5c8dd6" />
+          </g>
+        </g>
+      )}
+
       {/* O cardápio bilíngue: a mesma casa, em duas línguas. */}
       {trilha === "ingles" && (
         <g>
@@ -574,6 +702,11 @@ const ITENS: Record<TrilhaId, string[]> = {
   "back-end": ["GET", "POST", "200", "/api", "{json}", "SQL", "404", "JWT", "PUT", "201"],
   devops: ["$", "git push", "✓", "deploy", "☁", "docker", "$", "ci", "✓", "☁"],
   "ia-engenharia": ["RAG", "token", "eval", "{json}", "✦", "vetor", "ctx", "MCP", "0.83", "✦"],
+  terminal: ["$", "cd ..", "ls -la", "|", "grep", "sudo", "~/", "chmod", "ps aux", "&&"],
+  testes: ["✓", "assert", "✗", "mock", "expect", "✓", "red", "green", "bisect", "🐞"],
+  funcional: ["map", "λ", "filter", "=>", "reduce", "pure", "const", "λ", "compose", "[ ]"],
+  arquitetura: ["→", "▭", "camada", "▭→▭", "fila", "ADR", "API", "▭", "cache", "→"],
+  "design-system": ["◯", "token", "▢", "--cor", "4px", "Aa", "◯", "estado", "AA", "▢"],
   carreira: ["plano", "6 meses", "base", "júnior", "→", "CV", "vaga", "✓", "estágio", "→"],
   linkedin: ["in/", "React", "⭐", "PR", "README", "vaga", "👀", "git", "{ }", "✓"],
   ingles: [

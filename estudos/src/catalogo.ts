@@ -31,7 +31,12 @@ export type TrilhaId =
   | "ia-engenharia"
   | "ingles"
   | "linkedin"
-  | "carreira";
+  | "carreira"
+  | "terminal"
+  | "testes"
+  | "funcional"
+  | "arquitetura"
+  | "design-system";
 
 export type Aula = {
   /** Parte final da URL: /c/ponteiros */
@@ -1015,6 +1020,86 @@ export const TRILHAS: Trilha[] = [
     ],
   },
   {
+    id: "funcional",
+    nome: "Programação funcional",
+    pasta: "paradigmas/programacao-funcional",
+    grupo: "paradigmas",
+    bebida: "Mel",
+    emoji: "🍯",
+    frase: "Puro e sempre igual: mesma entrada, mesmo resultado.",
+    sobre:
+      "O outro jeito de organizar código, e o que mais cresceu nos últimos anos: em vez de objetos que guardam estado e mudam, funções que recebem valores e devolvem valores novos, sem mexer em nada por fora. Você já usa funcional sem saber toda vez que escreve um map ou um filter. Esta trilha mostra o paradigma inteiro, com exemplos nas linguagens do cardápio, e termina no uso realista: misturado com orientação a objetos, no código de todo dia.",
+    aprender: [
+      "Função pura, efeito colateral e por que isso facilita testar",
+      "Imutabilidade: copiar em vez de alterar, e quando isso custa caro",
+      "map, filter e reduce substituindo a maior parte dos laços",
+      "Funções de ordem superior, closure e composição",
+      "Erro como valor: opcional, resultado e o fim do null solto",
+      "Como aplicar funcional no código que você já escreve hoje",
+    ],
+    documentacao: [
+      {
+        titulo: "MDN: métodos de array",
+        url: "https://developer.mozilla.org/pt-BR/docs/Web/JavaScript/Reference/Global_Objects/Array",
+        texto: "A referência de map, filter, reduce e companhia, com exemplos.",
+      },
+      {
+        titulo: "Python: functools e itertools",
+        url: "https://docs.python.org/pt-br/3/library/functools.html",
+        texto: "As ferramentas funcionais que já vêm com o Python.",
+      },
+      {
+        titulo: "Java: pacote java.util.function",
+        url: "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/package-summary.html",
+        texto: "As interfaces funcionais que sustentam lambdas e streams no Java.",
+      },
+    ],
+    aulas: [
+      {
+        slug: "funcao-pura-e-efeito",
+        arquivo: "01-funcao-pura-e-efeito",
+        titulo: "Função pura e efeito colateral",
+        resumo: "A receita que não suja a cozinha: mesma entrada, mesma saída, nada por fora.",
+        minutos: 22,
+      },
+      {
+        slug: "imutabilidade",
+        arquivo: "02-imutabilidade",
+        titulo: "Imutabilidade",
+        resumo: "Em vez de mexer no pote, servir um novo. E o que isso evita de bug.",
+        minutos: 22,
+      },
+      {
+        slug: "map-filter-reduce",
+        arquivo: "03-map-filter-reduce",
+        titulo: "map, filter e reduce",
+        resumo: "Os três que substituem quase todo laço, nas quatro linguagens.",
+        minutos: 28,
+      },
+      {
+        slug: "ordem-superior-e-composicao",
+        arquivo: "04-ordem-superior-e-composicao",
+        titulo: "Ordem superior e composição",
+        resumo: "Função que recebe função, closure e montar receita juntando receitas.",
+        minutos: 25,
+      },
+      {
+        slug: "erro-como-valor",
+        arquivo: "05-erro-como-valor",
+        titulo: "Erro como valor",
+        resumo: "Opcional, resultado e o fim do nulo solto no meio do código.",
+        minutos: 25,
+      },
+      {
+        slug: "funcional-no-dia-a-dia",
+        arquivo: "06-funcional-no-dia-a-dia",
+        titulo: "Funcional no dia a dia",
+        resumo: "Misturado com objetos: o núcleo puro e a borda suja, no código real.",
+        minutos: 25,
+      },
+    ],
+  },
+  {
     id: "git",
     nome: "Git e GitHub",
     pasta: "ferramentas/git-e-github",
@@ -1212,6 +1297,167 @@ export const TRILHAS: Trilha[] = [
     ],
   },
   {
+    id: "terminal",
+    nome: "Terminal e Linux",
+    pasta: "ferramentas/terminal-e-linux",
+    grupo: "ferramentas",
+    bebida: "A faca do chef",
+    emoji: "🔪",
+    frase: "Quem domina a faca trabalha mais rápido que a cozinha inteira.",
+    sobre:
+      "A tela preta assusta e depois vicia. Quase todo servidor do mundo roda Linux, e é no terminal que você instala, investiga, corrige e automatiza. Esta trilha começa do zero (o que é aquele cursor piscando) e vai até o que se cobra no trabalho: ligar comandos com canos, permissões, processos e portas, ler log de produção e escrever um script que faz o trabalho chato por você. Com os comandos equivalentes no Windows, para você não ficar de fora.",
+    aprender: [
+      "O que o terminal é, e por que ele é mais rápido que a janelinha",
+      "Navegar, criar, copiar, mover e apagar sem medo",
+      "Ler, filtrar e ligar comandos: grep, find, canos e redirecionamento",
+      "Permissões, usuários, sudo e por que o chmod 777 é um problema",
+      "Processos, portas, uso de disco e como ler log de verdade",
+      "Variáveis de ambiente, scripts e acesso a um servidor com SSH",
+    ],
+    documentacao: [
+      {
+        titulo: "Linux Journey",
+        url: "https://linuxjourney.com/",
+        texto: "Curso gratuito e direto ao ponto, do terminal à rede, em capítulos curtos.",
+      },
+      {
+        titulo: "OverTheWire: Bandit",
+        url: "https://overthewire.org/wargames/bandit/",
+        texto: "O terminal em formato de jogo: cada nível dá a senha do próximo.",
+      },
+      {
+        titulo: "ExplainShell",
+        url: "https://explainshell.com/",
+        texto: "Cole um comando e ele explica cada pedaço, incluindo as flags.",
+      },
+    ],
+    aulas: [
+      {
+        slug: "por-que-o-terminal",
+        arquivo: "01-por-que-o-terminal",
+        titulo: "Por que o terminal",
+        resumo: "A faca contra o processador de alimentos, e como ter um terminal no seu sistema.",
+        minutos: 20,
+      },
+      {
+        slug: "navegar-e-mexer-em-arquivos",
+        arquivo: "02-navegar-e-mexer-em-arquivos",
+        titulo: "Navegar e mexer em arquivos",
+        resumo: "cd, ls, mkdir, cp, mv, rm e os caminhos que confundem todo mundo.",
+        minutos: 25,
+      },
+      {
+        slug: "ler-filtrar-e-ligar-comandos",
+        arquivo: "03-ler-filtrar-e-ligar-comandos",
+        titulo: "Ler, filtrar e ligar comandos",
+        resumo: "cat, grep, find, canos e redirecionamento: a parte que vicia.",
+        minutos: 28,
+      },
+      {
+        slug: "permissoes-e-usuarios",
+        arquivo: "04-permissoes-e-usuarios",
+        titulo: "Permissões e usuários",
+        resumo: "rwx, chmod, dono e grupo, sudo e por que 777 é bandeira vermelha.",
+        minutos: 25,
+      },
+      {
+        slug: "processos-portas-e-logs",
+        arquivo: "05-processos-portas-e-logs",
+        titulo: "Processos, portas e logs",
+        resumo: "Quem está rodando, quem segurou a porta 3000 e como ler log de verdade.",
+        minutos: 25,
+      },
+      {
+        slug: "scripts-e-ssh",
+        arquivo: "06-scripts-e-ssh",
+        titulo: "Variáveis, scripts e SSH",
+        resumo: "Automatizar o chato e entrar no servidor sem decorar senha.",
+        minutos: 28,
+      },
+    ],
+  },
+  {
+    id: "testes",
+    nome: "Testes e depuração",
+    pasta: "ferramentas/testes-e-depuracao",
+    grupo: "ferramentas",
+    bebida: "A colher de prova",
+    emoji: "🥄",
+    frase: "Prove antes de servir. Todo prato, toda vez.",
+    sobre:
+      "Duas habilidades que aparecem em toda vaga e quase nenhum curso ensina direito: provar que o seu código funciona e descobrir por que ele parou de funcionar. Aqui você escreve o primeiro teste automatizado na sua linguagem, aprende o que vale testar (e o que é perda de tempo), conhece dublês e teste de integração, e troca o chute pela depuração científica: hipótese, experimento, prova. No fim, TDD, cobertura e o robô que roda tudo no seu Pull Request.",
+    aprender: [
+      "Por que testar, e o que não vale a pena testar",
+      "O primeiro teste automatizado em Python, Java, JavaScript e Go",
+      "Preparar, executar, verificar: a anatomia de um bom teste",
+      "Casos de borda, dados de teste e nomes que explicam a falha",
+      "Dublês (mock, stub, fake) e teste de integração",
+      "Depuração científica: hipótese, depurador, log e git bisect",
+      "TDD, cobertura honesta e testes rodando no CI",
+    ],
+    documentacao: [
+      {
+        titulo: "Python: unittest e pytest",
+        url: "https://docs.python.org/pt-br/3/library/unittest.html",
+        texto: "A biblioteca de testes que já vem com o Python.",
+      },
+      {
+        titulo: "Vitest",
+        url: "https://vitest.dev/guide/",
+        texto: "O framework de teste usado em projetos modernos de JavaScript e TypeScript.",
+      },
+      {
+        titulo: "JUnit 5: guia do usuário",
+        url: "https://junit.org/junit5/docs/current/user-guide/",
+        texto: "O padrão de testes no mundo Java, com exemplos de cada anotação.",
+      },
+    ],
+    aulas: [
+      {
+        slug: "por-que-testar",
+        arquivo: "01-por-que-testar",
+        titulo: "Por que testar",
+        resumo: "A colher de prova: o custo do bug cresce, e o teste é a rede embaixo.",
+        minutos: 22,
+      },
+      {
+        slug: "o-primeiro-teste",
+        arquivo: "02-o-primeiro-teste",
+        titulo: "O primeiro teste automatizado",
+        resumo: "Do assert na mão ao framework, nas quatro linguagens do cardápio.",
+        minutos: 28,
+      },
+      {
+        slug: "o-que-vale-testar",
+        arquivo: "03-o-que-vale-testar",
+        titulo: "O que vale testar",
+        resumo: "Preparar, executar, verificar; casos de borda e nomes que explicam a falha.",
+        minutos: 28,
+      },
+      {
+        slug: "dubles-e-integracao",
+        arquivo: "04-dubles-e-integracao",
+        titulo: "Dublês e teste de integração",
+        resumo: "Mock, stub e fake: quando fingir, e quando testar de verdade.",
+        minutos: 28,
+      },
+      {
+        slug: "depuracao-cientifica",
+        arquivo: "05-depuracao-cientifica",
+        titulo: "Depuração científica",
+        resumo: "Trocar o chute por hipótese: depurador, log, bissecção e caso mínimo.",
+        minutos: 30,
+      },
+      {
+        slug: "tdd-cobertura-e-ci",
+        arquivo: "06-tdd-cobertura-e-ci",
+        titulo: "TDD, cobertura e CI",
+        resumo: "Teste antes, a mentira dos 100% e o robô que confere no seu PR.",
+        minutos: 28,
+      },
+    ],
+  },
+  {
     id: "sql",
     nome: "Banco de dados e SQL",
     pasta: "bastidores/banco-de-dados-e-sql",
@@ -1382,6 +1628,183 @@ export const TRILHAS: Trilha[] = [
         titulo: "OWASP Top 10 e engenharia social",
         resumo: "O checklist do mercado e o ataque às pessoas.",
         minutos: 22,
+      },
+    ],
+  },
+  {
+    id: "arquitetura",
+    nome: "Arquitetura de software",
+    pasta: "bastidores/arquitetura-de-software",
+    grupo: "cozinha",
+    bebida: "A brigada de cozinha",
+    emoji: "🧑‍🍳",
+    frase: "Cada um no seu posto: é isso que faz o prato sair no horário.",
+    sobre:
+      "Arquitetura é o conjunto de decisões difíceis de mudar depois. Não é diagrama bonito nem nome de padrão: é escolher onde cada coisa mora, quem pode falar com quem e o que você aceita perder em troca do que ganha. Esta trilha mostra acoplamento e coesão de verdade, as camadas e as fronteiras (incluindo Clean e Hexagonal sem misticismo), monolito contra serviços com os números reais, cache e consistência, e como registrar uma decisão para o time de daqui a dois anos entender.",
+    aprender: [
+      "O que é arquitetura: decisões caras de mudar e trade-offs explícitos",
+      "Acoplamento, coesão e a direção das dependências",
+      "Camadas e fronteiras: MVC, Repository, Clean e Hexagonal no concreto",
+      "Monolito, módulos e serviços: o que cada um custa de verdade",
+      "Dados, cache, fila e consistência eventual",
+      "ADR: registrar a decisão, o contexto e a consequência",
+    ],
+    pratica: {
+      titulo: "Desenhe e defenda",
+      texto:
+        "Os desafios do repositório são de projeto e revisão: você desenha a arquitetura de um sistema real, escreve o ADR e defende as suas escolhas para a galera.",
+      url: `${ESTUDOS_REPO_URL}/tree/main/bastidores/arquitetura-de-software`,
+      rotulo: "Ver os desafios de arquitetura",
+    },
+    documentacao: [
+      {
+        titulo: "Martin Fowler: catálogo de arquitetura",
+        url: "https://martinfowler.com/architecture/",
+        texto: "Artigos de referência sobre microsserviços, monolito, camadas e evolução.",
+      },
+      {
+        titulo: "Architectural Decision Records",
+        url: "https://adr.github.io/",
+        texto: "O formato aberto para registrar decisões de arquitetura, com modelos prontos.",
+      },
+      {
+        titulo: "The Twelve-Factor App",
+        url: "https://12factor.net/pt_br/",
+        texto: "Doze práticas para aplicações que sobem na nuvem sem dor, em português.",
+      },
+    ],
+    aulas: [
+      {
+        slug: "o-que-e-arquitetura",
+        arquivo: "01-o-que-e-arquitetura",
+        titulo: "O que é arquitetura",
+        resumo:
+          "Decisões caras de mudar, trade-off explícito e requisitos que não aparecem na tela.",
+        minutos: 25,
+      },
+      {
+        slug: "acoplamento-e-coesao",
+        arquivo: "02-acoplamento-e-coesao",
+        titulo: "Acoplamento e coesão",
+        resumo: "A bancada bagunçada: quem depende de quem, e para que lado a seta aponta.",
+        minutos: 28,
+      },
+      {
+        slug: "camadas-e-fronteiras",
+        arquivo: "03-camadas-e-fronteiras",
+        titulo: "Camadas e fronteiras",
+        resumo: "MVC, Repository, Clean e Hexagonal explicados com a cozinha, e sem misticismo.",
+        minutos: 30,
+      },
+      {
+        slug: "monolito-e-servicos",
+        arquivo: "04-monolito-e-servicos",
+        titulo: "Monolito, módulos e serviços",
+        resumo:
+          "O que microsserviço cobra em troca, e por que começar monolito é quase sempre certo.",
+        minutos: 28,
+      },
+      {
+        slug: "dados-cache-e-consistencia",
+        arquivo: "05-dados-cache-e-consistencia",
+        titulo: "Dados, cache e consistência",
+        resumo: "Onde o dado mora, o que o cache quebra e o que é consistência eventual.",
+        minutos: 28,
+      },
+      {
+        slug: "decidir-e-documentar",
+        arquivo: "06-decidir-e-documentar",
+        titulo: "Decidir, documentar e evoluir",
+        resumo:
+          "ADR, dívida técnica escolhida de propósito e como trocar o motor com o carro andando.",
+        minutos: 25,
+      },
+    ],
+  },
+  {
+    id: "design-system",
+    nome: "Design System",
+    pasta: "bastidores/design-system",
+    grupo: "cozinha",
+    bebida: "A louça e o uniforme",
+    emoji: "🍽️",
+    frase: "A mesma louça em toda mesa: é assim que a casa tem cara própria.",
+    sobre:
+      "Por que o botão da tela de login é diferente do botão do checkout? Porque alguém decidiu na hora. Design system é o conjunto de decisões de interface guardadas em um lugar só: cor, tipografia, espaço, componentes, estados e regras de uso, com o mesmo nome no Figma e no código. Esta trilha serve tanto para quem desenha quanto para quem implementa, e trata a acessibilidade como parte do sistema, não como enfeite no fim.",
+    aprender: [
+      "O que é (e o que não é) um design system",
+      "Tokens: cor, tipografia, espaçamento, raio e sombra com nome e escala",
+      "Componentes, variantes e todos os estados que ninguém desenha",
+      "Acessibilidade na prática: contraste, foco, alvo de toque e teclado",
+      "Do Figma ao código sem telefone sem fio",
+      "Documentar, versionar e manter o sistema vivo",
+    ],
+    pratica: {
+      titulo: "Monte o seu mini sistema",
+      texto:
+        "Os desafios do repositório montam um design system pequeno de ponta a ponta: tokens, três componentes com todos os estados, teste de acessibilidade e a página de documentação.",
+      url: `${ESTUDOS_REPO_URL}/tree/main/bastidores/design-system`,
+      rotulo: "Ver os desafios de design system",
+    },
+    documentacao: [
+      {
+        titulo: "WCAG 2.2 (W3C)",
+        url: "https://www.w3.org/WAI/standards-guidelines/wcag/",
+        texto: "As diretrizes oficiais de acessibilidade, com os critérios de cada nível.",
+      },
+      {
+        titulo: "MDN: propriedades personalizadas do CSS",
+        url: "https://developer.mozilla.org/pt-BR/docs/Web/CSS/Using_CSS_custom_properties",
+        texto: "As variáveis do CSS, que é como os tokens viram código na web.",
+      },
+      {
+        titulo: "Material Design",
+        url: "https://m3.material.io/",
+        texto: "Um design system público e completo, bom para ver estrutura e documentação.",
+      },
+    ],
+    aulas: [
+      {
+        slug: "o-que-e-design-system",
+        arquivo: "01-o-que-e-design-system",
+        titulo: "O que é um design system",
+        resumo: "A louça da casa: biblioteca de componentes, guia de estilo e o que os separa.",
+        minutos: 22,
+      },
+      {
+        slug: "tokens",
+        arquivo: "02-tokens",
+        titulo: "Tokens: cor, tipo e espaço",
+        resumo: "Dar nome à decisão: escalas, camadas de token e o fim do #3B82F6 solto.",
+        minutos: 28,
+      },
+      {
+        slug: "componentes-e-estados",
+        arquivo: "03-componentes-e-estados",
+        titulo: "Componentes, variantes e estados",
+        resumo: "Os oito estados que ninguém desenha, e a anatomia de um botão de verdade.",
+        minutos: 28,
+      },
+      {
+        slug: "acessibilidade",
+        arquivo: "04-acessibilidade",
+        titulo: "Acessibilidade na prática",
+        resumo: "Contraste, foco visível, alvo de toque, teclado e o que o leitor de tela anuncia.",
+        minutos: 30,
+      },
+      {
+        slug: "do-figma-ao-codigo",
+        arquivo: "05-do-figma-ao-codigo",
+        titulo: "Do Figma ao código",
+        resumo: "Mesmo nome dos dois lados, handoff sem telefone sem fio e o que automatizar.",
+        minutos: 25,
+      },
+      {
+        slug: "documentar-e-manter",
+        arquivo: "06-documentar-e-manter",
+        titulo: "Documentar e manter vivo",
+        resumo: "Versão, depreciação, governança e por que a maioria dos sistemas morre.",
+        minutos: 25,
       },
     ],
   },

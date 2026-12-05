@@ -1,0 +1,290 @@
+<Aquecimento perguntas={[
+  { p: "Quais são as duas regras de uma função pura?", r: "Mesma entrada, mesma saída; e nenhum efeito colateral." },
+  { p: "Qual é o efeito colateral mais traiçoeiro?", r: "Alterar o argumento recebido: quem chamou fica com outro valor sem saber." },
+  { p: "O que é 'núcleo puro, borda suja'?", r: "A regra de negócio fica em funções puras; ler banco, relógio e enviar e-mail ficam em volta." },
+]} />
+
+A segunda ideia do paradigma, e a que mais evita bug em código de verdade: em vez de **mudar** o dado, criar um **novo** com a mudança aplicada. Parece desperdício e é o contrário: é o que faz você parar de caçar quem alterou o quê.
+
+## Rasurar a comanda ou escrever outra
+
+<Nota tipo="analogia" titulo="Pensa assim: a comanda rasurada">
+
+Chega um pedido: dois cafés. Depois o cliente muda: na verdade são três, e um é descafeinado.
+
+**Jeito mutável:** rasurar a comanda. Risca o 2, escreve 3, acrescenta o "descafeinado" na margem. Rápido — e no fim do dia ninguém entende o que foi pedido, o caixa não bate e, se duas pessoas rasurarem a mesma comanda, já era.
+
+**Jeito imutável:** escrever uma comanda nova com o pedido atualizado e guardar a antiga. Gasta papel, e você fica com o histórico inteiro, sem ambiguidade e sem alguém alterando o papel que outro está lendo.
+
+Em software o papel é barato. É por isso que imutabilidade compensa quase sempre.
+
+</Nota>
+
+## O bug que todo mundo leva uma vez
+
+```python
+original = ["café", "pão"]
+copia = original          # isso NÃO copia: são dois nomes para a mesma lista
+copia.append("bolo")
+
+print(original)   # ['café', 'pão', 'bolo']   😱
+```
+
+`copia = original` não copia nada: cria um **segundo nome** para a mesma caixa. Quem altera por um nome altera para todo mundo. O mesmo vale ao passar uma lista para uma função: ela recebe o mesmo objeto, não um clone.
+
+```javascript
+const carrinho = ["café"];
+carrinho.push("bolo");   // funciona! const não impede isso
+```
+
+<Nota tipo="cuidado" titulo="const não é imutabilidade">
+
+Em JavaScript, `const` impede **reatribuir o nome**, não alterar o conteúdo. `const carrinho = []` proíbe `carrinho = outraCoisa`, mas permite `carrinho.push(...)` o dia inteiro.
+
+A mesma confusão existe em Java com `final` e em Python com variáveis "constantes" em maiúsculas. Imutabilidade é propriedade do **valor**, não do nome.
+
+</Nota>
+
+## Como criar novo em vez de alterar
+
+<Abas>
+<Aba rotulo="Python">
+
+```python
+# listas
+itens = ["café", "pão"]
+novos = itens + ["bolo"]          # nova lista
+novos = [*itens, "bolo"]          # mesma coisa, com espalhamento
+
+# dicionários
+pedido = {"id": 1, "status": "recebido"}
+cancelado = {**pedido, "status": "cancelado"}   # novo dicionário
+
+# tipos imutáveis de verdade
+ponto = (10, 20)                  # tupla: não dá para alterar
+tags = frozenset({"novo", "promo"})
+
+from dataclasses import dataclass, replace
+
+@dataclass(frozen=True)
+class Pedido:
+    id: int
+    status: str
+
+p = Pedido(1, "recebido")
+p2 = replace(p, status="cancelado")   # novo objeto
+# p.status = "x"  →  erro: o dataclass é congelado
+```
+
+</Aba>
+<Aba rotulo="JavaScript">
+
+```javascript
+// arrays
+const itens = ["café", "pão"];
+const novos = [...itens, "bolo"];            // nova lista
+const semPao = itens.filter((i) => i !== "pão");
+
+// objetos
+const pedido = { id: 1, status: "recebido" };
+const cancelado = { ...pedido, status: "cancelado" };
+
+// os métodos que NÃO alteram (preferidos)
+itens.map(f);      itens.filter(f);     itens.slice(0, 2);
+itens.concat(x);   [...itens].sort();   itens.toSorted?.();
+
+// os que ALTERAM (cuidado)
+itens.push(x);     itens.pop();         itens.splice(1, 1);
+itens.sort();      itens.reverse();
+```
+
+</Aba>
+<Aba rotulo="Java">
+
+```java
+// record: imutável por construção (Java 16+)
+record Pedido(int id, String status) {}
+
+Pedido p = new Pedido(1, "recebido");
+Pedido p2 = new Pedido(p.id(), "cancelado");   // novo objeto
+
+// coleções imutáveis
+List<String> itens = List.of("café", "pão");   // não aceita add
+List<String> novos = Stream.concat(itens.stream(), Stream.of("bolo")).toList();
+```
+
+</Aba>
+<Aba rotulo="Go">
+
+```go
+// slices compartilham memória: copiar é explícito
+original := []string{"café", "pão"}
+
+novos := make([]string, len(original))
+copy(novos, original)
+novos = append(novos, "bolo")   // original intacto
+
+// structs são copiadas por valor ao atribuir
+type Pedido struct {
+	ID     int
+	Status string
+}
+
+p := Pedido{1, "recebido"}
+p2 := p            // cópia de verdade
+p2.Status = "cancelado"   // p continua "recebido"
+```
+
+</Aba>
+</Abas>
+
+## Cópia rasa e cópia profunda
+
+O detalhe que pega quem já aprendeu o espalhamento:
+
+```python
+pedido = {"id": 1, "cliente": {"nome": "Ana"}}
+copia = {**pedido}                 # cópia RASA
+copia["cliente"]["nome"] = "Bia"
+
+print(pedido["cliente"]["nome"])   # Bia 😱 — o de dentro é o mesmo objeto
+```
+
+| Tipo de cópia | O que copia | Quando basta |
+| --- | --- | --- |
+| **Rasa** (`{...obj}`, `[*lista]`, `copy()`) | o primeiro nível | estrutura plana, sem objetos aninhados |
+| **Profunda** (`copy.deepcopy`, `structuredClone`) | tudo, recursivamente | estrutura aninhada que você vai alterar |
+
+Cópia profunda custa caro. Por isso o conselho prático: **prefira estruturas rasas** e atualize nível por nível.
+
+```python
+# atualizar o aninhado sem alterar o original
+novo = {**pedido, "cliente": {**pedido["cliente"], "nome": "Bia"}}
+```
+
+<Nota tipo="dica" titulo="A regra do dia a dia">
+
+Não é preciso congelar o universo. O combinado que funciona em time:
+
+1. **Nunca altere o que você recebeu** como parâmetro. Devolva novo.
+2. **Nunca altere estado compartilhado** de longe (global, campo de objeto de outro módulo).
+3. **Dentro da sua própria função**, alterar uma variável local é normal e barato — ninguém mais vê.
+
+As duas primeiras regras entregam quase todo o benefício, sem a conta do item 3.
+
+</Nota>
+
+## Onde a imutabilidade salva de verdade
+
+| Situação | O que acontece sem ela |
+| --- | --- |
+| **Interface (React e afins)** | a tela não atualiza, porque a comparação não percebe a mudança feita "por dentro" |
+| **Concorrência** | duas tarefas alterando o mesmo dado: resultado depende da sorte |
+| **Cache e memorização** | você guarda um valor e alguém o altera por baixo; o cache mente |
+| **Desfazer e histórico** | impossível voltar ao estado anterior, porque ele não existe mais |
+| **Depuração** | "esse valor era 10 agora há pouco" — e você procura quem mexeu |
+
+O caso do React é o que mais aparece na vida de quem faz front-end: alterar o array direto com `push` e ver a tela não mudar é um rito de passagem.
+
+<Nota tipo="cuidado" titulo="O preço, dito com honestidade">
+
+Copiar custa memória e tempo. Em laço quente, com listas grandes, criar uma lista nova a cada passo pode ser a diferença entre 2 ms e 2 s.
+
+Como os times resolvem:
+
+- **Medir antes de otimizar**: na esmagadora maioria dos casos, a cópia não é o gargalo.
+- **Mutação local**: montar o resultado alterando uma variável local dentro da função e devolver pronto (por fora continua puro).
+- **Estruturas persistentes**: bibliotecas que compartilham a parte não alterada entre as versões, em vez de copiar tudo (em JavaScript, por exemplo, Immer e Immutable.js).
+
+A ordem certa é: escreva imutável, **meça**, e só então abra exceção onde doer.
+
+</Nota>
+
+<Explique pergunta="Por que `const carrinho = []` não impede `carrinho.push('café')`?">
+
+Porque `const` protege a ligação entre o nome e o valor, não o valor em si: ele garante que a variável `carrinho` continuará apontando para aquele mesmo array, e impede `carrinho = outroArray`. O conteúdo do array, porém, é um objeto na memória, e `push` altera esse objeto sem trocar o endereço — do ponto de vista do `const`, nada mudou. Imutabilidade é propriedade do valor, e por isso ela vem de usar métodos que não alteram (`map`, `filter`, espalhamento) ou estruturas realmente imutáveis, não da palavra-chave de declaração.
+
+</Explique>
+
+<Tarefa titulo="O bug do apelido">
+
+1. **Reproduza o bug** na sua linguagem: crie uma lista, faça `copia = original`, altere a cópia e imprima a original. Anote o que aconteceu.
+2. **Conserte de duas formas**: com cópia rasa e criando a nova lista a partir da antiga (espalhamento ou `+`).
+3. **Reproduza a armadilha da cópia rasa**: um objeto com outro objeto dentro; copie raso, altere o de dentro e veja o original mudar.
+4. **Conserte sem `deepcopy`**: atualize nível por nível, criando um novo objeto interno.
+5. **Caça no seu código**: procure funções que recebem lista ou dicionário e usam `append`, `push`, `sort()`, `splice`, `reverse` ou atribuição de campo. Liste três.
+6. **Reescreva uma delas** sem alterar o parâmetro. Escreva um teste que prova que a entrada **não** mudou depois da chamada.
+7. **Meça o custo**: crie uma lista de 100 mil números e compare o tempo de somar um item com `append` mil vezes contra criar lista nova mil vezes. Anote a diferença — e escreva se, no seu projeto, isso importaria.
+
+<Dica>
+
+No item 6, o teste que prova a imutabilidade é assim:
+
+```python
+def test_nao_altera_a_entrada():
+    original = [{"preco": 10}]
+    aplicar_desconto(original)
+    assert original == [{"preco": 10}]     # continua igual
+```
+
+</Dica>
+
+<Resposta>
+
+O item 7 costuma ser o que mais surpreende: a diferença é enorme no caso extremo (criar lista nova dentro de um laço de mil passos é trabalho quadrático), e **irrelevante** no caso real, onde a lista tem dezenas de itens e a operação acontece uma vez por requisição.
+
+Por isso a conclusão prática da aula:
+
+| Situação | Escolha |
+| --- | --- |
+| Dado que atravessa funções, módulos ou telas | **imutável**, sempre |
+| Parâmetro recebido | **nunca** alterar |
+| Variável local dentro de um laço quente | pode alterar: ninguém mais vê |
+| Lista de 100 mil itens sendo montada | montar alterando local e devolver pronta |
+
+E o teste do item 6 é o hábito que vale levar para a vida: toda função que recebe coleção merece um teste provando que a entrada continua intacta.
+
+</Resposta>
+
+</Tarefa>
+
+<Quiz
+  pergunta="Em JavaScript, o que `const` garante?"
+  opcoes={[
+    "Que o valor não pode ser alterado",
+    "Que o nome não pode ser reatribuído",
+    "Que o array não aceita push",
+  ]}
+  correta={1}
+  explicacao="const protege a ligação nome → valor. O conteúdo do objeto ou array continua alterável."
+/>
+
+<Quiz
+  pergunta="Você fez `copia = {...pedido}` e alterou `copia.cliente.nome`. O que acontece com o original?"
+  opcoes={[
+    "Nada: a cópia é independente",
+    "O original também muda, porque a cópia é rasa e o objeto interno é o mesmo",
+    "Dá erro de execução",
+  ]}
+  correta={1}
+  explicacao="Espalhamento copia o primeiro nível. O que está aninhado continua compartilhado."
+/>
+
+<Cartoes itens={[
+  { frente: "A analogia da comanda", verso: "Em vez de rasurar, escrever uma comanda nova: ninguém altera o papel que o outro está lendo." },
+  { frente: "copia = original faz o quê?", verso: "Cria um segundo nome para o mesmo objeto. Alterar por um altera para todos." },
+  { frente: "const é imutabilidade?", verso: "Não: const impede reatribuir o nome; o conteúdo continua alterável." },
+  { frente: "Cópia rasa x profunda", verso: "Rasa copia o primeiro nível (espalhamento); profunda copia tudo e custa caro." },
+  { frente: "As três regras do dia a dia", verso: "Não altere o que recebeu; não altere estado compartilhado; variável local sua pode alterar." },
+  { frente: "Onde a imutabilidade mais salva", verso: "Interface que não atualiza, concorrência, cache, desfazer e depuração." },
+  { frente: "O preço da imutabilidade", verso: "Cópia custa memória e tempo: escreva imutável, meça, e abra exceção só onde doer." },
+]} />
+
+## Resumindo
+
+- Imutável = em vez de alterar, **criar novo**. A comanda não se rasura.
+- `copia = original` cria **apelido**, não cópia. E `const` não é imutabilidade.
+- Espalhamento e `map`/`filter` criam novo; `push`, `sort()` e `splice` alteram.
+- **Cópia rasa** não protege o que está aninhado: atualize nível por nível.
+- As duas regras que entregam quase todo o benefício: **não altere o parâmetro** e **não altere estado compartilhado**.
+- Tem custo: escreva imutável, **meça** e abra exceção só onde doer.

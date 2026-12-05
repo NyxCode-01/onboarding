@@ -1,0 +1,248 @@
+<Aquecimento perguntas={[
+  { p: "O que significa 644?", r: "Dono lê e escreve (rw-), grupo e outros só leem (r--). É a permissão padrão de arquivo." },
+  { p: "O que o x faz numa pasta?", r: "Permite atravessar, isto é, entrar com cd." },
+  { p: "Por que chmod 777 é bandeira vermelha?", r: "Libera tudo para todo usuário e processo da máquina, e esconde o problema real, que costuma ser o dono." },
+]} />
+
+Agora a aula que você vai usar no primeiro dia de estágio. Três perguntas que aparecem toda semana: **o que está rodando**, **quem está segurando aquela porta** e **o que o log diz**. Quem responde isso rápido vira a pessoa que resolve.
+
+## Quem está usando a boca do fogão
+
+<Nota tipo="analogia" titulo="Pensa assim: a cozinha em pleno movimento">
+
+Sexta à noite, cozinha cheia. O chef precisa saber três coisas o tempo todo: **quais panelas estão no fogo** (processos), **qual boca está ocupada e por quem** (portas) e **o que aconteceu até agora** (log).
+
+Quando algo dá errado, ele não chuta: olha a bancada, descobre que a panela do molho está ocupando a boca grande há quarenta minutos, e decide se abaixa o fogo ou tira a panela. É exatamente o que você vai aprender a fazer.
+
+</Nota>
+
+## O que está rodando: processos
+
+Todo programa em execução é um **processo**, e tem um número de identificação, o **PID**.
+
+| Comando | Mostra |
+| --- | --- |
+| `ps aux` | todos os processos da máquina |
+| `ps aux \| grep node` | só os que têm "node" |
+| `top` | lista ao vivo, ordenada por uso de CPU (sai com `q`) |
+| `htop` | o `top` bonito e navegável (precisa instalar) |
+| `pgrep -a node` | os PIDs dos processos cujo nome combina |
+
+```terminal
+$ ps aux | grep node
+joao   4821  0.3  1.2  node server.js
+joao   5102  0.0  0.0  grep node
+```
+
+As colunas que importam: usuário, **PID** (4821), uso de CPU, uso de memória e o comando. Repare que o próprio `grep` aparece na lista — é normal, e o `pgrep` evita isso.
+
+## Encerrar um processo
+
+```terminal
+$ kill 4821           # pede educadamente para encerrar (sinal TERM)
+$ kill -9 4821        # mata na hora, sem direito a defesa (sinal KILL)
+$ pkill -f "node server.js"   # mata pelo nome do comando
+```
+
+<Nota tipo="cuidado" titulo="Por que -9 é o último recurso">
+
+O `kill` normal manda um pedido: o programa pode salvar o que estava fazendo, fechar a conexão com o banco, terminar a requisição em andamento e **só então** sair. É o "fecha a cozinha com calma".
+
+O `kill -9` arranca a tomada. O programa não salva nada, não fecha nada e pode deixar arquivo pela metade, banco com transação aberta e arquivo de trava (`.lock`) que impede o próximo início.
+
+Use `kill` primeiro. Espere alguns segundos. Só use `-9` se ele travou de verdade.
+
+</Nota>
+
+## Rodar em segundo plano
+
+| Comando | Faz |
+| --- | --- |
+| `comando &` | roda em segundo plano, liberando o terminal |
+| `Ctrl + Z` | pausa o que está rodando |
+| `bg` | continua, em segundo plano |
+| `fg` | traz de volta para a frente |
+| `jobs` | lista o que está em segundo plano neste terminal |
+| `nohup comando &` | continua rodando **mesmo se você fechar o terminal** |
+
+Na prática, para deixar algo rodando num servidor, ninguém usa `nohup` em produção: usa um gerenciador (systemd, PM2, Docker). Mas em teste rápido ele quebra um galho.
+
+## A porta ocupada: o erro mais comum do mundo
+
+```saida
+Error: listen EADDRINUSE: address already in use :::3000
+```
+
+Tradução: **alguma coisa já está escutando na porta 3000**, quase sempre um processo seu que não morreu.
+
+```terminal
+# Quem está na porta 3000?
+$ lsof -i :3000
+COMMAND   PID  USER   NAME
+node     4821  joao   *:3000 (LISTEN)
+
+# Alternativa (Linux)
+$ ss -tulpn | grep 3000
+
+# Resolve
+$ kill 4821
+```
+
+<Nota tipo="dica" titulo="Para decorar">
+
+| Sistema | Comando |
+| --- | --- |
+| Linux / Mac | `lsof -i :3000` |
+| Linux | `ss -tulpn \| grep 3000` |
+| Windows (PowerShell) | `netstat -ano \| findstr :3000` e depois `taskkill /PID 1234 /F` |
+
+E a porta não aparece do nada: é o seu projeto anterior, o Docker, ou outra aba do terminal com o servidor ainda de pé.
+
+</Nota>
+
+## Disco e memória
+
+```terminal
+$ df -h              # espaço livre em cada disco
+$ du -sh *           # tamanho de cada item da pasta atual
+$ du -sh * | sort -h | tail -5   # os 5 maiores
+$ free -h            # memória (Linux)
+```
+
+O `du -sh * | sort -h | tail -5` é o comando que acha o culpado quando o disco do servidor enche — e o culpado costuma ser pasta de log ou `node_modules`.
+
+## Logs: onde o sistema conta o que aconteceu
+
+| Onde | O que tem |
+| --- | --- |
+| `/var/log/` | os logs do sistema (`syslog`, `auth.log`, `nginx/`) |
+| `journalctl -u nome-do-servico` | log de serviços gerenciados pelo systemd |
+| `journalctl -u servico -f` | o mesmo, acompanhando ao vivo |
+| `docker logs -f container` | log de um contêiner |
+| o log da sua aplicação | normalmente numa pasta `logs/` do projeto |
+
+E a dupla que você já conhece da aula 3, aplicada ao que importa:
+
+```terminal
+$ tail -f /var/log/nginx/error.log            # acompanhar ao vivo
+$ grep -i "error" app.log | tail -20          # os 20 erros mais recentes
+$ grep -c "500" acesso.log                    # quantos erros 500
+$ journalctl -u minha-api --since "10 min ago"
+```
+
+<Nota tipo="dica" titulo="A rotina de investigação, em ordem">
+
+Quando alguém diz "o sistema está fora", é esta a sequência:
+
+<Passos itens={[
+  { icone: "1️⃣", titulo: "Está de pé?", texto: "ps aux | grep app, ou docker ps" },
+  { icone: "2️⃣", titulo: "A porta responde?", texto: "lsof -i :porta, curl localhost:porta" },
+  { icone: "3️⃣", titulo: "O que o log diz?", texto: "tail -100 do log, procurando o primeiro erro" },
+  { icone: "4️⃣", titulo: "Tem recurso?", texto: "df -h (disco cheio) e free -h (memória)" },
+  { icone: "5️⃣", titulo: "Mudou algo?", texto: "qual foi o último deploy, qual commit" },
+]} />
+
+O passo 3 tem um detalhe que separa quem investiga de quem adivinha: procure o **primeiro** erro, não o último. Os últimos costumam ser consequência; o primeiro é a causa.
+
+</Nota>
+
+<Nota tipo="cuidado" titulo="Log de produção tem dado de pessoa">
+
+Log não é terra de ninguém: ele frequentemente contém e-mail, CPF, token e endereço. Três regras:
+
+- Não copie trecho de log de produção para chat, issue pública ou ferramenta de IA sem **remover os dados pessoais**.
+- Não guarde log em pasta pública nem em repositório.
+- Na sua aplicação, nunca registre senha, token ou cartão. Registre o id, não o conteúdo.
+
+LGPD vale para log também, e a trilha de Segurança para devs trata disso.
+
+</Nota>
+
+<Explique pergunta="Por que procurar o PRIMEIRO erro do log é melhor do que olhar o último?">
+
+Porque falhas em sistema costumam vir em cascata: um banco que ficou indisponível gera erro de conexão, que gera timeout nas requisições, que gera erro no front, que gera alerta de monitoramento. Se você olhar o fim do log, verá os sintomas mais distantes da causa — e vai investigar o front quando o problema era o banco. O primeiro erro do incidente é o que está mais perto da raiz, e normalmente aponta direto para o que quebrou.
+
+</Explique>
+
+<Tarefa titulo="Ocupe e libere uma porta">
+
+1. Abra um terminal e suba um servidor simples numa pasta qualquer:
+   `python3 -m http.server 8000` (ou `python -m http.server 8000`).
+2. **Em outro terminal**, descubra quem está na porta 8000 com `lsof -i :8000` (ou `ss -tulpn | grep 8000`). Anote o PID.
+3. Confirme que o servidor responde: `curl -I http://localhost:8000`.
+4. Encerre o processo com `kill <PID>` (sem o `-9`). Confirme que a porta ficou livre.
+5. Suba de novo, agora em segundo plano, com `&`. Use `jobs` e depois `fg` para trazê-lo de volta.
+6. Liste os cinco maiores itens da sua pasta de projetos: `du -sh * | sort -h | tail -5`.
+7. Veja quanto espaço livre tem no disco: `df -h`.
+8. Crie um log de teste e acompanhe ao vivo:
+   - terminal A: `tail -f teste.log`
+   - terminal B: `echo "erro 500 em /carrinho" >> teste.log`
+   - Confirme que a linha apareceu no terminal A sozinha.
+9. Escreva a sua rotina de investigação em cinco passos, com os comandos que **você** usaria.
+
+<Dica>
+
+No item 4, se o `kill` normal não resolver depois de alguns segundos, aí sim use `kill -9`. Repare na diferença: o `kill` normal costuma deixar o servidor imprimir uma mensagem de encerramento; o `-9` não deixa nem isso.
+
+</Dica>
+
+<Resposta>
+
+A parte que mais ensina é o item 8: o `tail -f` mostrando a linha aparecer sozinha é exatamente o que você vai ver num servidor durante um incidente.
+
+E a rotina do item 9, para comparar com a sua:
+
+| Passo | Comando |
+| --- | --- |
+| Está de pé? | `ps aux \| grep minha-api` ou `docker ps` |
+| Responde? | `curl -I http://localhost:3000` |
+| Log | `tail -100 logs/app.log \| grep -i error \| head` |
+| Disco e memória | `df -h` e `free -h` |
+| O que mudou | `git log --oneline -5` no servidor, ou o histórico de deploy |
+
+Note o `head` no terceiro: é a forma de procurar o **primeiro** erro, não o último.
+
+</Resposta>
+
+</Tarefa>
+
+<Quiz
+  pergunta="Você recebeu 'address already in use :::3000'. Qual é o caminho mais direto?"
+  opcoes={[
+    "Reiniciar o computador",
+    "Descobrir o PID com lsof -i :3000 e encerrar aquele processo",
+    "Trocar a porta do projeto para 3001 e seguir",
+  ]}
+  correta={1}
+  explicacao="Trocar a porta só adia o problema: na próxima vez você terá dois servidores fantasmas. Ache o PID e encerre."
+/>
+
+<Quiz
+  pergunta="Qual a diferença entre `kill` e `kill -9`?"
+  opcoes={[
+    "Nenhuma, -9 só é mais rápido de digitar",
+    "kill pede para encerrar (o programa salva e fecha); kill -9 arranca a tomada",
+    "kill -9 é mais seguro",
+  ]}
+  correta={1}
+  explicacao="Por isso o -9 é último recurso: ele pode deixar arquivo pela metade, transação aberta e arquivo de trava."
+/>
+
+<Cartoes itens={[
+  { frente: "Como ver o que está rodando?", verso: "ps aux | grep nome, top/htop para ver ao vivo, pgrep -a nome para os PIDs." },
+  { frente: "kill x kill -9", verso: "kill pede para encerrar e deixa o programa salvar; kill -9 mata na hora e pode deixar sujeira." },
+  { frente: "Quem está na porta 3000?", verso: "lsof -i :3000 (Linux/Mac), ss -tulpn | grep 3000, netstat -ano | findstr :3000 (Windows)." },
+  { frente: "O disco encheu: como achar o culpado?", verso: "du -sh * | sort -h | tail -5 (e df -h para ver o espaço livre)." },
+  { frente: "Onde ficam os logs?", verso: "/var/log/ no sistema, journalctl -u servico para systemd, docker logs -f para contêiner." },
+  { frente: "A rotina de incidente", verso: "Está de pé? A porta responde? O que o log diz? Tem disco e memória? O que mudou?" },
+  { frente: "Primeiro ou último erro do log?", verso: "O primeiro: os últimos costumam ser consequência em cascata." },
+]} />
+
+## Resumindo
+
+- Processo tem **PID**: ache com `ps aux | grep` ou `pgrep`, encerre com `kill` (e `-9` só em último caso).
+- `&`, `jobs`, `fg` e `bg` controlam o que roda em segundo plano.
+- **Porta ocupada** se resolve com `lsof -i :porta` e `kill`, não trocando a porta.
+- `df -h`, `du -sh * | sort -h` e `free -h` acham disco cheio e memória estourada.
+- Log mora em `/var/log`, no `journalctl` ou no `docker logs`; **`tail -f`** acompanha ao vivo.
+- Na investigação, procure o **primeiro** erro, e trate log como dado sensível.

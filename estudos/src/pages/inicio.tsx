@@ -245,11 +245,6 @@ export function Inicio() {
           <p>Jeitos de organizar o código que valem em qualquer linguagem.</p>
         </div>
         <GrupoDoCardapio grupo={grupoDe("paradigmas")} concluidas={concluidas} centralizado />
-        <span className="cardapio-conector cardapio-conector--centro" aria-hidden="true" />
-        <EmBreve
-          centralizado
-          itens={[{ icone: "🍯", nome: "Programação funcional", item: "Mel: puro, não muda" }]}
-        />
       </section>
 
       <section className="cardapio mesa secao-cafe" id="mesa">
@@ -262,13 +257,6 @@ export function Inicio() {
           </p>
         </div>
         <GrupoDoCardapio grupo={grupoDe("ferramentas")} concluidas={concluidas} largo />
-        <EmBreve
-          largo
-          itens={[
-            { icone: "🔪", nome: "Terminal e Linux", item: "A faca do chef" },
-            { icone: "🥄", nome: "Testes e depuração", item: "A colher de prova" },
-          ]}
-        />
       </section>
 
       <section className="cardapio padaria secao-cafe" id="profissoes">
@@ -291,13 +279,6 @@ export function Inicio() {
           <p>Como o sistema funciona por dentro. Ninguém vê, mas sem isso o restaurante fecha.</p>
         </div>
         <GrupoDoCardapio grupo={grupoDe("cozinha")} concluidas={concluidas} largo />
-        <EmBreve
-          largo
-          itens={[
-            { icone: "🧑‍🍳", nome: "Arquitetura de software", item: "A brigada de cozinha" },
-            { icone: "🍽️", nome: "Design System", item: "A louça e o uniforme" },
-          ]}
-        />
       </section>
 
       <section className="cardapio secao-cafe" id="para-viagem">

@@ -1,0 +1,275 @@
+<Aquecimento perguntas={[
+  { p: "O que é monolito modular?", r: "Um deploy só, com fronteiras internas reais: cada módulo dono dos próprios dados." },
+  { p: "O que microsserviços cobram?", r: "Rede, consistência distribuída, observabilidade, operação, dados separados e versionamento de contrato." },
+  { p: "Como dividir um sistema?", r: "Por capacidade de negócio (contexto delimitado), nunca por camada técnica." },
+]} />
+
+O código some, o dado fica. Decisões sobre onde a informação mora, quem pode mudá-la e o quanto ela pode estar desatualizada duram mais que qualquer framework — e são as que mais causam incidente de verdade.
+
+## A despensa e a bancada
+
+<Nota tipo="analogia" titulo="Pensa assim: o pote na bancada">
+
+O estoque fica na despensa, lá no fundo. Mas o cozinheiro mantém um potinho de sal **na bancada**, ao alcance da mão, porque ir até a despensa a cada pitada seria absurdo.
+
+Isso é cache: uma cópia perto de onde se usa. E traz os dois problemas clássicos: o potinho pode **acabar** (e alguém precisa reabastecer) e pode estar **desatualizado** — trocaram o sal por sal light na despensa, e a bancada continua com o antigo.
+
+Ninguém discute se vale ter o pote: vale. A discussão é **quando reabastecer** e **como saber que o conteúdo mudou**.
+
+</Nota>
+
+## Quem é dono do dado
+
+A primeira decisão, e a mais esquecida: **cada informação precisa de uma fonte da verdade**.
+
+| Sintoma | Causa |
+| --- | --- |
+| O total na tela do cliente difere do relatório | duas partes calculam a mesma coisa de jeitos diferentes |
+| O e-mail está certo num lugar e errado em outro | dois lugares guardam o mesmo dado e um não foi atualizado |
+| Ninguém sabe qual número está certo | não há dono |
+
+Regras que resolvem a maior parte:
+
+1. **Um dono por dado.** Quem escreve é um só; os outros leem (ou pedem).
+2. **Cópia é cache, e precisa ser tratada como tal**: com validade e forma de atualizar.
+3. **Derivado é calculado, não guardado** — a menos que calcular seja caro, e aí é cache de novo.
+
+## Cache: onde, o quê e por quanto tempo
+
+| Camada | Exemplo | Bom para |
+| --- | --- | --- |
+| **Navegador** | arquivos estáticos, resposta de API | o que é do próprio usuário |
+| **CDN** | imagens, página pública | conteúdo igual para todo mundo |
+| **Memória do processo** | tabela de configuração | leitura altíssima, dado pequeno |
+| **Cache compartilhado** (Redis e afins) | consulta cara, sessão, contagem | vários processos precisando do mesmo |
+| **Banco** | visão materializada, índice | agregação pesada |
+
+O que vale cachear: **caro de produzir, lido muitas vezes, e que pode estar um pouco desatualizado**. Se qualquer um dos três não valer, provavelmente não vale o cache.
+
+<Nota tipo="cuidado" titulo="Invalidar cache é famosamente difícil">
+
+Existe uma piada clássica na área: *as duas coisas mais difíceis em computação são invalidar cache e dar nome às coisas*. A parte do cache é verdade literal.
+
+As estratégias, do mais simples ao mais caro:
+
+| Estratégia | Como funciona | Problema |
+| --- | --- | --- |
+| **Validade (TTL)** | o dado expira em N segundos | janela de desatualização conhecida |
+| **Invalidar ao escrever** | quem altera apaga a chave | precisa lembrar de todos os lugares |
+| **Chave com versão** | `produto:42:v7`; mudou, muda a chave | o antigo fica ocupando espaço |
+| **Reler em segundo plano** | serve o antigo e atualiza por trás | complexidade a mais |
+
+Para quem está começando: **comece com validade curta**. Trinta segundos de desatualização resolvem 90% dos casos com 10% da complexidade — e você evita o bug em que o preço mudou e a loja continuou vendendo pelo valor velho por três dias.
+
+E um detalhe que derruba sistema: quando o cache expira para todo mundo ao mesmo tempo, todas as requisições vão ao banco juntas — a **avalanche**. Defesa: validade com variação aleatória, ou deixar só uma requisição recalcular enquanto as outras esperam.
+
+</Nota>
+
+## Consistência: forte ou eventual
+
+| | Consistência forte | Consistência eventual |
+| --- | --- | --- |
+| O que garante | todo mundo lê o valor mais novo | todo mundo converge para o mesmo valor **em algum momento** |
+| Custo | coordenação, latência, menos escala | mais escala e disponibilidade |
+| Exemplos certos | saldo bancário, estoque de ingresso, permissão | contador de curtidas, busca, feed, relatório |
+
+A escolha não é técnica, é **de negócio**: pergunte "o que acontece se esse número estiver cinco segundos atrasado?". Para a curtida, nada. Para o saldo, prejuízo.
+
+<Nota tipo="curiosidade" titulo="O teorema CAP, sem mistificação">
+
+O teorema diz que, quando a rede se parte (duas metades do sistema deixam de se enxergar), você precisa escolher entre **continuar respondendo** com risco de divergir e **recusar operações** para manter a consistência.
+
+O que ele **não** diz: que você deve escolher dois de três como quem escolhe sabor de sorvete. Partição de rede não é opção — ela acontece. A decisão real é o que fazer **durante** a partição, e a resposta pode ser diferente para cada funcionalidade do mesmo sistema: o carrinho continua aceitando itens, o pagamento recusa.
+
+</Nota>
+
+## Escrita concorrente: o dado perdido
+
+Duas pessoas editam o mesmo pedido ao mesmo tempo:
+
+```texto
+10:00:00  Ana lê o pedido (observação: "sem cebola")
+10:00:05  Bia lê o pedido (observação: "sem cebola")
+10:00:10  Ana salva       (observação: "sem cebola, bem passado")
+10:00:12  Bia salva       (observação: "sem cebola, para viagem")
+```
+
+Resultado: a alteração da Ana **sumiu**, e ninguém recebeu aviso. Esse é o problema da atualização perdida, e ele é silencioso.
+
+A defesa mais comum é o **bloqueio otimista**: cada registro tem uma versão; quem salva informa qual versão leu.
+
+```sql
+UPDATE pedidos
+   SET observacao = 'sem cebola, para viagem',
+       versao = versao + 1
+ WHERE id = 1832
+   AND versao = 7;        -- a versão que eu li
+```
+
+Se nenhuma linha for afetada, alguém alterou antes: o sistema avisa ("este pedido mudou enquanto você editava") em vez de sobrescrever calado. É barato, funciona em qualquer banco e resolve uma classe inteira de bugs.
+
+Para contadores, vale outra regra: **não leia, calcule e grave** — mande o banco somar.
+
+```sql
+-- ❌ perde incremento em concorrência
+UPDATE produtos SET estoque = 41 WHERE id = 7;
+
+-- ✅ o banco resolve
+UPDATE produtos SET estoque = estoque - 1 WHERE id = 7 AND estoque > 0;
+```
+
+<Nota tipo="dica" titulo="Transação: o mínimo que todo dev precisa saber">
+
+Transação é um bloco de operações que acontece **inteiro ou nenhum**. Três coisas práticas:
+
+- **Mantenha curta.** Transação aberta segura travas; transação com chamada de rede dentro é pedido de encrenca.
+- **Nunca envie e-mail dentro da transação.** Se ela for desfeita, o e-mail já saiu. Efeito externo vai **depois** da confirmação.
+- **Nível de isolamento importa**: o padrão de muitos bancos permite que duas transações concorrentes tomem decisões com a mesma foto dos dados. Para regras do tipo "só pode haver um", use restrição de unicidade no banco — e não `if` no código.
+
+A última linha vale em letras garrafais: **restrição de unicidade no banco é a única garantia real contra duplicado**. Verificação no código perde a corrida.
+
+</Nota>
+
+## Mudar o esquema sem parar o sistema
+
+Migração que renomeia coluna derruba a versão antiga que ainda está no ar. O padrão seguro tem três tempos — **expandir, migrar, contrair**:
+
+<Passos itens={[
+  { icone: "➕", titulo: "1. Expandir", texto: "crie a coluna nova; o código escreve nas duas" },
+  { icone: "🔄", titulo: "2. Migrar", texto: "copie os dados antigos em lotes, sem travar a tabela" },
+  { icone: "🔀", titulo: "3. Trocar a leitura", texto: "o código passa a ler a nova, ainda escrevendo nas duas" },
+  { icone: "➖", titulo: "4. Contrair", texto: "para de escrever na antiga e, depois de um tempo, apaga" },
+]} />
+
+Dá quatro deploys em vez de um — e evita a janela de madrugada com o sistema fora do ar.
+
+E duas coisas que só se descobre na pior hora:
+
+- **Backup não testado não é backup.** Restaure num ambiente de teste, cronometre e anote o tempo. O número que importa é "quanto tempo até voltar ao ar", não "temos backup".
+- **Migração precisa de volta.** Toda migração deveria ter o caminho de reverter escrito antes de rodar.
+
+<Nota tipo="cuidado" titulo="Dado pessoal é decisão de arquitetura">
+
+Onde o dado da pessoa mora, quem acessa e por quanto tempo fica guardado são decisões arquiteturais, não detalhes:
+
+- **Minimize**: não colete o que não vai usar. Dado que não existe não vaza.
+- **Separe**: dado sensível em tabela própria, com acesso restrito e registro de quem leu.
+- **Defina retenção**: por quanto tempo guardar, e como apagar quando a pessoa pedir.
+- **Cuidado com cópias**: cache, log, planilha de relatório e ambiente de teste com dados de produção são vazamentos esperando acontecer.
+
+A LGPD dá direito à exclusão — e sistema que espalhou o dado em cinco lugares não consegue cumprir. A trilha de **Segurança para devs** trata disso em detalhe.
+
+</Nota>
+
+<Explique pergunta="Por que verificar 'se já existe' no código não garante unicidade, e a restrição no banco garante?">
+
+Porque entre a verificação e a gravação existe um intervalo, e duas requisições simultâneas podem passar pela verificação ao mesmo tempo: as duas consultam, as duas não encontram nada, as duas inserem — e você fica com dois cadastros do mesmo e-mail. Esse intervalo não some com código melhor; ele é consequência de concorrência. A restrição de unicidade é aplicada pelo próprio banco no momento da gravação, de forma atômica: a segunda inserção falha, e o seu código trata esse erro mostrando a mensagem certa. Por isso a regra prática: valide no código para dar boa mensagem, e **garanta no banco**.
+
+</Explique>
+
+<Tarefa titulo="Projete o cache e conserte a concorrência">
+
+**Parte 1: dono do dado**
+
+1. Liste cinco informações do seu sistema e escreva, para cada uma, **quem é o dono** (quem pode escrever) e quem só lê.
+2. Encontre alguma informação que esteja guardada em **dois lugares**. Qual é a fonte da verdade? O outro é cache (e tem validade) ou é duplicação esquecida?
+
+**Parte 2: cache**
+
+3. Escolha a consulta mais cara do seu sistema. Responda: é lida muitas vezes? Pode estar desatualizada? Por quanto tempo, **em segundos**, sem causar problema de negócio?
+4. **Projete o cache**: onde fica, qual a chave, qual a validade e **como é invalidado** quando o dado muda.
+5. Descreva o que acontece no seu desenho quando mil requisições chegam no instante em que o cache expira — e como você evitaria a avalanche.
+
+**Parte 3: concorrência**
+
+6. Encontre (ou escreva) um caso de **atualização perdida** no seu sistema: dois caminhos que leem, alteram e gravam o mesmo registro.
+7. Implemente **bloqueio otimista** com campo de versão e escreva o teste que prova que a segunda gravação é recusada.
+8. Encontre um contador ou saldo que seja atualizado com "ler, somar, gravar" e troque pela operação direta no banco.
+9. Procure uma regra de unicidade garantida apenas por `if` no código e **acrescente a restrição no banco**.
+
+**Parte 4: operação**
+
+10. Escreva o plano de **expandir, migrar, contrair** para renomear um campo do seu banco, com os quatro passos e o que o código faz em cada um.
+
+<Dica>
+
+No item 3, a pergunta "por quanto tempo pode estar desatualizado?" **não é sua**: é de quem cuida do produto ou do negócio. Levar essa pergunta já formulada, com opções e consequências ("30 segundos deixa a tela instantânea; o risco é mostrar preço antigo por meio minuto") é exatamente o tipo de conversa que distingue quem está sendo preparado para sênior.
+
+</Dica>
+
+<Resposta>
+
+O item 7, completo:
+
+```python
+def atualizar_observacao(pedido_id, nova_observacao, versao_lida, conexao):
+    linhas = conexao.execute(
+        """
+        UPDATE pedidos
+           SET observacao = %s, versao = versao + 1
+         WHERE id = %s AND versao = %s
+        """,
+        (nova_observacao, pedido_id, versao_lida),
+    ).rowcount
+
+    if linhas == 0:
+        return Falha("este pedido foi alterado por outra pessoa; recarregue e tente de novo")
+    return Ok()
+```
+
+```python
+def test_segunda_gravacao_com_versao_antiga_e_recusada(banco):
+    pedido = criar_pedido(banco, observacao="sem cebola")   # versao = 1
+
+    assert isinstance(atualizar_observacao(pedido.id, "bem passado", 1, banco), Ok)
+    assert isinstance(atualizar_observacao(pedido.id, "para viagem", 1, banco), Falha)
+```
+
+Repare na mensagem de erro: ela diz **o que aconteceu e o que fazer** — a fórmula da trilha de funcional. E repare no teste: ele é de **integração**, porque a garantia está no banco; é um dos casos em que o teste com banco de verdade vale muito mais que um com dublê.
+
+</Resposta>
+
+</Tarefa>
+
+<Quiz
+  pergunta="O que vale a pena cachear?"
+  opcoes={[
+    "Tudo, para o sistema ficar mais rápido",
+    "O que é caro de produzir, lido muitas vezes e pode estar um pouco desatualizado",
+    "Só dados que nunca mudam",
+  ]}
+  correta={1}
+  explicacao="Os três critérios juntos. Se o dado não pode ficar desatualizado nem por segundos, cache vira risco de negócio."
+/>
+
+<Quiz
+  pergunta="Como garantir que não existam dois cadastros com o mesmo e-mail?"
+  opcoes={[
+    "Verificando no código antes de inserir",
+    "Com restrição de unicidade no banco (e tratando o erro no código)",
+    "Com cache do último e-mail cadastrado",
+  ]}
+  correta={1}
+  explicacao="Entre a verificação e a inserção cabe outra requisição. Só a restrição do banco é atômica."
+/>
+
+<Cartoes itens={[
+  { frente: "A primeira regra sobre dados", verso: "Cada informação tem um dono: um escreve, os outros leem. Cópia é cache e precisa de validade." },
+  { frente: "O que vale cachear?", verso: "O que é caro de produzir, lido muitas vezes e tolera ficar um pouco desatualizado." },
+  { frente: "Estratégias de invalidação", verso: "Validade (TTL), invalidar ao escrever, chave com versão e reler em segundo plano. Comece pela validade curta." },
+  { frente: "O que é a avalanche de cache?", verso: "Todo mundo expirando junto e indo ao banco ao mesmo tempo. Defesa: validade com variação aleatória." },
+  { frente: "Consistência forte x eventual", verso: "Forte para saldo, estoque e permissão; eventual para curtida, busca e relatório." },
+  { frente: "Atualização perdida", verso: "Dois leem, dois gravam, um sobrescreve o outro em silêncio. Defesa: bloqueio otimista com campo de versão." },
+  { frente: "A única garantia real de unicidade", verso: "Restrição no banco. O if no código perde a corrida." },
+  { frente: "Expandir, migrar, contrair", verso: "Criar o novo escrevendo nos dois, copiar em lotes, trocar a leitura e só então apagar o antigo." },
+]} />
+
+## Resumindo
+
+- Todo dado precisa de **um dono**; cópia é **cache** e tem validade.
+- Cacheie o que é **caro, muito lido e tolerante a atraso**; comece com validade curta.
+- Invalidação é difícil, e **avalanche** derruba sistema: use variação aleatória.
+- Escolha **forte ou eventual** por funcionalidade, perguntando ao negócio.
+- Proteja escrita concorrente com **bloqueio otimista** e deixe o banco somar contadores.
+- **Unicidade só existe com restrição no banco.**
+- Migre com **expandir, migrar, contrair**, e teste o backup antes de precisar dele.

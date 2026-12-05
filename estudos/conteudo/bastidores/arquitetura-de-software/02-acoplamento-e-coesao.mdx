@@ -1,0 +1,224 @@
+<Aquecimento perguntas={[
+  { p: "O que define uma decisão como 'de arquitetura'?", r: "Ser cara de mudar depois: fronteiras, dono do dado, forma de comunicação, onde roda." },
+  { p: "O que determina a arquitetura além do que o sistema faz?", r: "Os atributos de qualidade: escala, disponibilidade, segurança, manutenção, custo e prazo." },
+  { p: "Como responder bem a 'qual arquitetura você usaria?'", r: "'Depende de X; se for A eu faria assim, porque ganho Y e pago Z.'" },
+]} />
+
+Duas palavras explicam a maior parte do que torna um sistema agradável ou insuportável de mudar. Elas aparecem em toda entrevista, quase sempre decoradas e raramente entendidas. Vamos entender.
+
+## A bancada da sobremesa
+
+<Nota tipo="analogia" titulo="Pensa assim: duas cozinhas">
+
+**Cozinha A**: a estação de sobremesa tem tudo o que ela precisa por perto — açúcar, chocolate, forminhas, batedeira. Quem trabalha ali faz o doce inteiro sem sair do lugar. Isso é **coesão alta**: o que pertence junto está junto.
+
+**Cozinha B**: o açúcar está na estação das carnes, as forminhas no estoque trancado e a batedeira é compartilhada com a confeitaria, que precisa avisar antes. Toda sobremesa exige negociar com três pessoas. Isso é **acoplamento alto**: para fazer uma coisa, você depende de muitas outras.
+
+A meta é sempre a mesma: **coesão alta, acoplamento baixo**. Junte o que muda junto; separe o que muda por motivos diferentes.
+
+</Nota>
+
+## As duas definições, sem decoreba
+
+| Conceito | Pergunta | Bom sinal | Mau sinal |
+| --- | --- | --- | --- |
+| **Coesão** | as coisas deste módulo têm a ver umas com as outras? | o arquivo tem um propósito que cabe numa frase | um `utils.py` com 40 funções sem relação |
+| **Acoplamento** | para mexer aqui, de quantas outras partes eu preciso? | mudo o preço e só mexo no cálculo | mudo o preço e mexo em tela, banco e relatório |
+
+Um teste de coesão que funciona: **descreva o módulo em uma frase sem usar "e"**. Se precisar de "e" três vezes ("ele cuida de usuário **e** de e-mail **e** de relatório"), a coesão é baixa.
+
+## Os graus de acoplamento
+
+Do pior para o melhor:
+
+| Tipo | O que é | Exemplo |
+| --- | --- | --- |
+| **De conteúdo** | um módulo mexe por dentro do outro | alterar atributo interno de outro objeto |
+| **Comum** | dois módulos compartilham estado global | ambos leem e escrevem a mesma variável global |
+| **De controle** | um manda o outro dizendo **como** agir | `processar(pedido, modo="rapido")` com `if modo` dentro |
+| **De carimbo** | passa a estrutura inteira quando precisa de um campo | passar o `Pedido` todo para calcular só o frete |
+| **De dados** | passa exatamente o que precisa | `calcular_frete(cep, peso)` |
+| **Temporal** | só funciona se chamar na ordem certa | `iniciar()` antes de `executar()`, sem aviso nenhum |
+
+O de **dados** é o alvo. E o **temporal** é o mais traiçoeiro, porque não aparece em diagrama nenhum: só na segunda-feira em que alguém chamou na ordem errada.
+
+## Os sinais no código real
+
+<Passos itens={[
+  { icone: "💥", titulo: "Mexo aqui, quebra ali", texto: "mudança pequena com efeito em arquivo distante" },
+  { icone: "🧪", titulo: "Não dá para testar sozinho", texto: "precisa subir banco, fila e API para testar um cálculo" },
+  { icone: "🔄", titulo: "Importação circular", texto: "A importa B que importa A" },
+  { icone: "👑", titulo: "Objeto-deus", texto: "uma classe de 1.500 linhas que todo mundo usa" },
+  { icone: "📦", titulo: "Pasta utils gigante", texto: "o depósito do que ninguém soube onde colocar" },
+  { icone: "🧵", titulo: "Mudança em leque", texto: "uma funcionalidade nova exige tocar em 12 arquivos" },
+]} />
+
+<Nota tipo="dica" titulo="Medindo acoplamento com o Git">
+
+Dá para medir, e é surpreendentemente simples: arquivos que **sempre mudam juntos** estão acoplados, mesmo que nada no código mostre isso.
+
+```terminal
+# arquivos que mais aparecem nos commits dos últimos 6 meses
+$ git log --since="6 months ago" --name-only --pretty=format: \
+  | sort | uniq -c | sort -rn | head -20
+```
+
+E para ver com quem um arquivo costuma aparecer, liste os commits que o tocaram e veja o que vem junto:
+
+```terminal
+$ git log --since="6 months ago" --name-only --pretty=format:"---" -- src/pedido.py | head -60
+```
+
+Se `pedido.py` e `relatorio.py` aparecem sempre no mesmo commit, existe uma dependência real entre eles — e ela merece um nome, uma fronteira ou uma fusão.
+
+</Nota>
+
+## A direção da dependência é tudo
+
+Esta é a ideia mais valiosa da aula. Não basta "depender pouco": importa **para que lado** a seta aponta.
+
+```texto
+   ❌ regra de negócio ──► framework web, ORM, biblioteca de e-mail
+   ✅ framework web, ORM, e-mail ──► regra de negócio
+```
+
+A regra é: **o que é estável não depende do que é volátil**. A sua regra de desconto vai durar dez anos; o framework da moda dura três. Se a regra importa o framework, trocar o framework significa reescrever a regra.
+
+```python
+# ❌ a regra conhece o mundo externo
+import smtplib
+import psycopg2
+
+def confirmar_pedido(pedido_id):
+    conexao = psycopg2.connect(DATABASE_URL)       # conhece o banco
+    ...
+    servidor = smtplib.SMTP("smtp.provedor.com")   # conhece o e-mail
+    servidor.sendmail(...)
+```
+
+```python
+# ✅ a regra define o que precisa; quem implementa vem de fora
+from typing import Protocol
+
+class Repositorio(Protocol):
+    def buscar(self, pedido_id: int) -> Pedido: ...
+    def salvar(self, pedido: Pedido) -> None: ...
+
+class Notificador(Protocol):
+    def enviar(self, destino: str, mensagem: str) -> None: ...
+
+def confirmar_pedido(pedido_id: int, repo: Repositorio, notificador: Notificador):
+    pedido = repo.buscar(pedido_id)
+    if pedido.status != "recebido":
+        return Falha("pedido já saiu da fila")
+    pedido.status = "confirmado"
+    repo.salvar(pedido)
+    notificador.enviar(pedido.email, f"Pedido {pedido.id} confirmado")
+    return Ok(pedido)
+```
+
+Três ganhos imediatos, e nenhum deles é teórico:
+
+1. **Teste sem mundo**: passe um repositório em memória e um notificador espião — exatamente os dublês da trilha de testes.
+2. **Trocar de ferramenta** (de Postgres para outro banco, de um provedor de e-mail para outro) não encosta na regra.
+3. **A regra fica legível**: quem lê a função entende o negócio, não a plumbing.
+
+Esse movimento tem nome: **inversão de dependência**. É a mesma injeção de dependência da trilha de testes, vista do ponto de vista da arquitetura.
+
+<Nota tipo="cuidado" titulo="DRY mal aplicado cria acoplamento">
+
+"Não se repita" é um bom princípio e uma armadilha comum. Quando duas partes do sistema têm **código parecido por coincidência**, juntá-las numa função só cria acoplamento: a partir dali, mudar a regra de uma quebra a outra.
+
+O critério não é "o código é parecido?", é **"essas duas coisas mudam pelo mesmo motivo?"**. Se o desconto do e-commerce e o desconto da assinatura são parecidos hoje mas respondem a áreas de negócio diferentes, deixe duplicado — e durma tranquilo.
+
+Como diz o ditado da área: **duplicação é mais barata que a abstração errada**.
+
+</Nota>
+
+<Explique pergunta="Por que a regra de negócio não deve depender do framework, e sim o contrário?">
+
+Porque eles têm tempos de vida e motivos de mudança diferentes. A regra de negócio muda quando o negócio muda — e costuma durar anos; o framework, o ORM e o provedor de e-mail mudam por razões técnicas, de versão ou de contrato, com frequência bem maior. Se a regra importa o framework, toda troca técnica obriga a mexer no núcleo do sistema, com risco de quebrar comportamento que estava certo. Invertendo a seta, a regra passa a declarar apenas o que precisa (uma interface "salvar pedido", "enviar mensagem") e as ferramentas se encaixam nela; aí trocar de banco vira escrever uma implementação nova, e não reescrever a lógica do negócio. De quebra, o teste da regra deixa de precisar de banco, rede e relógio.
+
+</Explique>
+
+<Tarefa titulo="Meça e inverta">
+
+**Parte 1: medir**
+
+1. Rode a análise do Git no seu projeto e anote os **cinco arquivos** que mais mudam.
+2. Escolha um deles e descubra **com quais outros** ele costuma aparecer no mesmo commit. Existe uma dependência escondida? Ela tem nome no código?
+3. Aplique o **teste da frase sem "e"** nos cinco arquivos. Quantos passaram?
+
+**Parte 2: diagnosticar**
+
+4. Escolha **uma funcionalidade pequena** que você precisa implementar e liste quantos arquivos ela exigiria tocar. Acima de cinco, descreva por quê.
+5. Procure no seu projeto um exemplo de cada tipo de acoplamento ruim: **de controle** (parâmetro que diz "como"), **comum** (estado global) e **temporal** (ordem obrigatória de chamadas).
+
+**Parte 3: inverter**
+
+6. Encontre uma função de regra de negócio que importa banco, e-mail, HTTP ou relógio diretamente.
+7. **Inverta**: defina uma interface (protocolo, interface, tipo) com o mínimo que ela precisa, e receba a implementação por parâmetro.
+8. **Prove com teste**: escreva um teste da regra usando um fake, sem subir nada. Anote quantos segundos ele leva.
+9. Escreva em duas linhas o que ficou **mais difícil** depois da inversão — porque sempre tem um lado que paga.
+
+<Dica>
+
+No item 7, defina a interface pelo que a **regra** precisa, não pelo que o banco oferece. Se a regra precisa de "buscar pedido" e "salvar pedido", a interface tem dois métodos — e não os trinta do ORM. Interface magra é o que faz a inversão valer a pena.
+
+</Dica>
+
+<Resposta>
+
+O item 9 é o mais importante da tarefa, e a resposta honesta costuma ser uma destas:
+
+| O que piora | Por quê |
+| --- | --- |
+| Mais arquivos e mais nomes | a interface é um arquivo a mais para ler |
+| Indireção | para saber o que roda de verdade, você segue mais um salto |
+| Risco de abstração prematura | criar interface para algo que nunca vai ter outra implementação |
+
+E a resposta de quem já tem estrada: **inverta onde a troca é plausível ou onde o teste dói**. Banco, e-mail, pagamento, relógio e serviços externos valem quase sempre. Uma interface para o seu próprio formatador de texto, que nunca terá segunda implementação, é custo sem benefício.
+
+Sobre o item 8, o número costuma ser o argumento mais convincente numa conversa de time: um teste de regra com fake roda em **milissegundos**; o mesmo teste subindo banco leva **segundos**. Multiplique por duzentos testes e por dez execuções por dia.
+
+</Resposta>
+
+</Tarefa>
+
+<Quiz
+  pergunta="Um módulo precisa ser descrito como 'cuida de usuário e de e-mail e de relatório'. Isso é sinal de quê?"
+  opcoes={["Coesão baixa", "Acoplamento baixo", "Boa organização"]}
+  correta={0}
+  explicacao="Coisas que mudam por motivos diferentes estão juntas. O teste da frase sem 'e' é um bom detector."
+/>
+
+<Quiz
+  pergunta="Para que lado a dependência deve apontar?"
+  opcoes={[
+    "A regra de negócio depende do framework",
+    "O framework e o banco dependem da regra de negócio",
+    "Tanto faz, desde que funcione",
+  ]}
+  correta={1}
+  explicacao="O estável (regra) não depende do volátil (ferramenta). A regra declara o que precisa; as ferramentas se encaixam."
+/>
+
+<Cartoes itens={[
+  { frente: "Coesão e acoplamento em uma frase", verso: "Coesão alta: o que pertence junto está junto. Acoplamento baixo: mexer aqui não obriga a mexer ali." },
+  { frente: "O teste da coesão", verso: "Descrever o módulo em uma frase sem usar 'e'." },
+  { frente: "O pior acoplamento escondido", verso: "O temporal: só funciona se chamar na ordem certa, e isso não aparece em diagrama." },
+  { frente: "Como medir acoplamento com o Git", verso: "Arquivos que sempre mudam no mesmo commit estão acoplados: git log --name-only | sort | uniq -c | sort -rn." },
+  { frente: "A direção da dependência", verso: "O estável não depende do volátil: a regra de negócio declara interfaces, e o framework se encaixa." },
+  { frente: "Inversão de dependência na prática", verso: "A regra define Protocol/interface magra e recebe a implementação por parâmetro." },
+  { frente: "DRY mal aplicado", verso: "Juntar código parecido por coincidência cria acoplamento. Duplicação é mais barata que a abstração errada." },
+]} />
+
+## Resumindo
+
+- Meta permanente: **coesão alta, acoplamento baixo**.
+- Teste da coesão: descrever o módulo **sem usar "e"**.
+- Os piores acoplamentos: estado **global**, parâmetro de **controle** e dependência **temporal**.
+- Dá para **medir com o Git**: o que muda junto está acoplado.
+- O que mais importa é a **direção**: regra de negócio não depende de framework.
+- **Inverta** onde a troca é plausível ou o teste dói — não em tudo.
+- Cuidado com DRY: **duplicação é mais barata que a abstração errada**.

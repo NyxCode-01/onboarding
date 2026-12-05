@@ -1,0 +1,200 @@
+<Chute pergunta="O que é 'arquitetura de software', na prática? É o desenho com caixinhas e setas?">
+
+O desenho é o retrato, não a coisa. Arquitetura é o conjunto de **decisões difíceis de mudar depois**: onde cada parte mora, quem pode falar com quem, onde o dado fica, o que acontece quando uma parte cai. Trocar a cor de um botão é fácil. Trocar o banco de dados, separar um sistema em dois ou mudar quem é dono de qual informação custa meses. **Tudo que é caro de mudar é arquitetura.**
+
+</Chute>
+
+## A planta da cozinha
+
+<Nota tipo="analogia" titulo="Pensa assim: montar a cozinha antes do cardápio">
+
+Quando um restaurante é construído, algumas decisões são tomadas uma vez e duram anos: onde ficam as bancadas, quantas bocas de fogão, se a lavagem fica perto da entrada, por onde o garçom entra sem bater no cozinheiro.
+
+Mudar o cardápio é barato: amanhã tem outro prato. Mudar o lugar da coifa exige obra, alvará e cozinha fechada por duas semanas.
+
+A brigada de cozinha é a mesma ideia aplicada a gente: cada posto tem responsabilidade clara, e existe uma ordem de quem passa o prato para quem. Quando isso está bem definido, a casa aguenta uma sexta cheia. Quando não, o movimento vira gritaria.
+
+</Nota>
+
+## O que conta como decisão de arquitetura
+
+| Decisão | Custo de mudar depois |
+| --- | --- |
+| Monolito ou vários serviços | altíssimo |
+| Banco relacional ou de documentos | alto |
+| Quem é dono de cada dado | alto |
+| Comunicação síncrona (HTTP) ou por fila | alto |
+| Linguagem e plataforma | alto |
+| Como as camadas se separam | médio |
+| Qual framework web | médio |
+| Nome de variável, formatação | baixíssimo |
+
+Repare na última linha: muita discussão de equipe acontece sobre as coisas baratas. Arquitetura é a parte de cima da tabela — e é onde vale gastar atenção antes de escrever código.
+
+## O que decide: os requisitos que ninguém vê
+
+Todo mundo lista o que o sistema **faz** (requisitos funcionais): cadastrar pedido, calcular frete, emitir nota. A arquitetura é definida principalmente pelo resto:
+
+| Atributo | A pergunta que ele responde |
+| --- | --- |
+| **Desempenho** | quanto tempo pode levar uma resposta? |
+| **Escala** | quantos usuários ao mesmo tempo, e no pico? |
+| **Disponibilidade** | pode ficar fora do ar? quanto por mês? |
+| **Segurança e privacidade** | que dado é sensível, quem pode ver? |
+| **Manutenção** | quantas pessoas vão mexer, e com qual experiência? |
+| **Custo** | quanto cabe por mês de infraestrutura? |
+| **Prazo** | quando precisa estar no ar? |
+
+Dois sistemas que fazem exatamente a mesma coisa podem ter arquiteturas completamente diferentes porque as respostas acima mudam. Por isso **não existe "a melhor arquitetura"** — existe a adequada àquele contexto.
+
+## Trade-off: tudo custa alguma coisa
+
+Esta é a palavra mais importante da trilha. Toda decisão ganha de um lado e perde do outro:
+
+| Escolha | Ganha | Paga |
+| --- | --- | --- |
+| Cache | velocidade | dado desatualizado, invalidação difícil |
+| Microsserviços | times independentes, escala por parte | rede, deploy complexo, depuração mais difícil |
+| Monolito | simplicidade, transação fácil | todo mundo no mesmo deploy |
+| Banco de documentos | esquema flexível | consultas e integridade mais difíceis |
+| Fila (assíncrono) | aguenta pico, não derruba | resposta não é imediata, ordem e repetição viram problema |
+| Mais camadas | troca de peça fica fácil | mais código para a mesma coisa |
+
+<Nota tipo="dica" titulo="Como falar de arquitetura como gente grande">
+
+A resposta "depende" é verdadeira, e sozinha não ajuda. A forma profissional é:
+
+> **"Depende de X. Se X for A, eu faria assim, porque ganho Y e pago Z. Se X for B, eu faria diferente."**
+
+Exemplo: *"depende do volume. Com mil pedidos por dia, um monolito com banco relacional resolve e é mais barato de operar. Se fosse um milhão, eu separaria o processamento em fila, pagando o preço de a confirmação não ser imediata."*
+
+Em entrevista, essa estrutura vale mais do que saber o nome de dez padrões.
+
+</Nota>
+
+## Os dois erros simétricos
+
+**Arquitetar para uma escala que você não tem.** Montar seis microsserviços, fila, cache distribuído e orquestração para um sistema com 200 usuários. O resultado é um time pequeno gastando toda a energia com infraestrutura e nenhuma com o produto. Fica caro, lento de evoluir e difícil de depurar.
+
+**Não pensar em nada.** Tudo num arquivo, regra de negócio dentro da tela, consulta de banco no meio do HTML. Funciona por seis meses, e depois cada mudança quebra três coisas.
+
+O meio-termo: **estrutura simples e fronteiras claras**. Dá para começar pequeno e ainda assim separar o que é regra de negócio do que é tela e do que é banco — e isso é o assunto das próximas aulas.
+
+<Nota tipo="curiosidade" titulo="A lei de Conway">
+
+Em 1967, Melvin Conway observou: *organizações desenham sistemas que copiam a própria estrutura de comunicação*.
+
+Na prática: três times separados tendem a produzir três componentes com integrações entre eles; um time só costuma produzir um sistema só. E o contrário também vale — se você quiser uma arquitetura em partes independentes, vai precisar de times independentes, senão a separação só existe no desenho.
+
+É por isso que arquitetura não é discussão puramente técnica: ela é também sobre como as pessoas estão organizadas.
+
+</Nota>
+
+## Como saber se a arquitetura está boa
+
+Não é pela beleza do diagrama. É por perguntas verificáveis:
+
+<Passos itens={[
+  { icone: "🔧", titulo: "Trocar uma peça", texto: "dá para trocar o provedor de e-mail sem mexer na regra?" },
+  { icone: "🧪", titulo: "Testar a regra", texto: "dá para testar o cálculo sem subir banco?" },
+  { icone: "🚀", titulo: "Do commit ao ar", texto: "quanto tempo leva uma mudança pequena chegar em produção?" },
+  { icone: "👋", titulo: "Pessoa nova", texto: "quanto tempo até ela entregar algo sozinha?" },
+  { icone: "💥", titulo: "Quando quebra", texto: "dá para saber qual parte falhou, pelo log?" },
+  { icone: "📈", titulo: "Dobrar o uso", texto: "o que quebra primeiro, e você sabe disso?" },
+]} />
+
+Se as respostas forem ruins, o problema é de arquitetura — mesmo que o código esteja bonito.
+
+<Explique pergunta="Por que 'não existe a melhor arquitetura' não é desculpa de quem não quer se posicionar?">
+
+Porque a frase completa é "não existe a melhor arquitetura **para todo contexto**", e isso é diferente de não ter opinião. A decisão depende de atributos que podem ser medidos e perguntados: volume esperado, tolerância a ficar fora do ar, sensibilidade dos dados, tamanho e experiência do time, orçamento e prazo. Quem domina o assunto não foge: pergunta esses números, escolhe uma opção, e explica o que ganha e o que paga com ela. O que não existe é a resposta universal; a resposta justificada existe e é exigida.
+
+</Explique>
+
+<Tarefa titulo="O mapa das decisões do seu projeto">
+
+1. **Liste dez decisões** já tomadas no seu projeto (ou num projeto que você usa): linguagem, banco, onde roda, como o front fala com o back, como os arquivos estão organizados, onde ficam as regras de negócio, como os segredos são guardados, como é o deploy, o que acontece quando dá erro, quem é dono de qual dado.
+2. **Classifique cada uma** pelo custo de mudar: **baixo** (horas), **médio** (dias) e **alto** (semanas ou meses).
+3. **Para as três de custo alto**, escreva: o que elas ganham e o que custam (uma linha para cada lado).
+4. **Responda as seis perguntas** da seção "como saber se está boa", com números de verdade quando der (minutos, dias).
+5. **Escolha a pior resposta** e escreva, em três linhas, o que você mudaria.
+6. **Atributos de qualidade**: escreva o número esperado de usuários simultâneos, quanto tempo o sistema pode ficar fora do ar por mês e qual o dado mais sensível que ele guarda. Se você não souber, essa é a primeira pergunta a fazer para quem sabe.
+
+<Dica>
+
+No item 4, a pergunta mais reveladora costuma ser a do "commit ao ar". Em projetos saudáveis, uma correção pequena leva minutos ou horas. Quando a resposta é "duas semanas, porque tem que esperar a janela de deploy", você encontrou o maior gargalo arquitetural do lugar — e ele quase nunca está no código.
+
+</Dica>
+
+<Resposta>
+
+Um exemplo de mapa preenchido, de um sistema pequeno de verdade:
+
+| Decisão | Custo de mudar | Observação |
+| --- | --- | --- |
+| Python + FastAPI | alto | time todo sabe; trocar significa reescrever |
+| PostgreSQL | alto | dado relacional, com transação; adequado |
+| Regra de negócio dentro das rotas | **médio** | 😬 dificulta teste: é o que eu mudaria primeiro |
+| Deploy manual por SSH | médio | 40 min por release, e dá medo |
+| Segredos em `.env` no servidor | baixo | aceitável hoje; cofre quando crescer |
+| Front separado consumindo a API | alto | permite app mobile depois |
+| Sem fila; tudo síncrono | médio | o e-mail trava a requisição em horário de pico |
+| Log em arquivo, sem busca | baixo | atrapalha investigação |
+
+E as respostas das seis perguntas, que apontam o trabalho:
+
+| Pergunta | Resposta real |
+| --- | --- |
+| Trocar o e-mail sem mexer na regra? | não: `smtplib` chamado dentro da rota |
+| Testar o cálculo sem banco? | não |
+| Commit até o ar | 40 minutos, manual |
+| Pessoa nova entrega sozinha | 3 semanas |
+| Sabe qual parte falhou? | só pelo log do servidor, sem contexto |
+| Dobrar o uso: o que quebra? | o envio de e-mail síncrono |
+
+Note que **as duas primeiras respostas sozinhas** já definem o próximo passo: separar a regra de negócio do mundo externo. É exatamente o assunto das aulas 2 e 3.
+
+</Resposta>
+
+</Tarefa>
+
+<Quiz
+  pergunta="O que define se uma decisão é 'de arquitetura'?"
+  opcoes={[
+    "Estar num diagrama com caixinhas",
+    "Ser cara de mudar depois",
+    "Envolver tecnologia nova",
+  ]}
+  correta={1}
+  explicacao="Arquitetura é o conjunto de decisões difíceis de reverter: banco, fronteiras, dono do dado, forma de comunicação."
+/>
+
+<Quiz
+  pergunta="Qual é a melhor forma de responder 'qual arquitetura você usaria?' numa entrevista?"
+  opcoes={[
+    "Citar a arquitetura mais moderna que você conhece",
+    "Dizer 'depende' e parar por aí",
+    "Dizer de que depende, escolher uma opção e explicar o que ganha e o que paga",
+  ]}
+  correta={2}
+  explicacao="A estrutura 'depende de X; se for A faço assim porque ganho Y e pago Z' mostra domínio real do assunto."
+/>
+
+<Cartoes itens={[
+  { frente: "O que é arquitetura?", verso: "O conjunto de decisões difíceis (caras) de mudar depois: fronteiras, dono do dado, forma de comunicação, onde roda." },
+  { frente: "O que define a arquitetura?", verso: "Os atributos de qualidade: desempenho, escala, disponibilidade, segurança, manutenção, custo e prazo." },
+  { frente: "Trade-off", verso: "Toda decisão ganha de um lado e paga do outro. Cache ganha velocidade e paga em dado desatualizado." },
+  { frente: "Como falar de arquitetura", verso: "'Depende de X; se for A eu faria assim, porque ganho Y e pago Z.'" },
+  { frente: "Os dois erros simétricos", verso: "Arquitetar para escala que não existe, e não pensar em nada. O meio é estrutura simples com fronteiras claras." },
+  { frente: "Lei de Conway", verso: "Sistemas copiam a estrutura de comunicação da organização que os constrói." },
+  { frente: "Como medir se está boa", verso: "Trocar peça, testar regra sem banco, tempo do commit ao ar, tempo da pessoa nova, saber o que quebrou, saber o que cai primeiro." },
+]} />
+
+## Resumindo
+
+- Arquitetura é o que é **caro de mudar**, não o desenho.
+- Quem decide são os **atributos de qualidade**: escala, disponibilidade, segurança, manutenção, custo, prazo.
+- **Trade-off** é a palavra central: tudo ganha de um lado e paga do outro.
+- Fale assim: "depende de X; se for A, faço assim, ganho Y e pago Z".
+- Evite os dois extremos: complexidade prematura e nenhuma fronteira.
+- Avalie com **perguntas verificáveis**, não com a beleza do diagrama.

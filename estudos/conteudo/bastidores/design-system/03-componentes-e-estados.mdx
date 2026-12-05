@@ -1,0 +1,305 @@
+<Aquecimento perguntas={[
+  { p: "Quais são as três camadas de token?", r: "Primitivo (azul-500), semântico (cor-acao) e de componente. A tela usa o semântico." },
+  { p: "Como o modo escuro é feito?", r: "Redefinindo apenas os tokens semânticos; os componentes não sabem que existe tema." },
+  { p: "Qual o tamanho mínimo do corpo de texto?", r: "16px (1rem), usando rem em vez de px." },
+]} />
+
+Com os tokens prontos, vêm as peças. E aqui mora o erro mais comum de quem monta sistema: desenhar o componente **bonito** e esquecer os sete estados em que ele passa a maior parte da vida.
+
+## O prato que serve qualquer prato
+
+<Nota tipo="analogia" titulo="Pensa assim: o prato fundo">
+
+A casa tem um prato fundo que serve sopa, risoto, macarronada e feijoada. Ele não é um "prato de sopa": é uma peça com **forma definida** e **conteúdo variável**.
+
+A borda, o peso e o tamanho são da casa. O que vai dentro muda a cada pedido.
+
+Componente é isso: uma estrutura fixa com buracos previstos para o conteúdo. Quando alguém tenta usar o prato fundo como travessa, não é o prato que está errado — é o uso, e é aí que entram as regras.
+
+</Nota>
+
+## Anatomia de um componente
+
+| Parte | O que é | Exemplo no cartão |
+| --- | --- | --- |
+| **Estrutura** | o esqueleto, sempre igual | borda, raio, sombra, espaçamento interno |
+| **Espaços de conteúdo** | onde entra o que varia | título, texto, ações, imagem |
+| **Variantes** | versões com propósitos diferentes | destaque, comum, perigo |
+| **Tamanhos** | pequeno, médio, grande | |
+| **Estados** | como ele reage | foco, desabilitado, carregando |
+
+## Os oito estados que ninguém desenha
+
+Essa lista vale impressa ao lado do monitor:
+
+| Estado | Quando acontece | O erro comum |
+| --- | --- | --- |
+| **Padrão** | parado | o único que costuma estar desenhado |
+| **Passagem do mouse** | cursor em cima | ausente, ou só no botão principal |
+| **Foco** | chegou pelo teclado (Tab) | **removido** porque "fica feio" |
+| **Pressionado** | durante o clique | ausente: a pessoa não sabe se clicou |
+| **Desabilitado** | não pode agir agora | cinza sem explicar o porquê |
+| **Carregando** | esperando resposta | botão clicável duas vezes = pedido duplicado |
+| **Erro** | a ação falhou | mensagem genérica, ou nenhuma |
+| **Selecionado / ativo** | é o item atual | marcado só pela cor |
+
+E, para listas e telas inteiras, três estados a mais que decidem a qualidade do produto:
+
+- **Vazio**: primeira vez, sem nenhum dado. Deve explicar o que é aquilo e oferecer a ação ("Você ainda não tem pedidos. Que tal começar pelo cardápio?").
+- **Carregando**: esqueleto da tela ou indicador, não a tela em branco.
+- **Erro**: o que aconteceu, e o botão de tentar de novo.
+
+<Nota tipo="cuidado" titulo="Nunca remova o contorno de foco">
+
+```texto
+/* ❌ o crime mais comum da web */
+*:focus { outline: none; }
+```
+
+Isso torna o produto **impossível de usar sem mouse** — para quem navega por teclado, para quem usa leitor de tela, e para qualquer pessoa cujo mouse parou de funcionar.
+
+Se o contorno padrão não combina com o visual, **substitua**, não apague:
+
+```texto
+:where(button, a, input, select, textarea):focus-visible {
+  outline: 2px solid var(--cor-foco);
+  outline-offset: 2px;
+}
+```
+
+O `:focus-visible` é a solução elegante: ele mostra o anel para quem navega por teclado e não aparece no clique de mouse — que era a queixa estética que originou o problema.
+
+</Nota>
+
+## Um botão de verdade, do começo ao fim
+
+```texto
+.botao {
+  /* estrutura */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espaco-2);
+  min-height: 44px;                      /* alvo de toque: aula 4 */
+  padding: var(--espaco-2) var(--espaco-4);
+  border: 1px solid transparent;
+  border-radius: var(--raio-md);
+  font: var(--peso-medio) var(--texto-md) / 1 var(--fonte-sans);
+  cursor: pointer;
+  transition: background var(--duracao-rapida) var(--curva-padrao);
+}
+
+/* variantes */
+.botao--primario   { background: var(--cor-acao); color: var(--neutro-0); }
+.botao--secundario { background: transparent; color: var(--cor-acao);
+                     border-color: var(--cor-acao); }
+.botao--fantasma   { background: transparent; color: var(--cor-texto); }
+.botao--perigo     { background: var(--cor-erro); color: var(--neutro-0); }
+
+/* tamanhos */
+.botao--sm { min-height: 36px; padding: var(--espaco-1) var(--espaco-3);
+             font-size: var(--texto-sm); }
+.botao--lg { min-height: 52px; padding: var(--espaco-3) var(--espaco-6);
+             font-size: var(--texto-lg); }
+
+/* estados */
+.botao--primario:hover  { background: var(--cor-acao-ativa); }
+.botao--primario:active { transform: translateY(1px); }
+
+.botao:focus-visible {
+  outline: 2px solid var(--cor-foco);
+  outline-offset: 2px;
+}
+
+.botao:disabled,
+.botao[aria-disabled="true"] {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+.botao[data-carregando="true"] {
+  pointer-events: none;                   /* impede clique duplo */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .botao { transition: none; }
+  .botao--primario:active { transform: none; }
+}
+```
+
+```texto
+<button class="botao botao--primario" data-carregando="true" aria-busy="true">
+  <span class="girando" aria-hidden="true"></span>
+  Salvando...
+</button>
+```
+
+Cinco detalhes que separam esse botão de um botão de tutorial: altura mínima de 44px, foco visível com `:focus-visible`, bloqueio de clique duplo no carregamento, `aria-busy` para o leitor de tela e respeito a `prefers-reduced-motion`.
+
+## Variantes: hierarquia, não decoração
+
+Variante não é "mais uma cor bonita": é **hierarquia de ação**. A regra de uso que acompanha:
+
+| Variante | Para quê | Quantos por tela |
+| --- | --- | --- |
+| **Primário** | a ação principal daquela tela | **um** |
+| **Secundário** | alternativas legítimas | poucos |
+| **Fantasma / texto** | ações de apoio | vários |
+| **Perigo** | destrutivo (apagar, cancelar) | raro, com confirmação |
+
+Essa é a diferença entre biblioteca e sistema: a biblioteca entrega quatro botões; o sistema diz **quando usar cada um**. Tela com três botões primários é tela sem prioridade.
+
+## Composição vence configuração
+
+O caminho que todo sistema jovem percorre: alguém precisa de uma variação, e aparece mais uma propriedade. Seis meses depois:
+
+```texto
+❌ a explosão de propriedades
+<Cartao
+  titulo="Pedido 1832"
+  subtitulo="Ana Silva"
+  mostrarIcone
+  icone="pedido"
+  corDoIcone="azul"
+  comBotao
+  textoDoBotao="Ver"
+  acaoDoBotao={ver}
+  comBadge
+  textoDoBadge="Novo"
+  rodapeAlinhado="direita"
+  variante="compacto"
+/>
+```
+
+Ninguém consegue lembrar dessa interface, e a próxima necessidade exige mais uma propriedade. A alternativa é deixar o componente aceitar **conteúdo**:
+
+```texto
+✅ composição
+<Cartao>
+  <Cartao.Cabecalho>
+    <Icone nome="pedido" />
+    <Cartao.Titulo>Pedido 1832</Cartao.Titulo>
+    <Selo>Novo</Selo>
+  </Cartao.Cabecalho>
+
+  <Cartao.Corpo>Ana Silva · R$ 48,00</Cartao.Corpo>
+
+  <Cartao.Rodape>
+    <Botao variante="secundario" onClick={ver}>Ver</Botao>
+  </Cartao.Rodape>
+</Cartao>
+```
+
+O cartão cuida de borda, espaçamento e raio; quem usa monta o conteúdo. Menos propriedades, mais flexibilidade, e o sistema não precisa prever todos os casos do futuro.
+
+<Nota tipo="dica" titulo="A regra de três">
+
+Não crie componente na primeira vez que um padrão aparece. Nem na segunda.
+
+**Na terceira**, você já sabe o que varia de verdade — e consegue projetar a interface do componente a partir de casos reais, em vez de adivinhar. Componente criado cedo demais costuma nascer com as abstrações erradas, e aí todo mundo passa a contorná-lo.
+
+O mesmo vale no sentido inverso: se um componente só é usado em um lugar, ele provavelmente não deveria estar no sistema — é código do produto, não peça compartilhada.
+
+</Nota>
+
+<Nota tipo="cuidado" titulo="A válvula de escape, com limite">
+
+Toda equipe vai precisar de uma exceção um dia. Se o componente for totalmente fechado, as pessoas fazem um "clone ajustado" por fora — e aí você perdeu o controle.
+
+O equilíbrio: permita passar classe ou estilo extra para casos raros, **e monitore**. Se a mesma exceção aparecer três vezes, ela não é exceção: é variante que falta, e deve virar parte do sistema.
+
+</Nota>
+
+<Explique pergunta="Por que remover o contorno de foco é um problema de acessibilidade tão grave?">
+
+Porque o contorno de foco é a única indicação visual de onde a pessoa está quando ela navega por teclado — o que inclui quem não consegue usar mouse por limitação motora, quem usa leitor de tela, quem está num notebook com o trackpad quebrado e quem simplesmente prefere o teclado. Sem ele, a navegação vira adivinhação: a pessoa aperta Tab várias vezes sem saber qual elemento está selecionado e pressiona Enter no escuro. É também um critério objetivo das diretrizes de acessibilidade, então remover o foco reprova o produto em qualquer auditoria. A solução não é manter o anel padrão do navegador a qualquer custo: é substituí-lo por um visível e combinando com o sistema, usando `:focus-visible` para não aparecer em clique de mouse.
+
+</Explique>
+
+<Tarefa titulo="Um botão completo e um cartão composto">
+
+**Parte 1: o botão**
+
+1. Implemente um botão usando **só os seus tokens** da aula anterior: nenhum valor fixo de cor, espaço ou tamanho.
+2. Faça **quatro variantes** (primário, secundário, fantasma, perigo) e **três tamanhos**.
+3. Implemente **os oito estados**. Obrigatórios: foco com `:focus-visible`, carregando com bloqueio de clique duplo e desabilitado.
+4. **Teste pelo teclado**: navegue só com Tab e Enter pela sua página. Você consegue ver onde está, sempre?
+5. **Teste o clique duplo**: coloque um atraso de 2 segundos na ação e clique três vezes seguidas. Disparou uma ou três vezes?
+
+**Parte 2: o cartão**
+
+6. Implemente um cartão **por composição**, com cabeçalho, corpo e rodapé como espaços de conteúdo.
+7. Monte **três telas diferentes** com ele, sem acrescentar nenhuma propriedade nova ao componente.
+
+**Parte 3: os estados da tela**
+
+8. Para uma lista real do seu projeto, implemente os três estados: **vazio** (com texto útil e ação), **carregando** (esqueleto) e **erro** (mensagem com botão de tentar de novo).
+9. Escreva o texto do estado vazio seguindo a regra: diga o que é, por que está vazio e o que fazer.
+
+**Parte 4: documentação**
+
+10. Para o botão, escreva a seção "quando usar" e, principalmente, **"quando não usar"** (exemplo: "para navegar entre páginas, use link, não botão").
+
+<Dica>
+
+No item 5, a forma mais simples de impedir o clique duplo é desabilitar durante a ação e só reabilitar no fim, com `finally`. Esse bug, em produção, vira pedido duplicado e cobrança em dobro — é um dos defeitos de interface que mais custam dinheiro de verdade.
+
+</Dica>
+
+<Resposta>
+
+O item 9, que é o que mais diferencia produto maduro:
+
+| Estado vazio ruim | Estado vazio bom |
+| --- | --- |
+| "Nenhum resultado" | "Você ainda não fez nenhum pedido. Dê uma olhada no cardápio e peça o primeiro." + botão **Ver cardápio** |
+| "Lista vazia" | "Nenhum pedido com esse filtro. Tente limpar os filtros ou buscar por outro período." + botão **Limpar filtros** |
+| tela em branco | ilustração simples + explicação + a ação mais provável |
+
+Repare na diferença entre os dois casos bons: **vazio porque é a primeira vez** pede convite para começar; **vazio por causa do filtro** pede o caminho de volta. São estados diferentes, e tratá-los igual é uma das causas mais comuns de abandono numa tela.
+
+E sobre o item 10, um exemplo de "quando não usar" para o botão:
+
+> Não use botão para navegar entre páginas: use um link (`<a>`). Links podem ser abertos em nova aba, copiados e lidos pelo leitor de tela como navegação. Botão é para **ação**: salvar, enviar, abrir modal, confirmar.
+
+</Resposta>
+
+</Tarefa>
+
+<Quiz
+  pergunta="Quantos botões primários deve haver numa tela?"
+  opcoes={["Quantos forem necessários", "Um: a ação principal", "Nenhum, por padrão"]}
+  correta={1}
+  explicacao="Variante é hierarquia, não decoração. Três botões primários é uma tela sem prioridade."
+/>
+
+<Quiz
+  pergunta="Qual é o maior problema de um componente com 15 propriedades de configuração?"
+  opcoes={[
+    "Fica lento",
+    "Ninguém lembra da interface e cada necessidade nova exige mais uma propriedade",
+    "Não funciona em modo escuro",
+  ]}
+  correta={1}
+  explicacao="A saída é composição: o componente cuida da estrutura e quem usa monta o conteúdo."
+/>
+
+<Cartoes itens={[
+  { frente: "Os oito estados de um componente", verso: "Padrão, passagem do mouse, foco, pressionado, desabilitado, carregando, erro e selecionado." },
+  { frente: "Os três estados de uma tela", verso: "Vazio (com ação), carregando (esqueleto) e erro (mensagem + tentar de novo)." },
+  { frente: "O crime mais comum da web", verso: "outline: none. Use :focus-visible com contorno próprio em vez de remover o foco." },
+  { frente: "Variante é o quê?", verso: "Hierarquia de ação: um primário por tela, secundários poucos, fantasma vários, perigo raro." },
+  { frente: "Composição x configuração", verso: "Em vez de 15 propriedades, o componente aceita conteúdo (cabeçalho, corpo, rodapé)." },
+  { frente: "A regra de três", verso: "Só criar componente na terceira vez que o padrão aparece: antes disso você adivinha o que varia." },
+  { frente: "Botão ou link?", verso: "Link para navegar (abre em nova aba, é copiável); botão para ação." },
+]} />
+
+## Resumindo
+
+- Componente é **estrutura fixa + conteúdo variável**.
+- Desenhe os **oito estados**, não só o bonito. E as telas têm **vazio, carregando e erro**.
+- **Nunca remova o foco**: substitua com `:focus-visible`.
+- Variante é **hierarquia**: um primário por tela.
+- Prefira **composição** a dezenas de propriedades.
+- **Regra de três**: componentize no terceiro caso real.
+- Documente o **"quando não usar"** — é o que evita o uso errado.

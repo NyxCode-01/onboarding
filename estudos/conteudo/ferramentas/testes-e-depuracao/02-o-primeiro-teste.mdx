@@ -1,0 +1,330 @@
+<Aquecimento perguntas={[
+  { p: "Qual é o principal valor de um teste automatizado?", r: "Avisar amanhã, quando alguém mexer em outra coisa e quebrar essa sem perceber." },
+  { p: "Quais são os três tipos de teste?", r: "Unitário (uma função), integração (pedaços juntos) e ponta a ponta (o sistema pelo navegador)." },
+  { p: "Qual a regra de ouro do que testar?", r: "Teste comportamento, não implementação." },
+]} />
+
+Hora de escrever. Você vai ver que teste é só **código comum que confere código**: nenhuma mágica, nenhuma ferramenta misteriosa. Começamos no `assert` na mão e terminamos no framework que o seu mercado usa.
+
+## A versão mais simples possível
+
+Imagine esta função, que todo e-commerce do mundo tem:
+
+```python
+def total_com_frete(itens, frete):
+    if not itens:
+        return 0
+    return sum(itens) + frete
+```
+
+O teste mais primitivo que existe é conferir na mão:
+
+```python
+print(total_com_frete([10, 20], 5))   # eu espero 35
+print(total_com_frete([], 5))         # eu espero 0
+```
+
+Isso tem dois problemas: alguém precisa **olhar** a tela, e ninguém vai rodar isso de novo daqui a três meses. O `assert` resolve os dois: ele compara sozinho e **explode** quando dá errado.
+
+```python
+assert total_com_frete([10, 20], 5) == 35
+assert total_com_frete([], 5) == 0
+print("tudo certo!")
+```
+
+Rodou e imprimiu "tudo certo"? Passou. Deu `AssertionError`? Alguma coisa quebrou. **Isso já é um teste automatizado.** O framework só acrescenta conforto: nome, organização, relatório e continuar rodando os outros depois de uma falha.
+
+## Com framework, na sua linguagem
+
+<Abas>
+<Aba rotulo="Python">
+
+Ferramenta: **pytest** (`pip install pytest`). Arquivo `test_carrinho.py`:
+
+```python
+from carrinho import total_com_frete
+
+
+def test_soma_itens_e_frete():
+    assert total_com_frete([10, 20], 5) == 35
+
+
+def test_carrinho_vazio_nao_cobra_frete():
+    assert total_com_frete([], 5) == 0
+```
+
+Rodar: `pytest -v`
+
+Regras: arquivo começa com `test_`, função começa com `test_`. Só isso — o pytest acha sozinho.
+
+</Aba>
+<Aba rotulo="JavaScript">
+
+Ferramenta: **Vitest** (`npm install -D vitest`). Arquivo `carrinho.test.js`:
+
+```javascript
+import { describe, it, expect } from "vitest";
+import { totalComFrete } from "./carrinho.js";
+
+describe("totalComFrete", () => {
+  it("soma os itens e o frete", () => {
+    expect(totalComFrete([10, 20], 5)).toBe(35);
+  });
+
+  it("não cobra frete no carrinho vazio", () => {
+    expect(totalComFrete([], 5)).toBe(0);
+  });
+});
+```
+
+Rodar: `npx vitest` (ou `npm test`, se estiver no `package.json`).
+
+O `describe` agrupa, o `it` é um teste, o `expect(...).toBe(...)` é a comparação. O Jest, muito usado no mercado, tem exatamente a mesma cara.
+
+</Aba>
+<Aba rotulo="Java">
+
+Ferramenta: **JUnit 5**. Arquivo `CarrinhoTest.java`:
+
+```java
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import java.util.List;
+import org.junit.jupiter.api.Test;
+
+class CarrinhoTest {
+
+    @Test
+    void somaItensEFrete() {
+        assertEquals(35, Carrinho.totalComFrete(List.of(10, 20), 5));
+    }
+
+    @Test
+    void carrinhoVazioNaoCobraFrete() {
+        assertEquals(0, Carrinho.totalComFrete(List.of(), 5));
+    }
+}
+```
+
+Rodar: `mvn test` (ou pelo botão de play do IntelliJ / VS Code).
+
+A anotação `@Test` marca o método como teste. Repare na ordem do `assertEquals`: **esperado primeiro, obtido depois**.
+
+</Aba>
+<Aba rotulo="Go">
+
+Ferramenta: a biblioteca padrão, já vem com a linguagem. Arquivo `carrinho_test.go`:
+
+```go
+package carrinho
+
+import "testing"
+
+func TestTotalComFrete(t *testing.T) {
+	resultado := TotalComFrete([]int{10, 20}, 5)
+	if resultado != 35 {
+		t.Errorf("TotalComFrete([10 20], 5) = %d; esperava 35", resultado)
+	}
+}
+
+func TestCarrinhoVazioNaoCobraFrete(t *testing.T) {
+	if resultado := TotalComFrete([]int{}, 5); resultado != 0 {
+		t.Errorf("carrinho vazio = %d; esperava 0", resultado)
+	}
+}
+```
+
+Rodar: `go test ./...`
+
+Regras: arquivo termina em `_test.go`, função começa com `Test`. O Go não tem `assert` na biblioteca padrão: você compara com `if` e chama `t.Errorf`.
+
+</Aba>
+</Abas>
+
+<Nota tipo="dica" titulo="A mesma ideia em todas">
+
+Mudou a sintaxe, não o conceito. Todo teste do mundo tem estas três partes:
+
+1. **Preparar** os dados de entrada.
+2. **Executar** o que está sendo testado.
+3. **Verificar** se o resultado é o esperado.
+
+Em inglês, essa sequência é conhecida como *Arrange, Act, Assert* — e é literalmente o roteiro da próxima aula.
+
+</Nota>
+
+## Ler a falha
+
+Essa é a parte que ninguém ensina e todo mundo precisa. Um teste que falha no pytest:
+
+```saida
+_______________________ test_soma_itens_e_frete ________________________
+
+    def test_soma_itens_e_frete():
+>       assert total_com_frete([10, 20], 5) == 35
+E       assert 30 == 35
+E        +  where 30 = total_com_frete([10, 20], 5)
+
+carrinho.py:7: AssertionError
+========================= 1 failed, 1 passed =========================
+```
+
+Quatro informações, sempre:
+
+| O que | No exemplo |
+| --- | --- |
+| **Qual teste** falhou | `test_soma_itens_e_frete` |
+| **O que esperava** | 35 |
+| **O que veio** | 30 |
+| **Onde** | `carrinho.py`, linha 7 |
+
+"Esperava 35, veio 30" diz muita coisa: a diferença é exatamente o frete, então o frete não está sendo somado. Em inglês você vê isso como `expected` e `actual` — o par de falsos amigos que a trilha do cardápio bilíngue destrincha.
+
+<Nota tipo="cuidado" titulo="Teste que nunca falhou não vale nada">
+
+O erro mais comum de quem está começando: escrever o teste, ver verde e comemorar. Só que **teste quebrado também fica verde** se ele não estiver testando nada (um `expect` esquecido, um arquivo com nome errado que nem roda).
+
+A disciplina: **faça o teste falhar de propósito antes de confiar nele.** Mude o número esperado, ou quebre a função por um segundo. Se continuar verde, o teste é decorativo.
+
+Esse hábito tem nome — vermelho, verde, refatora — e é o coração do TDD, na aula 6.
+
+</Nota>
+
+## Onde os arquivos ficam
+
+| Linguagem | Convenção |
+| --- | --- |
+| Python | `tests/test_carrinho.py`, ou ao lado do código |
+| JavaScript | `carrinho.test.js` ao lado, ou pasta `__tests__/` |
+| Java | `src/test/java/...` espelhando a estrutura de `src/main/java/` |
+| Go | `carrinho_test.go` na **mesma pasta** do arquivo testado |
+
+E um detalhe que evita confusão: teste **não vai junto** no pacote publicado, mas **vai sim** para o Git. Ele faz parte do código.
+
+<Nota tipo="ia" titulo="Peça o teste, decida os casos">
+
+A IA escreve a estrutura do teste muito bem, e isso economiza tempo real. Mas quem sabe quais casos importam é você — o caso vazio, o limite exato, a regra que só existe no seu negócio.
+
+Fluxo que funciona: *"escreva a estrutura de testes para esta função com pytest"*, e você acrescenta os casos que ela não tinha como saber. Depois: *"quais casos de borda este teste não cobre?"*, e você avalia a lista com olho crítico.
+
+E, antes de confiar: faça cada teste gerado **falhar** uma vez.
+
+</Nota>
+
+<Explique pergunta="Por que fazer o teste falhar de propósito é tão importante quanto vê-lo passar?">
+
+Porque um teste pode ficar verde por motivos errados: a função de teste não está sendo descoberta pela ferramenta (nome ou pasta fora da convenção), a verificação foi esquecida, ou o caso montado não exercita o trecho que você pensa. Nesses casos, você fica com a sensação de proteção sem proteção nenhuma — o pior cenário possível, porque você vai confiar e mexer no código. Fazer o teste falhar uma vez prova duas coisas: que ele roda de verdade e que ele percebe a diferença entre certo e errado.
+
+</Explique>
+
+<Tarefa titulo="Os seus três primeiros testes">
+
+Escolha **a sua linguagem** e faça tudo rodando de verdade.
+
+1. **Instale a ferramenta** (`pip install pytest`, `npm install -D vitest`, JUnit pelo Maven/Gradle, ou nada no Go).
+2. **Escreva a função** `preco_final(valor, desconto_percentual)`, que aplica o desconto e devolve o valor final.
+3. **Escreva três testes**:
+   - caso normal: 100 com 10% → 90;
+   - sem desconto: 100 com 0% → 100;
+   - caso de borda: desconto de 100% → 0.
+4. **Rode** e veja os três verdes.
+5. **Quebre de propósito**: mude o esperado do primeiro para 95 e rode. **Leia a mensagem de falha** e escreva, em uma linha, cada uma das quatro informações que ela trouxe.
+6. **Conserte** e rode de novo.
+7. **Acrescente um caso que te incomoda**: desconto de 120%. O que a sua função faz? Isso é o certo? Escreva o teste do comportamento que você **decidir** que é o correto, e ajuste a função para passar.
+8. Rode tudo mais uma vez e anote quanto tempo levou (quase sempre menos de dez minutos).
+
+<Dica>
+
+O item 7 é o coração do exercício: não existe resposta única. Você pode decidir que desconto acima de 100% é erro (lança exceção), ou que ele é limitado a 100%. O que não pode é a função devolver valor negativo e ninguém saber — lá na aula 3 da trilha de carreira, esse é exatamente o bug que a loja paga.
+
+</Dica>
+
+<Resposta>
+
+Em Python, uma solução que decide limitar o desconto:
+
+```python
+def preco_final(valor, desconto_percentual):
+    if desconto_percentual < 0:
+        raise ValueError("desconto negativo")
+    desconto = min(desconto_percentual, 100)
+    return valor * (100 - desconto) / 100
+```
+
+```python
+import pytest
+from loja import preco_final
+
+
+def test_aplica_desconto_normal():
+    assert preco_final(100, 10) == 90
+
+
+def test_sem_desconto_mantem_o_valor():
+    assert preco_final(100, 0) == 100
+
+
+def test_desconto_total_zera():
+    assert preco_final(100, 100) == 0
+
+
+def test_desconto_acima_de_cem_nao_fica_negativo():
+    assert preco_final(100, 120) == 0
+
+
+def test_desconto_negativo_e_recusado():
+    with pytest.raises(ValueError):
+        preco_final(100, -5)
+```
+
+A leitura do item 5, para comparar com a sua:
+
+| Informação | Onde aparece |
+| --- | --- |
+| Qual teste | o nome no cabeçalho da falha |
+| Esperado | o lado direito do `==` |
+| Obtido | o valor que o pytest mostra na linha do `where` |
+| Onde | arquivo e número da linha, no fim |
+
+</Resposta>
+
+</Tarefa>
+
+<Quiz
+  pergunta="Quais são as três partes de qualquer teste?"
+  opcoes={[
+    "Importar, rodar, publicar",
+    "Preparar os dados, executar o que se testa, verificar o resultado",
+    "Escrever, comentar, apagar",
+  ]}
+  correta={1}
+  explicacao="Preparar, executar, verificar (Arrange, Act, Assert). Muda a sintaxe entre linguagens, não a ideia."
+/>
+
+<Quiz
+  pergunta="Seu teste passou de primeira. Qual é a próxima atitude?"
+  opcoes={[
+    "Comemorar e seguir",
+    "Fazê-lo falhar de propósito uma vez, para provar que ele testa algo",
+    "Apagar e escrever outro",
+  ]}
+  correta={1}
+  explicacao="Teste que nunca falhou pode estar decorativo: nome fora da convenção, verificação esquecida, arquivo que nem roda."
+/>
+
+<Cartoes itens={[
+  { frente: "O teste mais simples possível", verso: "Um assert: ele compara sozinho e explode quando dá errado. O framework só acrescenta conforto." },
+  { frente: "As três partes de um teste", verso: "Preparar, executar e verificar (Arrange, Act, Assert)." },
+  { frente: "As quatro informações de uma falha", verso: "Qual teste falhou, o que esperava, o que veio e onde (arquivo e linha)." },
+  { frente: "Comandos para rodar", verso: "pytest -v · npx vitest · mvn test · go test ./..." },
+  { frente: "Convenção de nome", verso: "test_x.py (Python), x.test.js (JS), XTest.java (Java), x_test.go (Go)." },
+  { frente: "Por que fazer o teste falhar de propósito?", verso: "Para provar que ele roda e percebe a diferença: teste decorativo fica verde sem testar nada." },
+]} />
+
+## Resumindo
+
+- Teste é **código comum que confere código**. Um `assert` já é um teste automatizado.
+- As três partes: **preparar, executar, verificar**.
+- Cada linguagem tem a sua ferramenta (pytest, Vitest, JUnit, `go test`), com a mesma ideia.
+- Saber **ler a falha** vale tanto quanto escrever o teste: qual, esperado, obtido, onde.
+- **Faça o teste falhar de propósito** antes de confiar nele.
+- A IA escreve a estrutura; **você** decide quais casos importam.

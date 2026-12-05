@@ -1,0 +1,274 @@
+<Aquecimento perguntas={[
+  { p: "O que significam ~, . e ..?", r: "A sua pasta pessoal, a pasta atual e a pasta de cima." },
+  { p: "Como criar site/css, site/js e site/img de uma vez?", r: "mkdir -p site/{css,js,img}" },
+  { p: "Qual a regra antes de rodar rm com curinga?", r: "Rodar o mesmo curinga com ls primeiro, para ver o que vai ser apagado." },
+]} />
+
+Esta é a aula que faz as pessoas gostarem do terminal. Até agora foram comandos soltos; agora eles viram **linha de produção**: a saída de um alimenta a entrada do outro, e três comandos simples respondem perguntas que nenhuma janela responde.
+
+## A linha de produção da cozinha
+
+<Nota tipo="analogia" titulo="Pensa assim: a bancada em linha">
+
+Numa cozinha grande, o prato não é montado por uma pessoa. Ele passa: quem lava, quem descasca, quem corta, quem tempera, quem monta. Cada estação faz **uma coisa só**, muito bem, e passa adiante.
+
+O terminal funciona igual, e isso tem até nome: a filosofia Unix. Cada comando faz uma coisa; o `|` (cano, ou *pipe*) liga a saída de um na entrada do outro. Três estações simples fazem um prato que nenhum comando sozinho faria.
+
+</Nota>
+
+## Ver o conteúdo de um arquivo
+
+| Comando | Quando usar |
+| --- | --- |
+| `cat arquivo` | arquivo pequeno: joga tudo na tela |
+| `head arquivo` | as 10 primeiras linhas (`head -n 3` para três) |
+| `tail arquivo` | as 10 últimas linhas |
+| `tail -f arquivo` | **fica acompanhando** o que for escrito agora (log ao vivo) |
+| `less arquivo` | arquivo grande: rola com as setas, `/` busca, `q` sai |
+| `wc -l arquivo` | conta quantas linhas tem |
+
+O `tail -f` é o comando que todo back-end usa quando algo quebra em produção: ele mostra o log **enquanto acontece**. Saia com `Ctrl + C`.
+
+## Procurar dentro dos arquivos: grep
+
+O `grep` procura um texto e mostra as linhas que combinam. É, de longe, o comando mais útil da trilha.
+
+```terminal
+$ grep "erro" app.log                # linhas que contêm "erro"
+$ grep -i "erro" app.log             # ignora maiúscula/minúscula
+$ grep -n "erro" app.log             # mostra o número da linha
+$ grep -c "erro" app.log             # só conta quantas
+$ grep -v "debug" app.log            # inverte: linhas que NÃO contêm
+$ grep -r "senha" .                  # procura em todos os arquivos, nas subpastas
+$ grep -A 3 "erro" app.log           # mostra 3 linhas depois de cada achado
+```
+
+<Nota tipo="dica" titulo="O grep que resolve o dia">
+
+**`grep -rn "texto" .`** procura em todo o projeto, mostrando arquivo e linha. É assim que você encontra onde aquela função é usada, de onde vem aquela mensagem estranha, ou quem ainda chama a API antiga.
+
+E o parente dele que todo mundo instala: o [ripgrep](https://github.com/BurntSushi/ripgrep) (`rg`), muito mais rápido e que já ignora o que está no `.gitignore`.
+
+</Nota>
+
+O `grep` entende **expressão regular**, que é um mini-idioma para descrever padrões. O básico já resolve muita coisa:
+
+| Padrão | Combina com |
+| --- | --- |
+| `^erro` | linhas que **começam** com "erro" |
+| `erro$` | linhas que **terminam** com "erro" |
+| `.` | um caractere qualquer |
+| `[0-9]` | um dígito |
+| `erro\|falha` | uma coisa **ou** outra (no grep básico, com `\|`) |
+
+## Procurar arquivos: find
+
+Enquanto o `grep` procura **dentro**, o `find` procura **pelos arquivos**:
+
+```terminal
+$ find . -name "*.log"               # todos os .log a partir daqui
+$ find . -type d -name "node_modules" # só pastas com esse nome
+$ find . -size +10M                  # arquivos maiores que 10 MB
+$ find . -mtime -1                   # modificados nas últimas 24h
+$ find . -name "*.tmp" -delete       # acha e apaga (confira antes sem o -delete!)
+```
+
+## O cano: ligar comandos
+
+O `|` pega a saída do comando da esquerda e entrega como entrada do da direita:
+
+```terminal
+$ ls | wc -l                          # quantos arquivos tem nesta pasta?
+$ grep "erro" app.log | wc -l         # quantas linhas de erro?
+$ ps aux | grep node                  # dos processos, só os do node
+$ cat app.log | grep "erro" | tail -5 # os 5 erros mais recentes
+```
+
+E a dupla que transforma o terminal em ferramenta de análise:
+
+| Comando | Faz |
+| --- | --- |
+| `sort` | ordena as linhas (`-n` numérico, `-r` invertido) |
+| `uniq -c` | conta repetições de **linhas iguais e vizinhas** (por isso vem sempre depois do `sort`) |
+| `cut -d" " -f2` | pega o campo 2, separando por espaço |
+| `awk '{print $1}'` | pega a coluna 1 (bem mais poderoso que isso) |
+
+### O clássico: o "top 5" de qualquer coisa
+
+```terminal
+$ cut -d" " -f1 acesso.log | sort | uniq -c | sort -rn | head -5
+```
+
+Lido da esquerda para a direita: pega a primeira coluna de cada linha → ordena → conta as repetições → ordena pelo maior número → mostra as cinco primeiras.
+
+```saida
+    142 192.168.0.14
+     98 192.168.0.22
+     61 10.0.0.3
+     45 192.168.0.19
+     12 10.0.0.8
+```
+
+Esse encadeamento responde "quem mais acessou", "qual erro mais se repete", "qual URL mais chamada" — e não existe janela que faça isso em cinco segundos.
+
+## Redirecionar: mandar a saída para um arquivo
+
+| Símbolo | Faz |
+| --- | --- |
+| `>` | escreve num arquivo, **apagando** o que tinha |
+| `>>` | acrescenta no fim |
+| `2>` | redireciona só os erros |
+| `2>/dev/null` | joga os erros fora |
+| `&>` | manda saída e erros juntos |
+
+```terminal
+$ grep "erro" app.log > erros.txt        # cria/sobrescreve
+$ date >> registro.txt                   # acrescenta
+$ find / -name "*.conf" 2>/dev/null      # sem as mensagens de "permissão negada"
+```
+
+<Nota tipo="cuidado" titulo="O > apaga o arquivo antes de escrever">
+
+`comando > arquivo.txt` **esvazia o arquivo** antes de rodar o comando. Se você errar o nome e apontar para um arquivo que importa, ele vira vazio na hora, mesmo que o comando falhe depois.
+
+O engano clássico é `grep "x" dados.txt > dados.txt`: o shell zera o `dados.txt` antes do grep ler, e você perde o arquivo. Quando a origem e o destino são o mesmo, escreva num arquivo novo.
+
+</Nota>
+
+<Nota tipo="dica" titulo="Juntar comandos de outras formas">
+
+| Operador | O que faz |
+| --- | --- |
+| `a && b` | roda `b` **só se** `a` der certo |
+| `a \|\| b` | roda `b` só se `a` **falhar** |
+| `a ; b` | roda os dois, dê certo ou não |
+| `$(comando)` | usa a saída dentro de outro comando: `echo "hoje é $(date +%A)"` |
+
+O `&&` é o mais usado: `npm install && npm start` só inicia se a instalação funcionar.
+
+</Nota>
+
+<Explique pergunta="Por que `sort` precisa vir antes de `uniq -c` para contar repetições?">
+
+Porque o `uniq` só compara linhas **vizinhas**: ele agrupa repetições consecutivas e não varre o arquivo inteiro procurando iguais espalhadas. Se as linhas iguais estiverem separadas, cada uma vira um grupo de um. O `sort` resolve isso juntando todas as iguais, e aí o `uniq -c` conta certo. É um bom exemplo da filosofia Unix: o `uniq` não precisa saber ordenar, porque já existe um comando que ordena.
+
+</Explique>
+
+<Tarefa titulo="Investigue um log de verdade">
+
+Primeiro crie o arquivo de teste, copiando este bloco inteiro no terminal:
+
+```terminal
+cat > acesso.log <<'FIM'
+192.168.0.14 GET /produtos 200
+192.168.0.22 GET /login 200
+192.168.0.14 POST /login 401
+10.0.0.3 GET /produtos 200
+192.168.0.14 GET /carrinho 500
+192.168.0.22 POST /login 401
+192.168.0.14 GET /produtos 200
+10.0.0.3 GET /sobre 404
+192.168.0.14 POST /login 401
+192.168.0.22 GET /produtos 200
+10.0.0.8 GET /admin 403
+192.168.0.14 GET /carrinho 500
+FIM
+```
+
+Agora responda **cada pergunta com um comando** (anote o comando e a resposta):
+
+1. Quantas linhas tem o arquivo?
+2. Quantas requisições deram erro 500?
+3. Quais linhas têm erro 401 (com o número da linha)?
+4. Qual IP aparece mais vezes? E quantas?
+5. Quais são as três URLs mais pedidas?
+6. Quantos IPs **diferentes** existem no arquivo?
+7. Salve num arquivo `problemas.txt` todas as linhas com 401, 403, 404 ou 500.
+8. Mostre as duas últimas linhas do arquivo que você acabou de criar.
+
+<Dica>
+
+Para o 4 e o 5, use a receita do "top": `cut -d" " -f<coluna> | sort | uniq -c | sort -rn | head -n`. A coluna 1 é o IP, a 3 é a URL e a 4 é o código. Para o 6, troque `uniq -c` por `sort -u | wc -l`.
+
+</Dica>
+
+<Resposta>
+
+```terminal
+# 1
+wc -l acesso.log                                  # 12
+
+# 2
+grep -c " 500$" acesso.log                        # 2
+
+# 3
+grep -n "401" acesso.log                          # linhas 3, 6 e 9
+
+# 4
+cut -d" " -f1 acesso.log | sort | uniq -c | sort -rn | head -1
+#      5 192.168.0.14
+
+# 5
+cut -d" " -f3 acesso.log | sort | uniq -c | sort -rn | head -3
+#      5 /produtos
+#      4 /login
+#      2 /carrinho
+
+# 6
+cut -d" " -f1 acesso.log | sort -u | wc -l        # 4
+
+# 7
+grep -E " (401|403|404|500)$" acesso.log > problemas.txt
+
+# 8
+tail -2 problemas.txt
+```
+
+Repare no item 7: o `grep -E` liga a expressão regular estendida, onde `(a|b)` funciona sem a barra invertida. E o `$` no fim garante que o número é o código do final da linha, e não um número que apareça em outro lugar.
+
+Esse exercício é, em miniatura, exatamente o que uma pessoa de back-end faz às 2h da manhã quando o site cai.
+
+</Resposta>
+
+</Tarefa>
+
+<Quiz
+  pergunta="O que faz `grep -rn 'calcularTotal' .`?"
+  opcoes={[
+    "Renomeia a função em todos os arquivos",
+    "Procura o texto em todos os arquivos a partir da pasta atual, mostrando arquivo e linha",
+    "Mostra as linhas que NÃO contêm o texto",
+  ]}
+  correta={1}
+  explicacao="-r entra nas subpastas, -n mostra o número da linha. É o comando para achar onde algo é usado no projeto."
+/>
+
+<Quiz
+  pergunta="Por que `grep 'erro' dados.txt > dados.txt` é um erro grave?"
+  opcoes={[
+    "Porque o grep não aceita redirecionamento",
+    "Porque o `>` esvazia o arquivo antes do grep ler, e você perde o conteúdo",
+    "Porque falta o sudo",
+  ]}
+  correta={1}
+  explicacao="O shell prepara o redirecionamento antes de rodar o comando. Origem e destino iguais destroem o arquivo."
+/>
+
+<Cartoes itens={[
+  { frente: "A filosofia Unix em uma frase", verso: "Cada comando faz uma coisa bem feita, e o cano (|) liga a saída de um na entrada do outro." },
+  { frente: "Como ver um log enquanto acontece?", verso: "tail -f arquivo (sai com Ctrl + C)." },
+  { frente: "O grep que resolve o dia", verso: "grep -rn \"texto\" . — procura no projeto inteiro mostrando arquivo e linha." },
+  { frente: "grep x find", verso: "grep procura DENTRO dos arquivos; find procura PELOS arquivos (nome, tamanho, data)." },
+  { frente: "A receita do top 5", verso: "cut -d\" \" -f1 | sort | uniq -c | sort -rn | head -5" },
+  { frente: "Por que sort antes de uniq?", verso: "Porque uniq só agrupa linhas vizinhas iguais." },
+  { frente: "> e >>", verso: "> sobrescreve (esvazia antes), >> acrescenta no fim. E 2>/dev/null joga os erros fora." },
+]} />
+
+## Resumindo
+
+- `cat`, `head`, `tail`, `less` e `wc -l` resolvem ver qualquer arquivo; **`tail -f`** acompanha log ao vivo.
+- **`grep -rn`** acha qualquer texto no projeto; `find` acha os arquivos por nome, tamanho ou data.
+- O **cano** `|` liga comandos: é a ideia central do terminal.
+- `sort | uniq -c | sort -rn | head` é a receita do "top 5" de qualquer coisa.
+- `>` sobrescreve (cuidado!), `>>` acrescenta, `2>/dev/null` esconde os erros.
+- `&&` encadeia só se der certo, e `$(comando)` usa a saída dentro de outro comando.

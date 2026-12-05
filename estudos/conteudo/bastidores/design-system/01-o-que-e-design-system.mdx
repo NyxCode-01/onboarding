@@ -1,0 +1,202 @@
+<Chute pergunta="Por que o botão da tela de login costuma ser diferente do botão do checkout, no mesmo produto?">
+
+Porque **alguém decidiu na hora**, duas vezes, em dias diferentes. Uma pessoa pegou o azul do Figma de uma tela, outra copiou o CSS de outra tela, e as duas tinham razão dentro do que sabiam. Sem um lugar único para guardar a decisão, cada tela recria tudo do zero — e o produto vai perdendo cara própria, ganhando bug visual e desperdiçando o tempo de todo mundo redecidindo o que já foi decidido.
+
+</Chute>
+
+## A louça e o uniforme
+
+<Nota tipo="analogia" titulo="Pensa assim: a casa que tem cara">
+
+Entre num restaurante bom e repare: os pratos são iguais em todas as mesas, os copos combinam, o uniforme da equipe é o mesmo, o cardápio usa a mesma fonte da fachada. Ninguém olha isso conscientemente — mas é isso que faz a casa parecer **uma casa**, e não três restaurantes dividindo um salão.
+
+E repare no lado prático: com louça padronizada, a reposição é simples, a lava-louças é regulada uma vez e qualquer garçom monta qualquer mesa sem perguntar nada.
+
+Design system é a louça e o uniforme do produto digital: as decisões visuais e de comportamento, guardadas num lugar só, para não serem tomadas de novo a cada tela.
+
+</Nota>
+
+## O que é (e o que não é)
+
+Muita gente chama de design system coisas que são só **parte** dele:
+
+| Nível | O que é | Sozinho resolve? |
+| --- | --- | --- |
+| **Guia de estilo** | o documento com cores, fontes e regras de uso | não: ninguém lê PDF |
+| **Biblioteca no Figma** | os componentes prontos para quem desenha | não: o código continua divergindo |
+| **Biblioteca de componentes** | os componentes prontos em código | não: sem regra, cada um usa de um jeito |
+| **Design system** | os três juntos, **com documentação, versão e dono** | sim |
+
+A definição curta: **um conjunto de decisões de interface, com nome, guardadas em um lugar só, disponíveis no Figma e no código, com regras de uso e alguém responsável.**
+
+As quatro partes:
+
+<Passos itens={[
+  { icone: "🎨", titulo: "Tokens", texto: "as decisões mínimas: cor, tipografia, espaço, raio, sombra" },
+  { icone: "🧩", titulo: "Componentes", texto: "botão, campo, cartão, modal — com variantes e estados" },
+  { icone: "📐", titulo: "Padrões e regras", texto: "quando usar cada coisa, como escrever, como se comportar" },
+  { icone: "📖", titulo: "Documentação e governança", texto: "onde está escrito, como se contribui, quem decide" },
+]} />
+
+## Por que vale a pena
+
+| Ganho | Na prática |
+| --- | --- |
+| **Consistência** | o produto parece um produto, não uma colcha de retalhos |
+| **Velocidade** | montar tela vira composição, não desenho do zero |
+| **Acessibilidade por padrão** | contraste, foco e tamanho de alvo já vêm resolvidos no componente |
+| **Menos decisão repetida** | ninguém gasta meia hora escolhendo entre dois cinzas |
+| **Entrada mais fácil** | pessoa nova monta tela na primeira semana |
+| **Correção em um lugar** | arrumou o botão, arrumou o produto inteiro |
+
+O último item é o que mais impressiona na prática: um ajuste de contraste feito no componente conserta **todas** as telas de uma vez. Sem sistema, a mesma correção vira uma caçada por 40 arquivos.
+
+<Nota tipo="cuidado" titulo="E o custo, dito na cara">
+
+Design system **é um produto**, não um projeto que acaba. Ele tem usuários (o time), versão, bugs, pedidos e precisa de alguém responsável.
+
+Quando **não** vale:
+
+- site de uma página, campanha temporária, protótipo que vai para o lixo;
+- produto único, pequeno, com uma pessoa fazendo tudo;
+- time que ainda não sabe o que o produto é (o sistema vai mudar junto, e cada mudança custa).
+
+Quando vale:
+
+- mais de um produto ou mais de uma plataforma;
+- mais de um time mexendo nas mesmas telas;
+- produto de vida longa;
+- interface com muitas telas parecidas.
+
+A alternativa intermediária, honesta e barata: **tokens + cinco componentes**. Dá 80% do benefício com 20% do esforço, e é por onde todo mundo deveria começar.
+
+</Nota>
+
+## Quem faz parte
+
+Design system não é "coisa do design". Ele tem três donos naturais:
+
+| Quem | Contribui com |
+| --- | --- |
+| **Design** | as decisões visuais, a biblioteca do Figma, a coerência |
+| **Desenvolvimento** | a implementação, a acessibilidade, a viabilidade |
+| **Produto** | prioridade, o que é padrão e o que é exceção |
+
+Quando só o design participa, nasce uma biblioteca linda que o código não implementa. Quando só o desenvolvimento participa, nasce um conjunto de componentes sem regra de uso, e cada tela inventa a sua composição. Os nomes precisam ser **os mesmos nos dois lados** — e é por isso que a aula 5 é inteira sobre essa fronteira.
+
+<Nota tipo="curiosidade" titulo="Sistemas públicos para estudar">
+
+Vários sistemas grandes são abertos, e são ótimos material de estudo:
+
+| Sistema | De quem | O que observar |
+| --- | --- | --- |
+| **Material Design** | Google | profundidade de tokens e acessibilidade |
+| **Primer** | GitHub | documentação de componentes e de uso |
+| **Carbon** | IBM | organização e contribuição |
+| **Polaris** | Shopify | regras de escrita e de conteúdo |
+
+Abra qualquer um na página de um componente simples (o botão) e repare em quanta coisa existe além do desenho: estados, tamanhos, quando usar, quando **não** usar, como escrever o texto dentro dele, e o que o leitor de tela anuncia.
+
+</Nota>
+
+## O primeiro passo real: o inventário
+
+Antes de criar qualquer coisa, times experientes fazem um **inventário**: sair pelo produto contando o que existe hoje.
+
+```texto
+Botões encontrados: 14 variações
+  - 5 azuis diferentes (#2563EB, #3B82F6, #1D4ED8, #2E6BE6, #4A7CF7)
+  - 3 alturas (36px, 40px, 44px)
+  - 4 raios de borda (4px, 6px, 8px, 999px)
+  - 2 fontes
+
+Cinzas de texto: 9
+Espaçamentos entre seções: 11 valores diferentes
+Mensagens de erro: 6 formatos de texto
+```
+
+O inventário é o que transforma "acho que está inconsistente" em **"temos cinco azuis primários"** — e é o argumento que convence qualquer liderança a investir no assunto, porque ele mostra desperdício em número.
+
+<Explique pergunta="Por que uma biblioteca de componentes, sozinha, não é um design system?">
+
+Porque componente sem regra de uso só muda o lugar da inconsistência. Se existem três botões disponíveis e nenhuma orientação sobre quando usar cada um, cada tela escolhe por conta própria — e o produto volta a ficar desencontrado, agora com componentes oficiais. Falta também a parte que vive antes do componente (os tokens, que garantem que qualquer coisa nova nasça coerente) e a que vive em volta dele: documentação de quando **não** usar, versionamento para mudanças, caminho de contribuição e alguém responsável por decidir. Sem isso, a biblioteca envelhece, começa a ser contornada com ajustes locais e acaba abandonada.
+
+</Explique>
+
+<Tarefa titulo="O inventário que abre os olhos">
+
+Use um produto real: o seu projeto, o site da comunidade, ou qualquer aplicativo que você usa muito (com o navegador, dá para inspecionar).
+
+1. **Botões**: encontre todos os tipos. Para cada um anote cor de fundo, cor do texto, altura, raio da borda, tamanho da fonte e peso. Quantas variações diferentes existem?
+2. **Cores**: liste todos os valores de cor que aparecem em texto, fundo e borda. Agrupe os parecidos. Quantos "quase iguais" você encontrou?
+3. **Tipografia**: quantos tamanhos de fonte diferentes? Quantos pesos? Eles seguem alguma escala?
+4. **Espaçamento**: meça a distância entre seções em três telas. Os valores se repetem ou cada tela tem o seu?
+5. **Estados**: pegue um botão e teste: passar o mouse, clicar, navegar com Tab (foco), desabilitar. Quantos estados estão definidos? O foco é visível?
+6. **Monte o relatório**: uma página com os números encontrados e três problemas concretos que eles causam (exemplo: "dois azuis diferentes lado a lado na tela de pagamento").
+7. **Decida**: pelo que você viu, o produto precisa de um design system completo, de "tokens + cinco componentes", ou de nada por enquanto? Justifique com a tabela da aula.
+
+<Dica>
+
+Para o item 2 no navegador: abra as ferramentas de desenvolvedor, vá à aba de estilos e procure as cores em uso. Em muitos navegadores existe também uma aba de acessibilidade que já calcula o **contraste** — anote esses números, porque eles voltam na aula 4.
+
+</Dica>
+
+<Resposta>
+
+O resultado típico de um inventário honesto num produto de uns dois anos:
+
+| Item | Encontrado | O ideal |
+| --- | --- | --- |
+| Azuis primários | 4 a 6 | 1, com variações nomeadas |
+| Cinzas de texto | 6 a 10 | 3 ou 4 |
+| Tamanhos de fonte | 10 a 15 | 6 a 8, em escala |
+| Espaçamentos | 10 a 20 valores | 6 a 8, múltiplos de 4 |
+| Alturas de botão | 3 a 5 | 2 ou 3 (pequeno, médio, grande) |
+| Estado de foco visível | quase sempre ausente ou removido | obrigatório em tudo que recebe teclado |
+
+A linha mais comum e mais grave é a última: muita gente remove o contorno de foco porque "fica feio", e isso torna o produto impossível de usar sem mouse. É o assunto da aula 4 — e é um dos itens que mais aparecem em auditoria de acessibilidade.
+
+</Resposta>
+
+</Tarefa>
+
+<Quiz
+  pergunta="O que transforma uma biblioteca de componentes em um design system?"
+  opcoes={[
+    "Ter muitos componentes",
+    "Tokens, regras de uso, documentação, versão e alguém responsável",
+    "Estar publicado no Figma",
+  ]}
+  correta={1}
+  explicacao="Componente sem regra só muda o lugar da inconsistência. O sistema é o conjunto, com processo e dono."
+/>
+
+<Quiz
+  pergunta="Qual é o primeiro passo recomendado antes de criar um design system?"
+  opcoes={[
+    "Escolher a biblioteca de componentes",
+    "Fazer o inventário do que já existe no produto",
+    "Desenhar o novo botão",
+  ]}
+  correta={1}
+  explicacao="O inventário transforma 'parece inconsistente' em número — e é o que justifica o investimento."
+/>
+
+<Cartoes itens={[
+  { frente: "Definição curta de design system", verso: "Decisões de interface com nome, guardadas num lugar só, disponíveis no Figma e no código, com regras de uso e dono." },
+  { frente: "As quatro partes", verso: "Tokens, componentes, padrões e regras, documentação e governança." },
+  { frente: "Por que vale?", verso: "Consistência, velocidade, acessibilidade por padrão, menos decisão repetida, entrada mais fácil e correção em um lugar só." },
+  { frente: "Quando NÃO vale?", verso: "Página única, campanha temporária, protótipo, produto pequeno de uma pessoa ou produto ainda indefinido." },
+  { frente: "O começo barato", verso: "Tokens + cinco componentes: 80% do benefício com 20% do esforço." },
+  { frente: "Quem participa?", verso: "Design, desenvolvimento e produto — com os mesmos nomes dos dois lados." },
+  { frente: "O que é o inventário?", verso: "Contar o que já existe (botões, cores, fontes, espaços) para transformar 'está inconsistente' em número." },
+]} />
+
+## Resumindo
+
+- Design system é **decisão de interface guardada num lugar só**, com nome, regra e dono.
+- Quatro partes: **tokens, componentes, padrões e documentação/governança**.
+- Ele **é um produto**: tem versão, bug, pedido e manutenção.
+- Nem todo projeto precisa; quase todo projeto se beneficia de **tokens + cinco componentes**.
+- Participam **design, desenvolvimento e produto**, com vocabulário comum.
+- Comece pelo **inventário**: ele vira o argumento e o mapa do trabalho.

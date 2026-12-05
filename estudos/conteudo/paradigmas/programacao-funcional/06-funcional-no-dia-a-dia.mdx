@@ -1,0 +1,231 @@
+<Aquecimento perguntas={[
+  { p: "Qual é o problema do nulo?", r: "A assinatura promete um valor e às vezes devolve nada: quem chama só descobre quando quebra." },
+  { p: "Quando usar valor de retorno em vez de exceção?", r: "Quando a falha é esperada, faz parte das regras e quem chamou vai querer tratar." },
+  { p: "Por que 'except: pass' é perigoso?", r: "Esconde o erro: o sistema segue com dado errado e ninguém fica sabendo." },
+]} />
+
+Hora de juntar tudo com honestidade. Você provavelmente **não** vai programar em Haskell no trabalho. Vai escrever Python, Java, TypeScript, Dart ou Go, em projetos organizados com objetos — e é exatamente aí que as ideias desta trilha pagam a conta.
+
+## O mel no cardápio, não o cardápio de mel
+
+<Nota tipo="analogia" titulo="Pensa assim: o pote na bancada">
+
+Nenhum restaurante serve só mel. O mel entra no molho, na sobremesa, na marinada — melhorando pratos que já existiam.
+
+É assim que o paradigma funcional aparece na vida real: não como "vou reescrever tudo em outra linguagem", mas como **hábitos** dentro do código que você já escreve. Função pura aqui, imutabilidade ali, `map` no lugar do laço, erro como valor na validação.
+
+O purismo é para quem estuda. No trabalho, ganha quem mistura bem.
+
+</Nota>
+
+## Os sete hábitos que valem adotar amanhã
+
+<Passos itens={[
+  { icone: "1️⃣", titulo: "Não altere o parâmetro", texto: "recebeu lista ou objeto? devolva novo" },
+  { icone: "2️⃣", titulo: "Separe decisão de efeito", texto: "a regra pura decide; outra função grava e envia" },
+  { icone: "3️⃣", titulo: "Injete tempo e sorteio", texto: "agora e random entram por parâmetro" },
+  { icone: "4️⃣", titulo: "Prefira transformar a acumular", texto: "map e filter no lugar do laço que empurra" },
+  { icone: "5️⃣", titulo: "Deixe a falha na assinatura", texto: "Optional ou resultado explícito" },
+  { icone: "6️⃣", titulo: "Funções pequenas e nomeadas", texto: "compor é mais fácil que destrinchar" },
+  { icone: "7️⃣", titulo: "Estado compartilhado é exceção", texto: "e quando existir, com dono claro" },
+]} />
+
+Esses sete não pedem biblioteca nenhuma, funcionam em qualquer linguagem e cabem no próximo PR.
+
+## Os dois paradigmas no mesmo arquivo
+
+Veja como fica um serviço de verdade, com objetos **e** núcleo funcional:
+
+```python
+# --- núcleo puro: as regras ---
+def calcular_total(itens, cupom, frete_base):
+    subtotal = sum(item.preco * item.quantidade for item in itens)
+    desconto = min(cupom.desconto_reais, subtotal) if cupom else 0
+    frete = 0 if subtotal >= 200 else frete_base
+    return Total(subtotal=subtotal, desconto=desconto, frete=frete,
+                 valor=subtotal - desconto + frete)
+
+
+def decidir_pedido(carrinho, cliente, agora):
+    if not carrinho.itens:
+        return Falha("carrinho vazio")
+    if cliente.bloqueado:
+        return Falha("cliente bloqueado")
+    if carrinho.cupom and carrinho.cupom.expirou_em(agora):
+        return Falha(f"cupom {carrinho.cupom.codigo} expirado")
+    return Ok(calcular_total(carrinho.itens, carrinho.cupom, frete_base=15))
+
+
+# --- borda: objetos, estado e efeitos ---
+class ServicoDePedido:
+    def __init__(self, repositorio, notificador, relogio):
+        self.repositorio = repositorio
+        self.notificador = notificador
+        self.relogio = relogio
+
+    def finalizar(self, carrinho, cliente):
+        decisao = decidir_pedido(carrinho, cliente, self.relogio.agora())
+        if isinstance(decisao, Falha):
+            return decisao
+
+        pedido = self.repositorio.salvar(Pedido(cliente.id, decisao.valor))
+        self.notificador.enviar(cliente.email, f"Pedido {pedido.id} confirmado")
+        return Ok(pedido)
+```
+
+| Parte | Paradigma | Como se testa |
+| --- | --- | --- |
+| `calcular_total`, `decidir_pedido` | funcional | entrada e saída, sem dublê, dezenas de casos |
+| `ServicoDePedido` | orientado a objetos | dois ou três testes com fake, só do fluxo |
+
+É esse arranjo que você vai reencontrar na trilha de **arquitetura** com outro nome (núcleo e bordas, domínio e infraestrutura). As ideias são as mesmas vistas de outro ângulo.
+
+## O que cada paradigma faz melhor
+
+| Precisa de... | Prefira |
+| --- | --- |
+| Regra de negócio com muitos casos | **funcional**: função pura e tabela de testes |
+| Transformar listas de dados | **funcional**: map, filter, reduce |
+| Modelar coisas do mundo com identidade (um pedido, um usuário) | **objetos** |
+| Ligar o sistema ao mundo (banco, API, fila) | **objetos**, com injeção de dependência |
+| Variações do mesmo comportamento | os dois: polimorfismo **ou** função parâmetro |
+| Concorrência e paralelismo | **funcional**: sem estado compartilhado, sem corrida |
+
+## O que a sua linguagem já tem
+
+| Linguagem | Recursos funcionais já disponíveis |
+| --- | --- |
+| **Python** | compreensões, `map`/`filter`, `functools` (`reduce`, `partial`, `cache`), `dataclass(frozen=True)`, `match` |
+| **JavaScript / TypeScript** | `map`/`filter`/`reduce`, espalhamento, arrow functions, closure, `Object.freeze`, tipos união |
+| **Java** | `streams`, `Optional`, `record`, interfaces funcionais, `List.of` |
+| **Dart** | `map`/`where`/`fold`, `final`, `const`, construtores constantes, padrões |
+| **Go** | funções como valor, closure, `(valor, err)` — sem `map`/`filter` na biblioteca padrão, por escolha da linguagem |
+| **C#** | LINQ, `record`, expressões lambda |
+
+Nenhuma dessas exige mudar de linguagem. Só mudar de hábito.
+
+<Nota tipo="cuidado" titulo="Onde não forçar a barra">
+
+Purismo atrapalha em quatro situações concretas:
+
+1. **Laço quente com muitos dados**: criar listas intermediárias a cada passo custa. Meça; se doer, faça uma passada só.
+2. **Domínio naturalmente mutável**: jogo, simulação, editor gráfico. Um objeto `Jogador` que muda de posição 60 vezes por segundo não quer ser recriado.
+3. **Framework que espera mutação**: alguns ORMs e bibliotecas trabalham alterando objetos. Brigar com a ferramenta custa mais do que ganha.
+4. **Abstração demais**: encadeamento de dez funções com nomes genéricos (`pipe(a, b, c, d, e)`) é tão ilegível quanto um método de 200 linhas. Código funcional ruim existe.
+
+A pergunta que resolve: **o time consegue ler e mudar isso daqui a seis meses?**
+
+</Nota>
+
+## Em code review, o que procurar
+
+| Sinal | Sugestão |
+| --- | --- |
+| Função recebe lista e dá `append`/`push` nela | "dá para devolver uma lista nova?" |
+| `datetime.now()` ou `random()` dentro da regra | "dá para receber por parâmetro? facilita o teste" |
+| Laço que só transforma | "isso não é um `map`?" |
+| Função que retorna `None` sem dizer | "vale declarar `Optional` e tratar quem chama" |
+| `except: pass` | "o que acontece se falhar de verdade?" |
+| Função de 80 linhas com três responsabilidades | "dá para extrair a parte do cálculo como função pura?" |
+
+<Nota tipo="dica" titulo="A resposta de entrevista">
+
+"Qual a diferença entre orientação a objetos e programação funcional?" é pergunta frequente. Uma resposta que funciona muito bem:
+
+> "OO organiza o programa em objetos que **guardam estado** e expõem comportamento; funcional organiza em **funções que transformam valores**, evitando estado mutável e efeito colateral. Na prática eu uso os dois: deixo a regra de negócio em funções puras — porque fica trivial de testar e não depende de banco nem de relógio — e uso objetos para modelar as entidades e para falar com o mundo externo. O maior ganho concreto que eu vejo é em teste e em depuração: função pura não tem comportamento à distância."
+
+Curta, honesta e cheia de evidência de prática. Melhor do que decorar definição de livro.
+
+</Nota>
+
+## Para onde ir depois
+
+| Quer... | Vá para |
+| --- | --- |
+| Ver essas ideias em escala de sistema | a trilha de **Arquitetura de software** (a brigada de cozinha) |
+| Aproveitar que a regra ficou pura | a trilha de **Testes e depuração** (a colher de prova) |
+| Experimentar uma linguagem funcional de verdade | **Elixir** (web, concorrência), **Clojure** (JVM), **Haskell** (puro), **F#** ou **Scala** |
+| Imutabilidade e erro como valor com o compilador cobrando | **Rust** |
+
+E, se você usa JavaScript ou Python no dia a dia, o próximo passo mais rentável não é trocar de linguagem: é ligar os tipos (**TypeScript** com verificação estrita, ou anotações de tipo com mypy) e ver quantos "pode ser nulo" aparecem.
+
+<Explique pergunta="Por que 'deixar a regra de negócio em funções puras e os objetos na borda' é um bom arranjo, em vez de escolher um paradigma só?">
+
+Porque cada paradigma é melhor em uma parte do problema. A regra de negócio é cálculo e decisão: ela não precisa de identidade nem de estado, e fica muito mais fácil de testar quando é entrada e saída — dezenas de casos em segundos, sem banco, sem relógio, sem dublê. Já a borda do sistema lida com coisas que têm identidade e ciclo de vida (um pedido, uma conexão, um repositório), e objetos com injeção de dependência modelam isso naturalmente, além de ser o que os frameworks esperam. Separando as duas, você ganha testabilidade onde está o risco (as regras) e pragmatismo onde está a plumbing — e ainda fica com uma fronteira clara entre o que é seu domínio e o que é infraestrutura.
+
+</Explique>
+
+<Tarefa titulo="Os sete hábitos no seu projeto">
+
+1. **Escolha um módulo real** do seu projeto, de preferência um que você tenha medo de mexer.
+2. **Avalie com os sete hábitos**: para cada um, marque "cumpre" ou "não cumpre", com um exemplo de linha.
+3. **Extraia uma função pura** da parte que tem regra de negócio: ela recebe dados e devolve decisão, sem gravar nem ler nada.
+4. **Escreva uma tabela de testes** para essa função pura, com no mínimo seis casos (use a lista de casos de borda da trilha de testes).
+5. **Separe a borda**: a função que lê, chama a pura e aplica o resultado. Teste-a com um fake, em dois ou três casos.
+6. **Meça o antes e depois**: quantas linhas de preparação o teste antigo precisava? E o novo?
+7. **Escreva a sua resposta de entrevista** sobre OO e funcional, com um exemplo do **seu** código. Guarde junto com as histórias STAR da trilha de carreira.
+8. **Faça um code review** no PR de alguém da comunidade usando a tabela de sinais desta aula — e comente com educação, como a trilha de inglês ensinou.
+
+<Dica>
+
+No item 3, o jeito mais rápido de achar a função pura escondida: procure o trecho onde o código **decide** alguma coisa (`if` com regra de negócio) e separe dele tudo que é leitura e gravação. O que sobra, quase sempre, é a função pura esperando para nascer.
+
+</Dica>
+
+<Resposta>
+
+O resultado típico do item 6, e a razão de a trilha existir:
+
+| | Antes (tudo junto) | Depois (núcleo puro) |
+| --- | --- | --- |
+| Linhas de preparação por teste | 15 a 30 (banco, hora fixa, dublê de e-mail) | 2 a 3 |
+| Casos testados | 2 ou 3 (dava trabalho) | 8 a 12 |
+| Tempo da suíte | segundos | milissegundos |
+| Teste intermitente | acontecia | não acontece |
+| Coragem de refatorar | baixa | alta |
+
+Note a segunda linha: o ganho real não é a elegância, é que **você passa a testar os casos que antes dava preguiça de testar** — e são justamente eles que quebram em produção.
+
+</Resposta>
+
+</Tarefa>
+
+<Quiz
+  pergunta="Na prática do mercado, como o paradigma funcional costuma aparecer?"
+  opcoes={[
+    "Trocando a linguagem do projeto por uma funcional",
+    "Como hábitos dentro de código orientado a objetos: núcleo puro, imutabilidade, map/filter, erro explícito",
+    "Apenas em pesquisa acadêmica",
+  ]}
+  correta={1}
+  explicacao="Ganha quem mistura bem: regra de negócio pura e testável, objetos na borda falando com o mundo."
+/>
+
+<Quiz
+  pergunta="Onde NÃO vale forçar a barra com imutabilidade e composição?"
+  opcoes={[
+    "Em regra de negócio com muitos casos",
+    "Em laço quente com muitos dados, domínio naturalmente mutável e framework que espera mutação",
+    "Em validação de formulário",
+  ]}
+  correta={1}
+  explicacao="Meça antes, e lembre da pergunta final: o time consegue ler e mudar isso daqui a seis meses?"
+/>
+
+<Cartoes itens={[
+  { frente: "Os sete hábitos", verso: "Não altere o parâmetro; separe decisão de efeito; injete tempo e sorteio; transforme em vez de acumular; falha na assinatura; funções pequenas; estado compartilhado é exceção." },
+  { frente: "O arranjo que o mercado usa", verso: "Regra de negócio em funções puras; objetos na borda, falando com banco, API e fila." },
+  { frente: "O que cada paradigma faz melhor", verso: "Funcional: regra, transformação de dados e concorrência. Objetos: entidades com identidade e ligação com o mundo." },
+  { frente: "Onde não forçar a barra", verso: "Laço quente, domínio naturalmente mutável, framework que espera mutação e abstração demais." },
+  { frente: "A pergunta que decide", verso: "O time consegue ler e mudar isso daqui a seis meses?" },
+  { frente: "O ganho concreto do núcleo puro", verso: "Você passa a testar os casos que antes dava preguiça — e são eles que quebram em produção." },
+]} />
+
+## Resumindo
+
+- Funcional no mercado é **hábito**, não troca de linguagem.
+- Os **sete hábitos** cabem no próximo PR, em qualquer linguagem.
+- O arranjo vencedor: **regra pura no núcleo, objetos na borda**.
+- Cada paradigma tem o seu forte; forçar purismo atrapalha em quatro casos conhecidos.
+- Sua linguagem **já tem** os recursos: compreensões, streams, records, espalhamento.
+- O maior ganho é **testar o que antes dava preguiça** — e praticar isso é o que os desafios desta trilha, no repositório, pedem.

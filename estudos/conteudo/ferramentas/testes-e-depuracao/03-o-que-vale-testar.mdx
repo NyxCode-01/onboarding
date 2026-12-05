@@ -1,0 +1,288 @@
+<Aquecimento perguntas={[
+  { p: "Quais são as três partes de um teste?", r: "Preparar os dados, executar o que se testa e verificar o resultado." },
+  { p: "Quais são as quatro informações de uma mensagem de falha?", r: "Qual teste falhou, o que esperava, o que veio e onde (arquivo e linha)." },
+  { p: "Por que fazer o teste falhar de propósito?", r: "Para provar que ele realmente roda e percebe a diferença entre certo e errado." },
+]} />
+
+Escrever teste é fácil. Escrever **o teste certo** é o que diferencia. Esta aula é sobre isso: a anatomia de um bom teste, os casos que todo mundo esquece e os erros que transformam a suíte de testes num estorvo.
+
+## O cozinheiro prova o que pode dar errado
+
+<Nota tipo="analogia" titulo="Pensa assim: onde o prato estraga">
+
+Cozinheiro experiente não prova tudo com a mesma atenção. Ele prova **onde costuma dar errado**: o sal (fácil exagerar), o ponto da carne (fácil passar), o molho que separou da última vez.
+
+Testar é igual. Testar o caminho feliz dez vezes dá sensação de segurança e não encontra nada. O bug mora no estranho: a lista vazia, o valor exato do limite, o número negativo, o nome com acento, o dia 31.
+
+A regra do ofício: **o caminho feliz é um teste; os casos ruins são cinco.**
+
+</Nota>
+
+## Preparar, executar, verificar
+
+Todo teste bom tem essas três partes **visíveis**, separadas e nessa ordem:
+
+```python
+def test_cupom_nao_deixa_total_negativo():
+    # 1. preparar
+    carrinho = Carrinho()
+    carrinho.adicionar("café", 30)
+    cupom = Cupom(desconto_reais=50)
+
+    # 2. executar
+    total = carrinho.total_com(cupom)
+
+    # 3. verificar
+    assert total == 0
+```
+
+Três erros comuns que esse formato evita:
+
+- misturar preparação e verificação, deixando impossível saber o que está sendo testado;
+- executar **duas** coisas no mesmo teste e não saber qual quebrou;
+- verificar coisa demais, fazendo o teste quebrar por motivo que não tem a ver com o nome dele.
+
+## O nome é metade do teste
+
+Quando um teste falha no CI, você vê o **nome** antes de ver qualquer código. Um nome bom responde sozinho: o que deveria acontecer, e em que situação.
+
+| Nome ruim | Nome bom |
+| --- | --- |
+| `test_carrinho` | `test_carrinho_vazio_tem_total_zero` |
+| `test1` | `test_cupom_expirado_nao_aplica_desconto` |
+| `test_funciona` | `test_recusa_cancelamento_apos_cinco_minutos` |
+| `testCalculo` | `deveCobrarFreteGratisAcimaDeCemReais` |
+
+Duas fórmulas que funcionam em qualquer linguagem:
+
+- **`deve <resultado esperado> quando <situação>`**
+- **`<situação>_<resultado esperado>`**
+
+Se o nome ficou grande demais, geralmente é sinal de que o teste está fazendo coisa demais.
+
+## A lista dos casos que a gente esquece
+
+Essa tabela vale ser colada no monitor. Para **toda** função que você testar, passe os olhos aqui:
+
+| Categoria | Casos |
+| --- | --- |
+| **Coleções** | vazia, com um item, com muitos, com itens repetidos |
+| **Números** | zero, negativo, muito grande, quebrado (0,1 + 0,2) |
+| **Limites** | o valor exato da regra, um abaixo, um acima |
+| **Texto** | vazio, só espaços, acento e ç, muito longo, emoji, aspas |
+| **Nulo** | campo ausente, `null`/`None`/`nil`, string `"null"` |
+| **Tempo** | dia 31, fevereiro, ano bissexto, virada de mês, fuso diferente |
+| **Dinheiro** | arredondamento, centavo, desconto maior que o total |
+| **Ordem** | chamar duas vezes, chamar fora de ordem, chamar em paralelo |
+| **Permissão** | outro usuário, usuário sem papel, token expirado |
+
+<Nota tipo="dica" titulo="O teste do limite, que pega metade dos bugs">
+
+Regra: "frete grátis **acima** de R$ 100". Quais valores testar?
+
+| Valor | Por quê |
+| --- | --- |
+| **100,00** | o limite exato — é aqui que mora o erro de `>` contra `>=` |
+| 99,99 | um centavo abaixo |
+| 100,01 | um centavo acima |
+
+Testar com 50 e 500 não encontra nada: os dois estão longe da fronteira. **O bug quase nunca está no meio; está na beirada.**
+
+</Nota>
+
+## Muitos casos sem repetir código
+
+Quando o mesmo teste muda só os números, não copie e cole: use teste **parametrizado** (ou, no Go, *table-driven*).
+
+<Abas>
+<Aba rotulo="Python">
+
+```python
+import pytest
+from loja import frete
+
+
+@pytest.mark.parametrize(
+    "valor_compra, frete_esperado",
+    [
+        (50.00, 15.00),
+        (99.99, 15.00),
+        (100.00, 15.00),   # o limite ainda paga
+        (100.01, 0.00),    # acima de 100 é grátis
+        (500.00, 0.00),
+    ],
+)
+def test_frete_por_faixa_de_valor(valor_compra, frete_esperado):
+    assert frete(valor_compra) == frete_esperado
+```
+
+</Aba>
+<Aba rotulo="Go">
+
+```go
+func TestFretePorFaixaDeValor(t *testing.T) {
+	casos := []struct {
+		nome     string
+		compra   float64
+		esperado float64
+	}{
+		{"abaixo do limite", 50.00, 15.00},
+		{"um centavo abaixo", 99.99, 15.00},
+		{"no limite exato", 100.00, 15.00},
+		{"um centavo acima", 100.01, 0.00},
+		{"bem acima", 500.00, 0.00},
+	}
+
+	for _, caso := range casos {
+		t.Run(caso.nome, func(t *testing.T) {
+			if got := Frete(caso.compra); got != caso.esperado {
+				t.Errorf("Frete(%.2f) = %.2f; esperava %.2f", caso.compra, got, caso.esperado)
+			}
+		})
+	}
+}
+```
+
+</Aba>
+<Aba rotulo="JavaScript">
+
+```javascript
+import { describe, it, expect } from "vitest";
+import { frete } from "./loja.js";
+
+describe("frete por faixa de valor", () => {
+  it.each([
+    [50.0, 15.0],
+    [99.99, 15.0],
+    [100.0, 15.0],
+    [100.01, 0.0],
+    [500.0, 0.0],
+  ])("compra de %s paga frete %s", (compra, esperado) => {
+    expect(frete(compra)).toBe(esperado);
+  });
+});
+```
+
+</Aba>
+</Abas>
+
+Cinco casos, uma lógica só. E acrescentar um sexto caso vira uma linha.
+
+## Testes precisam ser independentes
+
+Essa é a regra que mais gente quebra sem perceber:
+
+> Cada teste deve passar **sozinho**, em **qualquer ordem**, **quantas vezes** rodar.
+
+Quando isso é quebrado, aparece o pior tipo de teste que existe: o **intermitente** (em inglês, *flaky*), aquele que passa às vezes e falha às vezes. Ele é pior que teste nenhum, porque o time aprende a ignorar vermelho.
+
+| Causa da intermitência | Como resolver |
+| --- | --- |
+| Estado compartilhado (banco, variável global, arquivo) | cada teste cria e limpa o seu próprio dado |
+| Dependência de ordem (o teste B precisa do que o A criou) | cada teste prepara tudo de que precisa |
+| Hora atual, `now()` | injetar o relógio como parâmetro (a aula 4 mostra) |
+| Aleatoriedade | fixar a semente, ou isolar o sorteio |
+| Rede de verdade, API externa | substituir por dublê (aula 4) |
+| Esperar com `sleep` fixo | esperar pela condição, não pelo tempo |
+
+<Nota tipo="cuidado" titulo="Teste também é código, e ruim atrapalha">
+
+Três sinais de que a suíte vai virar um peso:
+
+1. **Lógica dentro do teste** (`if`, laço, cálculo). Se o teste precisa calcular o esperado, ele pode repetir o mesmo bug da função. Escreva o valor esperado **na mão**.
+2. **Teste que conhece as entranhas**: espiar atributo privado ou verificar que um método interno foi chamado. Isso quebra em toda refatoração.
+3. **Um teste gigante** que verifica dez coisas. Quando falha, você não sabe qual. Um comportamento por teste.
+
+</Nota>
+
+<Explique pergunta="Por que escrever o valor esperado na mão é melhor do que calcular dentro do teste?">
+
+Porque calcular dentro do teste costuma repetir a mesma lógica — e, se a lógica estiver errada, o teste erra junto e fica verde. Se a função multiplica quando deveria somar, um teste que também multiplica para montar o esperado concorda com o erro. Escrever `assert total == 35` fixa uma verdade independente, decidida por você a partir da regra de negócio, não a partir do código. É por isso que teste bom é quase sempre mais burro que o código que ele testa.
+
+</Explique>
+
+<Tarefa titulo="A tabela de casos de borda">
+
+Pegue a função `preco_final(valor, desconto_percentual)` da aula anterior (ou uma função sua de verdade).
+
+1. **Preencha a tabela** de casos de borda, com no mínimo **oito linhas**:
+
+| # | Entrada | O que eu espero | Por que esse caso existe |
+| --- | --- | --- | --- |
+| 1 | | | |
+
+Use a tabela de categorias da aula: coleção vazia, zero, negativo, limite exato, texto estranho, nulo, chamada repetida.
+
+2. **Marque as três mais perigosas** — as que, se falharem em produção, causam prejuízo (dinheiro, permissão, perda de dado).
+3. **Escreva um teste parametrizado** cobrindo todas as linhas da tabela, na sua linguagem.
+4. **Renomeie** todos os seus testes antigos usando uma das duas fórmulas de nome.
+5. **Caça ao intermitente**: rode a sua suíte **três vezes seguidas** e, se puder, em ordem aleatória (`pytest -p no:randomly --count` ou `go test -count=3`). Algum teste mudou de resultado? Investigue a causa na tabela de intermitência.
+6. Escreva uma frase: qual caso de borda você **não** tinha pensado antes de fazer a tabela?
+
+<Dica>
+
+No item 2, o critério é simples: "se esse teste falhar silenciosamente em produção, alguém perde dinheiro, alguém vê dado de outra pessoa, ou alguma informação some?". Se a resposta for sim, esse teste é prioridade máxima.
+
+</Dica>
+
+<Resposta>
+
+Uma tabela preenchida, para comparar:
+
+| # | Entrada | Espero | Por quê |
+| --- | --- | --- | --- |
+| 1 | (100, 10) | 90 | caminho feliz |
+| 2 | (100, 0) | 100 | sem desconto |
+| 3 | (100, 100) | 0 | limite superior exato |
+| 4 | (100, 120) | 0 ou erro | **decisão de negócio**: não pode ficar negativo |
+| 5 | (100, -5) | erro | desconto negativo aumentaria o preço |
+| 6 | (0, 10) | 0 | valor zero |
+| 7 | (0.1 + 0.2 em reais) | centavo certo | arredondamento de dinheiro |
+| 8 | (100, None) | erro claro | campo ausente |
+| 9 | chamar duas vezes seguidas | mesmo resultado | função não pode guardar estado escondido |
+
+As três mais perigosas aqui são a **4**, a **5** e a **7**: todas mexem em dinheiro de verdade.
+
+E o achado típico do item 6: quase todo mundo esquece o caso 9 — a função que guarda estado entre chamadas e devolve resultado diferente na segunda vez. É um bug difícil de achar depois e trivial de pegar com teste.
+
+</Resposta>
+
+</Tarefa>
+
+<Quiz
+  pergunta="A regra é 'frete grátis acima de R$ 100'. Qual valor é o MAIS importante de testar?"
+  opcoes={["R$ 50", "R$ 100,00 exatos", "R$ 500"]}
+  correta={1}
+  explicacao="O limite exato é onde mora a confusão entre > e >=. Depois dele, os vizinhos: 99,99 e 100,01."
+/>
+
+<Quiz
+  pergunta="Um teste passa às vezes e falha às vezes. Qual é a atitude certa?"
+  opcoes={[
+    "Rodar de novo até passar",
+    "Investigar a causa: estado compartilhado, ordem, hora, aleatoriedade ou rede",
+    "Apagar o teste",
+  ]}
+  correta={1}
+  explicacao="Teste intermitente é pior que teste nenhum, porque ensina o time a ignorar vermelho. Quase sempre a causa está nessa lista."
+/>
+
+<Cartoes itens={[
+  { frente: "A proporção do caminho feliz", verso: "O caminho feliz é um teste; os casos ruins são cinco. O bug mora na beirada." },
+  { frente: "As três partes visíveis", verso: "Preparar, executar, verificar — separadas e nessa ordem." },
+  { frente: "As duas fórmulas de nome", verso: "'deve <resultado> quando <situação>' ou '<situação>_<resultado>'." },
+  { frente: "O teste do limite", verso: "Testar o valor exato da regra, um abaixo e um acima. 50 e 500 não encontram nada." },
+  { frente: "A regra da independência", verso: "Cada teste passa sozinho, em qualquer ordem, quantas vezes rodar." },
+  { frente: "As causas de teste intermitente", verso: "Estado compartilhado, ordem, hora atual, aleatoriedade, rede e sleep fixo." },
+  { frente: "Por que não calcular o esperado no teste?", verso: "Porque o cálculo pode repetir o mesmo bug da função, e o teste concorda com o erro." },
+]} />
+
+## Resumindo
+
+- Teste onde costuma dar errado: **um caminho feliz, cinco casos ruins**.
+- **Preparar, executar, verificar**, visivelmente separados.
+- O **nome** aparece antes do código: diga a situação e o resultado esperado.
+- Use a tabela de casos de borda; o **limite exato** pega metade dos bugs.
+- Muitos casos sem repetição: teste **parametrizado**.
+- Cada teste **independente**; intermitente é pior que inexistente.
+- Escreva o valor esperado **na mão**: teste bom é mais burro que o código.

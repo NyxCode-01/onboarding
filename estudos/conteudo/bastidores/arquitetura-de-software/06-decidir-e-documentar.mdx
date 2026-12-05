@@ -1,0 +1,256 @@
+<Aquecimento perguntas={[
+  { p: "O que vale a pena cachear?", r: "O que é caro de produzir, lido muitas vezes e tolera ficar um pouco desatualizado." },
+  { p: "Como proteger contra atualização perdida?", r: "Bloqueio otimista: campo de versão, e o UPDATE só altera se a versão for a que você leu." },
+  { p: "Qual é a única garantia real de unicidade?", r: "Restrição de unicidade no banco: o if no código perde a corrida." },
+]} />
+
+A última aula é sobre o que sobra depois que a decisão é tomada: como registrar, como conviver com o que ficou imperfeito e como mudar de rumo sem parar o restaurante.
+
+## O caderno da casa
+
+<Nota tipo="analogia" titulo="Pensa assim: 'por que mudamos o molho?'">
+
+Toda cozinha que dura tem um caderno. Nele não está só a receita atual: está **por que** ela mudou. "Trocamos o tomate pelado pelo fresco em março — fornecedor novo, custo 20% menor, prazo de preparo 15 minutos maior."
+
+Sem o caderno, o cozinheiro novo olha a receita, acha o preparo demorado e "melhora" voltando ao pelado — repetindo um teste que a casa já fez e descartando a economia sem saber.
+
+Em software é idêntico: o código mostra **o que** foi feito; o caderno guarda **por quê**. E o porquê é o que some mais rápido quando as pessoas trocam.
+
+</Nota>
+
+## ADR: registro de decisão de arquitetura
+
+Um ADR (*Architectural Decision Record*) é um arquivo curto, em Markdown, dentro do próprio repositório. Um por decisão, numerado, nunca apagado — quando a decisão muda, escreve-se **outro** marcando o anterior como superado.
+
+```texto
+docs/adr/
+├── 0001-usar-postgresql.md
+├── 0002-monolito-modular.md
+├── 0003-fila-para-envio-de-email.md
+└── 0004-substitui-0001-migrar-para-postgres-gerenciado.md
+```
+
+O modelo cabe em uma página:
+
+```texto
+# ADR 0003 — Enviar e-mail por fila
+
+- **Status:** aceito
+- **Data:** 2026-11-18
+- **Decidem:** @clehdev, @mariana
+
+## Contexto
+O envio de e-mail acontece dentro da requisição de confirmação do pedido.
+No pico do almoço, o provedor demora de 2 a 6 segundos e a tela trava.
+Em 3 incidentes no último mês, a requisição estourou o tempo limite e o
+pedido foi confirmado sem o cliente receber aviso.
+
+## Decisão
+Publicar um evento "pedido confirmado" numa fila e enviar o e-mail num
+processo separado, com nova tentativa e fila de mensagens mortas.
+
+## Consequências
+Boas: a requisição cai para ~200 ms; pico não derruba; falha do provedor
+não afeta o pedido.
+Ruins: o e-mail deixa de ser imediato (até ~30 s); passamos a operar uma
+fila (mais uma peça para monitorar); o teste de ponta a ponta fica
+assíncrono.
+
+## Alternativas consideradas
+- Aumentar o tempo limite: não resolve o pico e piora a experiência.
+- Enviar em thread separada no mesmo processo: perde a mensagem se o
+  processo reiniciar.
+- Trocar de provedor: o problema volta no próximo pico.
+```
+
+<Nota tipo="dica" titulo="O que faz um ADR valer a pena">
+
+| Tem | Não tem |
+| --- | --- |
+| o **problema real**, com números | adjetivo ("ficou mais escalável") |
+| as **alternativas** e por que caíram | só a opção escolhida |
+| as consequências **ruins**, escritas | promessa de que tudo melhora |
+| data e quem decidiu | autor anônimo |
+
+A seção das consequências ruins é a mais valiosa: é ela que impede o time de se surpreender daqui a seis meses — e é a que dá credibilidade ao documento.
+
+Escreva ADR só para o que é **caro de mudar** (aula 1). Cinco a dez por ano é saudável; trinta vira burocracia que ninguém lê.
+
+</Nota>
+
+## Dívida técnica: a escolhida e a acidental
+
+Dívida técnica não é sinônimo de código ruim. A metáfora é financeira: às vezes **vale** pegar emprestado, desde que você saiba que vai pagar juros.
+
+| | **Prudente** | **Imprudente** |
+| --- | --- | --- |
+| **Deliberada** | "não dá tempo de separar agora; anotamos e voltamos em janeiro" | "não temos tempo para desenhar nada" |
+| **Acidental** | "agora entendemos como deveria ter sido feito" | "o que é camada?" |
+
+A única coluna aceitável é a da esquerda. E a linha de cima, a deliberada, **precisa de registro**:
+
+```texto
+# DÍVIDA-012 — Regra de frete duplicada em checkout e relatório
+
+- Criada em: 2026-10-02, por causa do prazo da campanha de Natal
+- Risco: valores divergentes entre a tela e o relatório
+- Sinal de alerta: qualquer mudança na regra de frete
+- Proposta: extrair para o módulo de pedidos
+- Custo estimado: 2 dias
+```
+
+Dívida anotada é decisão; dívida esquecida é armadilha. E, no PR que a cria, vale um comentário apontando o registro — assim quem passar por ali daqui a um ano entende que aquilo foi escolha, não descuido.
+
+## Como saber se a arquitetura está envelhecendo bem
+
+Quatro métricas são o padrão do mercado para medir a saúde da entrega (vêm das pesquisas DORA):
+
+| Métrica | O que mede | O que ela denuncia |
+| --- | --- | --- |
+| **Frequência de deploy** | quantas vezes você publica | acoplamento e medo |
+| **Tempo do commit ao ar** | quanto demora uma mudança pequena | gargalos de processo e de arquitetura |
+| **Taxa de falha nas mudanças** | quantos deploys causam incidente | falta de teste e de fronteira |
+| **Tempo para restabelecer** | quanto demora voltar ao normal | observabilidade e capacidade de reverter |
+
+Elas não falam de código bonito; falam de **consequência**. Um sistema que leva duas semanas para publicar uma correção tem um problema de arquitetura, por mais limpo que esteja o código.
+
+E, do lado técnico, valem as **funções de aptidão**: testes automatizados que verificam propriedades arquiteturais, rodando no CI.
+
+```texto
+✓ o pacote dominio não importa infra
+✓ nenhum módulo importa o interno de outro módulo
+✓ a resposta do endpoint /pedidos fica abaixo de 300 ms com 1000 registros
+✓ nenhuma dependência com falha de segurança conhecida
+```
+
+Regra que não é verificada automaticamente é regra que já está sendo quebrada em algum arquivo.
+
+## Mudar de rumo sem parar a casa
+
+| Movimento | Quando serve | Como fazer |
+| --- | --- | --- |
+| **Refatorar** | o desenho está perto do certo | pequenos passos, com teste segurando |
+| **Estrangular** | precisa trocar uma parte grande | fachada na frente, migra fatia por fatia |
+| **Reescrever** | quase nunca | só com domínio pequeno, muito bem entendido e sistema antigo congelado |
+
+Sobre reescrita: o padrão do setor é que ela demora mais do que o previsto, perde regras que ninguém documentou (as que só existem no código antigo) e chega no fim com as mesmas dores, porque a causa era organizacional. Se o time insistir, **negocie um escopo pequeno e uma data de verificação**.
+
+<Nota tipo="dica" titulo="Como propor uma mudança de arquitetura e ser levado a sério">
+
+<Passos itens={[
+  { icone: "📉", titulo: "1. Mostre o custo atual", texto: "com número: horas, incidentes, tempo de deploy" },
+  { icone: "🎯", titulo: "2. Proponha uma fatia", texto: "a menor mudança que já traz benefício" },
+  { icone: "🧪", titulo: "3. Faça uma prova", texto: "um experimento com prazo (dois a três dias)" },
+  { icone: "📄", titulo: "4. Escreva o ADR", texto: "com alternativas e consequências ruins" },
+  { icone: "📊", titulo: "5. Combine como medir", texto: "qual número vai melhorar, e até quando" },
+]} />
+
+A diferença entre "acho que devíamos usar X" e "gastamos 14 horas por mês com Y; proponho um piloto de 3 dias em um módulo; se o tempo de deploy não cair, a gente reverte" é a diferença entre opinião e proposta.
+
+</Nota>
+
+<Nota tipo="cuidado" titulo="Diagrama apodrece">
+
+Todo desenho bonito fica desatualizado em três meses, e desenho errado é pior que desenho nenhum, porque engana quem chegou agora.
+
+O que sobrevive:
+
+- **Poucos diagramas, em níveis**: um de contexto (o sistema e quem fala com ele) e um de contêineres (as peças que rodam). Esses mudam devagar. Diagrama de classe detalhado é o que apodrece primeiro — o código já conta aquilo.
+- **Desenho como texto, dentro do repositório** (Mermaid, PlantUML): entra no PR, aparece no diff e envelhece junto com o código.
+- **README por módulo**: três parágrafos sobre o que é, o que não é e como rodar.
+- **ADR**: o "porquê", que o código nunca conta.
+
+</Nota>
+
+<Explique pergunta="Por que registrar as consequências RUINS de uma decisão aumenta a credibilidade do documento, em vez de diminuir?">
+
+Porque toda decisão de arquitetura tem um lado que paga, e quem lê sabe disso. Um documento que só lista benefícios parece propaganda e é lido como tal — o leitor passa a desconfiar inclusive dos pontos verdadeiros. Listar as consequências ruins mostra que a escolha foi feita com os olhos abertos, dá ao time a chance de monitorar exatamente aquilo (por exemplo, "o e-mail pode atrasar até 30 segundos") e evita a surpresa que destrói a confiança seis meses depois. Além disso, é o registro que permite reavaliar: quando o contexto mudar, dá para comparar se o preço que se aceitava pagar ainda vale a pena.
+
+</Explique>
+
+<Tarefa titulo="Escreva o caderno da sua casa">
+
+1. **Escolha uma decisão real** já tomada no seu projeto (banco, framework, estrutura de pastas, como o front fala com o back).
+2. **Escreva o ADR completo**, com as cinco seções: contexto (com número, se possível), decisão, consequências **boas e ruins**, e alternativas consideradas com o motivo de cada recusa.
+3. **Guarde em `docs/adr/0001-....md`** no repositório e abra um PR com ele. Peça revisão de alguém da comunidade.
+4. **Registre uma dívida técnica** que você sabe que existe, no formato da aula: data, motivo, risco, sinal de alerta, proposta e custo estimado.
+5. **Classifique essa dívida** no quadrante: deliberada ou acidental, prudente ou imprudente.
+6. **Meça duas métricas**: quantos deploys por semana e quanto tempo leva do commit ao ar. Se você não souber, descubra — a resposta costuma ser reveladora.
+7. **Escreva uma função de aptidão**: um teste automatizado que verifica uma regra arquitetural do seu projeto (fronteira entre pastas, tamanho de resposta, dependência proibida). Coloque no CI.
+8. **Proposta de mudança**: usando os cinco passos, escreva em uma página a proposta de melhoria que você faria hoje no seu projeto, com número no começo e forma de medir no fim.
+
+<Dica>
+
+No item 2, se você não lembrar das alternativas consideradas, essa é a prova de que o ADR era necessário: escreva as alternativas que **existiam** e por que a escolhida venceu, mesmo que a decisão tenha sido tomada no impulso. Honestidade retroativa é melhor que registro inventado.
+
+</Dica>
+
+<Resposta>
+
+Uma função de aptidão simples, do item 7, em Python, rodando como teste comum:
+
+```python
+from pathlib import Path
+
+PROIBIDO = ("import infra", "from infra", "import sqlalchemy", "import requests")
+
+def test_dominio_nao_importa_infraestrutura():
+    ofensores = []
+    for arquivo in Path("src/pedidos/dominio").rglob("*.py"):
+        texto = arquivo.read_text(encoding="utf-8")
+        for linha in texto.splitlines():
+            if linha.strip().startswith(PROIBIDO):
+                ofensores.append(f"{arquivo}: {linha.strip()}")
+
+    assert ofensores == [], "o domínio não pode depender de infraestrutura:\n" + "\n".join(ofensores)
+```
+
+Doze linhas, sem biblioteca nenhuma, e a fronteira deixa de ser combinado oral. Quando alguém tentar o atalho, o PR fica vermelho com a linha exata — e a conversa de revisão passa a ser sobre o desenho, não sobre disciplina pessoal.
+
+É assim que arquitetura sai do diagrama e entra no dia a dia.
+
+</Resposta>
+
+</Tarefa>
+
+<Quiz
+  pergunta="Qual é a seção mais valiosa de um ADR?"
+  opcoes={[
+    "A lista de tecnologias usadas",
+    "As consequências ruins e as alternativas recusadas",
+    "O diagrama",
+  ]}
+  correta={1}
+  explicacao="É o que impede o time de se surpreender depois e de repetir uma alternativa já descartada."
+/>
+
+<Quiz
+  pergunta="Qual tipo de dívida técnica é aceitável?"
+  opcoes={[
+    "A deliberada e prudente, registrada com risco e proposta de pagamento",
+    "A imprudente, desde que entregue rápido",
+    "Nenhuma: dívida técnica é sempre erro",
+  ]}
+  correta={0}
+  explicacao="Dívida anotada é decisão; dívida esquecida é armadilha. O problema é a imprudente e a acidental."
+/>
+
+<Cartoes itens={[
+  { frente: "O que é um ADR?", verso: "Um registro curto, no repositório, com contexto, decisão, consequências (boas e ruins) e alternativas recusadas." },
+  { frente: "Por que o 'porquê' precisa de registro?", verso: "O código mostra o que foi feito; o motivo some quando as pessoas trocam — e alguém repete a alternativa descartada." },
+  { frente: "O quadrante da dívida técnica", verso: "Deliberada ou acidental, prudente ou imprudente. Só a deliberada e prudente é aceitável — e precisa estar registrada." },
+  { frente: "As quatro métricas de entrega", verso: "Frequência de deploy, tempo do commit ao ar, taxa de falha em mudanças e tempo para restabelecer." },
+  { frente: "O que é função de aptidão?", verso: "Teste automatizado que verifica propriedade arquitetural (fronteira, tempo de resposta, dependência proibida) no CI." },
+  { frente: "Refatorar, estrangular ou reescrever?", verso: "Refatorar quase sempre; estrangular para trocar parte grande; reescrever quase nunca." },
+  { frente: "Como propor mudança de arquitetura", verso: "Custo atual com número, fatia pequena, prova com prazo, ADR e combinado de como medir." },
+]} />
+
+## Resumindo
+
+- O código conta **o quê**; o **ADR** conta o porquê — e é o que some mais rápido.
+- Bom ADR tem **números, alternativas recusadas e consequências ruins**.
+- **Dívida registrada** é decisão; esquecida é armadilha.
+- Meça a saúde pela **entrega**: frequência de deploy, tempo até o ar, falhas e recuperação.
+- **Função de aptidão** no CI transforma regra arquitetural em teste.
+- Prefira **refatorar e estrangular**; reescrita total quase nunca compensa.
+- Poucos diagramas, dentro do repositório — e agora, pratique nos desafios desta trilha.

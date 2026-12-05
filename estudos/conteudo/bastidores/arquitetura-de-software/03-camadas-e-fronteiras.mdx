@@ -1,0 +1,300 @@
+<Aquecimento perguntas={[
+  { p: "Qual é a meta permanente?", r: "Coesão alta (o que pertence junto fica junto) e acoplamento baixo (mexer aqui não obriga a mexer ali)." },
+  { p: "Qual é o teste da coesão?", r: "Descrever o módulo em uma frase sem usar 'e'." },
+  { p: "Para que lado a dependência deve apontar?", r: "O estável não depende do volátil: framework e banco dependem da regra, nunca o contrário." },
+]} />
+
+Agora a parte com nomes bonitos: MVC, Repository, Clean, Hexagonal, Onion. A boa notícia é que todos dizem **a mesma coisa** de jeitos diferentes, e você já entendeu a ideia na aula passada. Esta aula só organiza o vocabulário e mostra como isso vira pasta e arquivo.
+
+## Salão, cozinha e estoque
+
+<Nota tipo="analogia" titulo="Pensa assim: ninguém entra no estoque">
+
+Um restaurante tem três territórios com fronteiras claras:
+
+| Território | Quem entra | O que faz |
+| --- | --- | --- |
+| **Salão** | cliente e garçom | recebe o pedido e entrega o prato |
+| **Cozinha** | brigada | transforma ingrediente em prato: é onde está o conhecimento da casa |
+| **Estoque e fornecedores** | quem recebe mercadoria | guarda e traz o que a cozinha pede |
+
+O cliente **não** entra no estoque. O fornecedor **não** decide o cardápio. Quando essas fronteiras se misturam, vira bagunça: cliente mexendo na despensa, cozinheiro atendendo mesa, fornecedor inventando prato.
+
+Camadas em software são isso: territórios com fronteiras e regras sobre quem fala com quem.
+
+</Nota>
+
+## As três camadas que existem em todo sistema
+
+| Camada | No restaurante | No código | Exemplos |
+| --- | --- | --- | --- |
+| **Apresentação** | o salão | fala com quem usa | rota HTTP, tela, CLI, controlador |
+| **Domínio / aplicação** | a cozinha | as regras do negócio | calcular total, decidir cancelamento |
+| **Infraestrutura** | estoque e fornecedores | fala com o mundo | banco, e-mail, pagamento, fila |
+
+E a regra de ouro, que vale para todos os padrões que você vai ver:
+
+> **As dependências apontam para dentro.** A apresentação conhece o domínio; a infraestrutura conhece o domínio; **o domínio não conhece ninguém**.
+
+```texto
+  apresentação  ──►  domínio  ◄──  infraestrutura
+     (rota)         (regras)        (banco, e-mail)
+```
+
+## MVC, sem a confusão de sempre
+
+MVC (Model, View, Controller) nasceu para interface gráfica e virou o vocabulário padrão da web:
+
+| Parte | Responsabilidade | O erro comum |
+| --- | --- | --- |
+| **Controller** | receber a requisição, chamar quem decide, devolver a resposta | virar o lugar onde mora toda a regra |
+| **View** | apresentar | fazer consulta ao banco dentro do template |
+| **Model** | os dados e as regras | virar só um espelho da tabela do banco |
+
+A confusão é o "M": em muitos frameworks, *model* virou sinônimo de "classe que representa a tabela". Aí a regra de negócio não tem onde morar e escorre para o controlador, que incha.
+
+A correção prática: **controlador magro**. Ele traduz entrada, chama um serviço de domínio e traduz a saída. Se o seu controlador tem mais de vinte linhas, provavelmente tem regra de negócio ali dentro.
+
+```python
+# ❌ controlador gordo
+@app.post("/pedidos/{id}/cancelar")
+def cancelar(id: int, usuario = Depends(atual)):
+    pedido = db.query(Pedido).get(id)
+    if pedido.usuario_id != usuario.id:
+        raise HTTPException(403)
+    if (datetime.now() - pedido.criado_em).seconds > 300:
+        raise HTTPException(400, "prazo expirado")
+    pedido.status = "cancelado"
+    db.commit()
+    email.enviar(pedido.email, "cancelado")
+    return {"ok": True}
+```
+
+```python
+# ✅ controlador magro
+@app.post("/pedidos/{id}/cancelar")
+def cancelar(id: int, usuario = Depends(atual), servico = Depends(servico_pedido)):
+    resultado = servico.cancelar(id, usuario.id)
+    if isinstance(resultado, Falha):
+        raise HTTPException(status_code=resultado.codigo, detail=resultado.motivo)
+    return {"ok": True}
+```
+
+A regra saiu da porta de entrada e foi para onde dá para testar sem HTTP.
+
+## Repository: a fronteira com o banco
+
+O padrão **Repository** é uma interface que fala a língua do **negócio**, escondendo a do banco:
+
+```python
+class RepositorioDePedidos(Protocol):
+    def buscar(self, pedido_id: int) -> Pedido | None: ...
+    def salvar(self, pedido: Pedido) -> None: ...
+    def pendentes_do_cliente(self, cliente_id: int) -> list[Pedido]: ...
+```
+
+O domínio pede "os pedidos pendentes deste cliente"; quem traduz isso para `SELECT ... WHERE status = 'pendente'` é a implementação, na infraestrutura.
+
+| Ganha | Paga |
+| --- | --- |
+| testar a regra com repositório em memória | mais um arquivo e mais uma indireção |
+| trocar de banco ou de ORM sem tocar na regra | risco de recriar o ORM na mão |
+| consultas com nome de negócio, não de tabela | em CRUD simples, pode ser burocracia |
+
+<Nota tipo="cuidado" titulo="Quando Repository vira enfeite">
+
+Se o seu repositório só tem `salvar`, `buscar_por_id` e `listar_tudo`, repassando direto para o ORM, ele está apenas renomeando o ORM — e o ORM já é uma abstração sobre o banco.
+
+Vale a pena quando: existem **consultas com significado de negócio**, quando você quer testar regra sem banco, ou quando a troca de tecnologia é plausível. Num CRUD de cadastro, chamar o ORM direto no serviço é uma escolha legítima.
+
+</Nota>
+
+## Clean, Hexagonal, Onion: a mesma ideia
+
+| Nome | Vocabulário próprio | A ideia central |
+| --- | --- | --- |
+| **Hexagonal** (portas e adaptadores) | porta = interface; adaptador = implementação | o núcleo define portas; o mundo entra por adaptadores |
+| **Onion** (cebola) | camadas concêntricas | quanto mais ao centro, mais estável |
+| **Clean** | entidades, casos de uso, adaptadores, frameworks | a regra de dependência aponta para dentro |
+
+As três dizem: **regra no centro, tecnologia na borda, dependências apontando para dentro**. Se você entendeu a inversão de dependência da aula anterior, entendeu as três.
+
+```texto
+            ┌───────────── frameworks e drivers ─────────────┐
+            │   HTTP · ORM · fila · e-mail · provedor de pix │
+            │   ┌────────── adaptadores ──────────┐          │
+            │   │  controlador · repositório       │         │
+            │   │   ┌──── casos de uso ────┐       │         │
+            │   │   │  confirmar pedido    │       │         │
+            │   │   │  ┌── entidades ──┐   │       │         │
+            │   │   │  │ Pedido, Cupom │   │       │         │
+            │   │   │  └───────────────┘   │       │         │
+            │   │   └──────────────────────┘       │         │
+            │   └──────────────────────────────────┘         │
+            └───────────────────────────────────────────────┘
+                        as setas apontam para dentro ▲
+```
+
+## Como isso vira pasta
+
+<Abas>
+<Aba rotulo="Por camada">
+
+```texto
+src/
+├── controllers/
+│   ├── pedido_controller.py
+│   └── cliente_controller.py
+├── services/
+│   ├── pedido_service.py
+│   └── cliente_service.py
+├── repositories/
+│   ├── pedido_repository.py
+│   └── cliente_repository.py
+└── models/
+    ├── pedido.py
+    └── cliente.py
+```
+
+Simples de entender no começo. O problema aparece quando cresce: para mexer em "pedido", você abre quatro pastas, e cada pasta vira um depósito com trinta arquivos sem relação entre si.
+
+</Aba>
+<Aba rotulo="Por funcionalidade">
+
+```texto
+src/
+├── pedidos/
+│   ├── dominio.py          ← entidades e regras (puro)
+│   ├── servico.py          ← casos de uso
+│   ├── repositorio.py      ← interface
+│   ├── repositorio_sql.py  ← implementação
+│   └── rotas.py            ← apresentação
+├── clientes/
+│   └── ...
+└── comum/
+    └── ...
+```
+
+Tudo que muda junto fica junto (coesão!), e a fronteira entre funcionalidades fica visível. É a organização que mais escala — e a que facilita, lá na frente, separar um módulo em serviço, se for preciso.
+
+</Aba>
+</Abas>
+
+A recomendação prática: **comece por camada se o projeto é pequeno; vá para funcionalidade assim que passar de uma dúzia de arquivos por pasta**. E, nos dois casos, mantenha a regra de dependência.
+
+<Nota tipo="dica" titulo="Travando a fronteira de verdade">
+
+Fronteira que só existe no diagrama não sobrevive a um prazo apertado. Formas de deixá-la real:
+
+- **Teste de arquitetura**: um teste que falha se `dominio` importar `infra`. Existe biblioteca pronta (ArchUnit no Java, `import-linter` no Python, `eslint-plugin-boundaries` no JS), e dá para fazer na mão com um `grep` no CI.
+- **Revisão com checklist**: "essa importação atravessa camada?" vira item de PR.
+- **Pasta com dono** no `CODEOWNERS`: mudanças no domínio chamam quem cuida dele.
+
+</Nota>
+
+<Nota tipo="cuidado" titulo="Não faça Clean Architecture num CRUD">
+
+Em um sistema que só grava e lê formulário, quatro camadas, dois mapeamentos de objeto e cinco interfaces são **burocracia pura**: você escreve 200 linhas para salvar um cadastro que resolveria em 20.
+
+O critério honesto para subir o nível de separação:
+
+| Separe mais quando | Fique simples quando |
+| --- | --- |
+| tem regra de negócio de verdade (cálculo, decisão, estado) | é cadastro simples, sem regra |
+| o time tem mais de 3 ou 4 pessoas | é projeto de uma pessoa ou protótipo |
+| a vida do sistema será longa | é experimento ou campanha temporária |
+| trocar de tecnologia é plausível | a stack está decidida e estável |
+
+Arquitetura boa é a **proporcional ao problema**. Complexidade a mais também é dívida.
+
+</Nota>
+
+<Explique pergunta="Clean, Hexagonal e Onion têm nomes diferentes. O que elas realmente têm em comum?">
+
+As três resolvem o mesmo problema com o mesmo princípio: manter as regras de negócio independentes de tecnologia, colocando-as no centro e empurrando banco, framework, interface e serviços externos para a borda, com todas as dependências apontando para dentro. O que muda é o vocabulário — portas e adaptadores, camadas concêntricas, entidades e casos de uso — e o nível de detalhe de cada proposta. Na prática, implementar qualquer uma delas significa a mesma coisa: definir interfaces a partir do que o domínio precisa, injetar as implementações pela borda e garantir que o núcleo possa ser testado sem subir nada.
+
+</Explique>
+
+<Tarefa titulo="Desenhe as setas do seu projeto">
+
+1. **Liste os arquivos** principais de uma funcionalidade do seu projeto e classifique cada um em **apresentação**, **domínio** ou **infraestrutura**.
+2. **Desenhe as setas** de dependência (quem importa quem). Pode ser no papel.
+3. **Marque em vermelho** toda seta que aponta para fora do domínio (domínio importando banco, e-mail, framework ou HTTP).
+4. **Escolha a pior** e corrija: crie a interface no domínio, mova a implementação para a infraestrutura e injete.
+5. **Controlador magro**: pegue o seu maior controlador e conte as linhas. Extraia a regra para um serviço e conte de novo.
+6. **Repository, sim ou não?**: olhe os seus acessos a banco e decida, com justificativa escrita, se vale a pena no seu caso. Resposta "não vale" é válida — desde que justificada.
+7. **Fronteira travada**: escreva um teste (ou um comando de CI) que falhe se alguém importar infraestrutura dentro do domínio.
+8. **Proporção**: responda com honestidade se o seu projeto precisa de mais separação ou de **menos**. Justifique com a tabela desta aula.
+
+<Dica>
+
+Para o item 7 em Python, uma versão caseira que já pega 90% dos casos:
+
+```terminal
+$ ! grep -rn "^from infra\|^import infra" src/dominio/ && echo "fronteira ok"
+```
+
+Coloque isso no CI e a fronteira para de ser combinado oral e vira regra verificável.
+
+</Dica>
+
+<Resposta>
+
+O item 5 costuma produzir o resultado mais marcante da tarefa. Um caso real:
+
+| | Antes | Depois |
+| --- | --- | --- |
+| Linhas no controlador | 64 | 9 |
+| Testes da regra | 0 (precisava de HTTP e banco) | 11, rodando em 40 ms |
+| Lugares que sabiam a regra dos 5 minutos | 3 (rota, relatório, painel) | 1 (serviço de domínio) |
+
+E a terceira linha é a que mais importa: regra duplicada em três lugares é a receita para comportamento diferente em cada tela. Quando a regra tem **um** dono, a inconsistência desaparece.
+
+Sobre o item 8, lembre: a resposta "meu projeto precisa de menos separação" é tão profissional quanto a oposta. Sistema pequeno com cinco camadas é tão ruim de manter quanto sistema grande sem nenhuma.
+
+</Resposta>
+
+</Tarefa>
+
+<Quiz
+  pergunta="Na regra de dependência, quem conhece quem?"
+  opcoes={[
+    "O domínio conhece o banco e o framework",
+    "A apresentação e a infraestrutura conhecem o domínio; o domínio não conhece ninguém",
+    "Cada camada conhece todas as outras",
+  ]}
+  correta={1}
+  explicacao="As setas apontam para dentro. É isso que permite testar a regra sem subir nada e trocar a tecnologia sem reescrevê-la."
+/>
+
+<Quiz
+  pergunta="Quando o padrão Repository vira enfeite?"
+  opcoes={[
+    "Quando existem consultas com significado de negócio",
+    "Quando ele só repassa salvar, buscar e listar direto para o ORM",
+    "Quando você quer testar a regra sem banco",
+  ]}
+  correta={1}
+  explicacao="Nesse caso ele só renomeia o ORM. Num CRUD simples, chamar o ORM direto é uma escolha legítima."
+/>
+
+<Cartoes itens={[
+  { frente: "As três camadas", verso: "Apresentação (salão), domínio (cozinha) e infraestrutura (estoque e fornecedores)." },
+  { frente: "A regra de ouro das camadas", verso: "As dependências apontam para dentro: o domínio não conhece ninguém." },
+  { frente: "O erro clássico do MVC", verso: "Controlador gordo, com a regra de negócio dentro da rota. Controlador magro traduz e delega." },
+  { frente: "O que é Repository?", verso: "Uma interface que fala a língua do negócio e esconde a do banco. Vira enfeite se só repassar o ORM." },
+  { frente: "Clean, Hexagonal e Onion", verso: "Mesma ideia, vocabulários diferentes: regra no centro, tecnologia na borda, setas para dentro." },
+  { frente: "Por camada ou por funcionalidade?", verso: "Por camada em projeto pequeno; por funcionalidade quando cresce, porque o que muda junto fica junto." },
+  { frente: "Como travar a fronteira?", verso: "Teste de arquitetura no CI que falha se o domínio importar infraestrutura." },
+  { frente: "A proporção certa", verso: "Separação proporcional ao problema: Clean num CRUD é burocracia; nenhuma camada em sistema grande é dívida." },
+]} />
+
+## Resumindo
+
+- Três territórios: **apresentação, domínio e infraestrutura**, com fronteiras claras.
+- **Setas para dentro**: o domínio não conhece banco, framework nem HTTP.
+- **Controlador magro**: traduz e delega; a regra mora no serviço de domínio.
+- **Repository** vale quando há consulta com significado de negócio — não para renomear o ORM.
+- **Clean, Hexagonal e Onion** são a mesma ideia com vocabulários diferentes.
+- Organize **por funcionalidade** quando crescer, e **trave a fronteira no CI**.
+- Separação **proporcional ao problema**: complexidade a mais também é dívida.

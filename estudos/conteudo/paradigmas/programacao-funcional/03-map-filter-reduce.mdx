@@ -1,0 +1,361 @@
+<Aquecimento perguntas={[
+  { p: "O que `copia = original` faz com uma lista?", r: "Cria um segundo nome para o mesmo objeto: alterar por um altera para todos." },
+  { p: "const garante imutabilidade?", r: "Não: ele impede reatribuir o nome, mas o conteúdo continua alterável." },
+  { p: "Quais são as duas regras que entregam quase todo o benefício?", r: "Não alterar o que você recebeu como parâmetro e não alterar estado compartilhado." },
+]} />
+
+Estes três substituem a maior parte dos laços que você escreve — e, mais importante, deixam o código dizer **o que** está sendo feito em vez de **como**. Se você já escreveu um `for` para transformar uma lista, já estava fazendo `map` na mão.
+
+## A linha de montagem
+
+<Nota tipo="analogia" titulo="Pensa assim: três estações">
+
+Uma bandeja de pães chega na bancada e passa por três estações:
+
+| Estação | O que faz | Entra → sai |
+| --- | --- | --- |
+| **map** | faz a mesma coisa com cada pão (passar manteiga) | 10 pães → 10 pães com manteiga |
+| **filter** | escolhe quais seguem (só os que não queimaram) | 10 pães → 7 pães |
+| **reduce** | junta tudo num resultado só (a conta da bandeja) | 10 pães → R$ 35,00 |
+
+Repare na terceira coluna: **map** mantém a quantidade, **filter** diminui, **reduce** entrega **um** valor. Sabendo isso, você sempre escolhe o certo.
+
+</Nota>
+
+## map: transformar cada item
+
+<Abas>
+<Aba rotulo="Python">
+
+```python
+precos = [10, 20, 30]
+
+# o jeito com laço
+com_imposto = []
+for p in precos:
+    com_imposto.append(p * 1.1)
+
+# o jeito funcional
+com_imposto = [p * 1.1 for p in precos]        # compreensão: o idiomático em Python
+com_imposto = list(map(lambda p: p * 1.1, precos))
+```
+
+</Aba>
+<Aba rotulo="JavaScript">
+
+```javascript
+const precos = [10, 20, 30];
+
+// com laço
+const comImposto = [];
+for (const p of precos) {
+  comImposto.push(p * 1.1);
+}
+
+// funcional
+const comImposto2 = precos.map((p) => p * 1.1);
+```
+
+</Aba>
+<Aba rotulo="Java">
+
+```java
+List<Double> precos = List.of(10.0, 20.0, 30.0);
+
+List<Double> comImposto = precos.stream()
+        .map(p -> p * 1.1)
+        .toList();
+```
+
+</Aba>
+<Aba rotulo="Go">
+
+```go
+precos := []float64{10, 20, 30}
+
+comImposto := make([]float64, 0, len(precos))
+for _, p := range precos {
+	comImposto = append(comImposto, p*1.1)
+}
+```
+
+No Go, o laço **é** o idiomático: a linguagem só ganhou funções genéricas recentemente e a comunidade prefere o `for` explícito. O conceito continua valendo — o que muda é a forma de escrever.
+
+</Aba>
+</Abas>
+
+## filter: escolher quais passam
+
+```javascript
+const pedidos = [
+  { id: 1, valor: 50, pago: true },
+  { id: 2, valor: 120, pago: false },
+  { id: 3, valor: 200, pago: true },
+];
+
+const pagos = pedidos.filter((p) => p.pago);
+const grandes = pedidos.filter((p) => p.valor > 100);
+```
+
+```python
+pagos = [p for p in pedidos if p["pago"]]
+grandes = list(filter(lambda p: p["valor"] > 100, pedidos))
+```
+
+A função que você passa para o `filter` devolve **verdadeiro ou falso**: quem der verdadeiro, fica.
+
+## reduce: juntar tudo num valor
+
+É o que mais confunde, e o mais poderoso. Ele percorre a lista carregando um **acumulador**:
+
+```javascript
+const valores = [10, 20, 30];
+
+const total = valores.reduce((acumulado, atual) => acumulado + atual, 0);
+//                             ↑           ↑                        ↑
+//                     o que já juntei  item da vez          valor inicial
+```
+
+Passo a passo, com o valor inicial `0`:
+
+| Passo | acumulado | atual | devolve |
+| --- | --- | --- | --- |
+| 1 | 0 | 10 | 10 |
+| 2 | 10 | 20 | 30 |
+| 3 | 30 | 30 | **60** |
+
+E ele não serve só para somar. O acumulador pode ser **qualquer coisa**:
+
+```javascript
+// o maior valor
+const maior = valores.reduce((a, b) => (a > b ? a : b));
+
+// agrupar por categoria (o acumulador é um objeto)
+const porCategoria = produtos.reduce((grupos, produto) => {
+  const chave = produto.categoria;
+  return { ...grupos, [chave]: [...(grupos[chave] ?? []), produto] };
+}, {});
+
+// contar ocorrências
+const contagem = palavras.reduce(
+  (contas, palavra) => ({ ...contas, [palavra]: (contas[palavra] ?? 0) + 1 }),
+  {},
+);
+```
+
+<Nota tipo="cuidado" titulo="Sempre dê o valor inicial">
+
+`[].reduce((a, b) => a + b)` **estoura** com lista vazia; `[].reduce((a, b) => a + b, 0)` devolve `0`.
+
+Em Python, o equivalente é `functools.reduce(func, lista, inicial)`. Em Java, `stream.reduce(0, Integer::sum)`.
+
+O valor inicial também define o **tipo** do resultado: `0` para somar, `""` para juntar texto, `{}` ou `[]` para agrupar. Esquecer dele é o erro número um com `reduce` — e lista vazia é exatamente o caso de borda da trilha de testes.
+
+</Nota>
+
+## Encadeando: o cano de novo
+
+A graça aparece quando eles se juntam:
+
+```javascript
+const totalPagoDeClientesVip = pedidos
+  .filter((p) => p.pago)
+  .filter((p) => p.cliente.vip)
+  .map((p) => p.valor)
+  .reduce((soma, valor) => soma + valor, 0);
+```
+
+Leia em voz alta: "dos pedidos, pegue os pagos, depois os de clientes VIP, pegue o valor de cada um e some tudo". O código virou a frase — e essa é a razão principal de usar o paradigma.
+
+Compare com o laço equivalente:
+
+```javascript
+let total = 0;
+for (const p of pedidos) {
+  if (p.pago && p.cliente.vip) {
+    total += p.valor;
+  }
+}
+```
+
+Os dois estão certos. O segundo é mais rápido (uma passada só). O primeiro diz melhor **a intenção**, e é mais fácil de mudar: tirar um filtro é apagar uma linha.
+
+<Nota tipo="dica" titulo="A regra da legibilidade">
+
+Encadeamento é ótimo até deixar de ser. Quando a corrente passar de três ou quatro passos, **dê nome aos pedaços**:
+
+```javascript
+// difícil
+const r = pedidos.filter(f1).map(m1).filter(f2).map(m2).reduce(r1, 0);
+
+// fácil
+const pagos = pedidos.filter((p) => p.pago);
+const valoresVip = pagos.filter((p) => p.cliente.vip).map((p) => p.valor);
+const total = valoresVip.reduce((soma, v) => soma + v, 0);
+```
+
+Variável com nome é documentação de graça. E, se um dia precisar depurar, você tem onde colocar o ponto de parada.
+
+</Nota>
+
+## Quando **não** usar
+
+| Situação | Prefira |
+| --- | --- |
+| Você precisa de efeito colateral (gravar, imprimir) | um laço comum, deixando o efeito explícito |
+| Precisa parar no meio (achou e sai) | laço com `break`, ou um `find` |
+| A lógica tem vários `if` aninhados | laço comum: encadeamento vira sopa |
+| A lista é gigante e o desempenho importa | uma passada só, medindo antes |
+| `reduce` que faz malabarismo | um laço honesto e legível |
+
+<Nota tipo="cuidado" titulo="map não é for-each">
+
+Usar `map` só para causar efeito é um erro clássico:
+
+```javascript
+pedidos.map((p) => console.log(p.id));   // ❌ cria um array de undefined à toa
+pedidos.forEach((p) => console.log(p.id)); // ✅ a ferramenta certa para efeito
+```
+
+`map` existe para **transformar**: se você está ignorando o retorno, é `forEach` (ou um `for`). O mesmo vale para `map` com `push` lá dentro — isso é laço disfarçado.
+
+</Nota>
+
+<Explique pergunta="Por que `reduce` precisa de valor inicial, e o que acontece sem ele numa lista vazia?">
+
+O valor inicial é o ponto de partida do acumulador: é ele que define com o que a combinação começa e, portanto, qual o tipo do resultado — `0` para soma, `""` para concatenação, `{}` para agrupamento. Sem o inicial, a maioria das implementações usa o primeiro item da lista como ponto de partida, o que funciona enquanto houver itens; com a lista vazia, não há primeiro item, e a chamada lança erro. Como lista vazia é um dos casos mais comuns na vida real (filtro que não achou nada, cliente sem pedidos), passar o inicial é o que impede o sistema de quebrar justamente no caso mais provável.
+
+</Explique>
+
+<Tarefa titulo="Troque os laços e construa os seus">
+
+**Parte 1: traduzir**
+
+Converta estes três laços para `map`, `filter` e `reduce` na sua linguagem:
+
+```python
+# 1
+nomes_maiusculos = []
+for c in clientes:
+    nomes_maiusculos.append(c["nome"].upper())
+
+# 2
+ativos = []
+for c in clientes:
+    if c["ativo"] and c["pedidos"] > 0:
+        ativos.append(c)
+
+# 3
+total = 0
+for p in pedidos:
+    if p["pago"]:
+        total += p["valor"]
+```
+
+**Parte 2: o encadeamento**
+
+4. Com uma lista de pedidos, calcule em **uma corrente** o ticket médio dos pedidos pagos acima de R$ 50. Depois reescreva com nomes intermediários e diga qual das duas versões você entregaria num PR.
+
+**Parte 3: agrupar**
+
+5. Use `reduce` para agrupar os pedidos por status, resultando em algo como `{"pago": [...], "pendente": [...]}`.
+
+**Parte 4: construir os seus**
+
+6. Implemente **o seu próprio `map`**, com um laço, sem usar o `map` da linguagem.
+7. Implemente o seu `filter`.
+8. Implemente o seu `reduce`, com valor inicial.
+9. Agora o pulo do gato: **implemente `map` e `filter` usando o seu `reduce`**. Isso prova que o `reduce` é o mais fundamental dos três.
+
+<Dica>
+
+No item 9, a pista: no `map`, o acumulador começa como lista vazia e cada passo devolve `acumulado + [f(item)]`. No `filter`, cada passo devolve `acumulado + [item]` **se** o teste passar, e `acumulado` se não passar.
+
+</Dica>
+
+<Resposta>
+
+As traduções e o item 9, em Python:
+
+```python
+# 1, 2 e 3
+nomes_maiusculos = [c["nome"].upper() for c in clientes]
+ativos = [c for c in clientes if c["ativo"] and c["pedidos"] > 0]
+total = sum(p["valor"] for p in pedidos if p["pago"])
+```
+
+```python
+# 6, 7, 8 — os seus
+def meu_map(funcao, itens):
+    saida = []
+    for item in itens:
+        saida.append(funcao(item))
+    return saida
+
+def meu_filter(teste, itens):
+    saida = []
+    for item in itens:
+        if teste(item):
+            saida.append(item)
+    return saida
+
+def meu_reduce(combinar, itens, inicial):
+    acumulado = inicial
+    for item in itens:
+        acumulado = combinar(acumulado, item)
+    return acumulado
+```
+
+```python
+# 9 — map e filter a partir do reduce
+def map_com_reduce(funcao, itens):
+    return meu_reduce(lambda acc, item: acc + [funcao(item)], itens, [])
+
+def filter_com_reduce(teste, itens):
+    return meu_reduce(lambda acc, item: acc + [item] if teste(item) else acc, itens, [])
+```
+
+Esse exercício costuma ser o momento em que o `reduce` finalmente faz sentido: ele é a operação geral de "percorrer uma lista carregando alguma coisa", e `map` e `filter` são dois casos particulares dela.
+
+(E um detalhe de desempenho, para fechar com honestidade: `acc + [x]` cria lista nova a cada passo. Está certo para aprender e para listas pequenas; em lista grande, use `append` dentro da função, como no item 6.)
+
+</Resposta>
+
+</Tarefa>
+
+<Quiz
+  pergunta="Você tem 10 itens e quer 10 resultados transformados. Qual operação?"
+  opcoes={["filter", "map", "reduce"]}
+  correta={1}
+  explicacao="map mantém a quantidade, filter diminui e reduce entrega um valor só."
+/>
+
+<Quiz
+  pergunta="Por que `[].reduce((a, b) => a + b)` quebra?"
+  opcoes={[
+    "Porque reduce não funciona com números",
+    "Porque sem valor inicial não há de onde começar numa lista vazia",
+    "Porque falta o return",
+  ]}
+  correta={1}
+  explicacao="Sem inicial, a implementação usa o primeiro item como partida — e lista vazia não tem primeiro item."
+/>
+
+<Cartoes itens={[
+  { frente: "map, filter e reduce em uma linha", verso: "map transforma cada item (mesma quantidade), filter escolhe quais passam (menos itens), reduce junta tudo em um valor." },
+  { frente: "As três partes do reduce", verso: "O acumulado, o item da vez e o valor inicial." },
+  { frente: "Por que sempre passar o valor inicial?", verso: "Porque lista vazia quebra sem ele — e ele define o tipo do resultado." },
+  { frente: "A regra da legibilidade", verso: "Mais de três ou quatro passos encadeados: dê nome aos pedaços intermediários." },
+  { frente: "map x forEach", verso: "map transforma e devolve nova lista; para causar efeito, use forEach ou um for." },
+  { frente: "Quando preferir o laço?", verso: "Efeito colateral, precisar parar no meio, muitos ifs aninhados ou desempenho medido." },
+  { frente: "Qual dos três é o mais fundamental?", verso: "O reduce: dá para implementar map e filter com ele." },
+]} />
+
+## Resumindo
+
+- **map** transforma cada item, **filter** escolhe quais passam, **reduce** junta tudo num valor.
+- No `reduce`: acumulado, item da vez e **sempre** o valor inicial.
+- Encadear deixa o código dizer a **intenção**; passando de três ou quatro passos, nomeie os pedaços.
+- `map` com efeito colateral é `forEach` disfarçado.
+- Laço comum continua certo quando há efeito, parada no meio ou desempenho em jogo.
+- `reduce` é o mais geral dos três: `map` e `filter` saem dele.

@@ -1,0 +1,300 @@
+<Aquecimento perguntas={[
+  { p: "Quais são os cinco passos da depuração?", r: "Observar, reproduzir, levantar hipótese, testar a hipótese e concluir provando com teste." },
+  { p: "O que é o caso mínimo?", r: "Cortar dados e passos até que qualquer corte a mais faça o bug sumir." },
+  { p: "O que o git bisect faz?", r: "Busca binária na história do projeto: com 64 commits, 6 testes acham o culpado." },
+]} />
+
+Fecha a trilha com as três coisas que transformam teste em **prática de time**: escrever o teste antes, medir o que está coberto sem se enganar, e deixar um robô conferir tudo a cada Pull Request.
+
+## Escrever a comanda antes de cozinhar
+
+<Nota tipo="analogia" titulo="Pensa assim: a comanda">
+
+A cozinha não começa a fritar para depois perguntar o que o cliente queria. Primeiro vem a **comanda**: dois hambúrgueres, um sem cebola, batata à parte. O cozinheiro sabe exatamente quando terminou — e sabe que terminou **certo**.
+
+TDD é escrever a comanda antes. Você descreve, em forma de teste, o que o código precisa fazer. Depois cozinha até o teste ficar verde. Não é sobre testar mais: é sobre **saber o que você está construindo antes de construir**.
+
+</Nota>
+
+## O ciclo: vermelho, verde, refatora
+
+<Passos itens={[
+  { icone: "🔴", titulo: "Vermelho", texto: "escreva um teste que falha (e veja falhar)" },
+  { icone: "🟢", titulo: "Verde", texto: "escreva o mínimo de código para ele passar" },
+  { icone: "🔵", titulo: "Refatora", texto: "melhore o código com o teste segurando" },
+]} />
+
+Um ciclo completo, pequeno de propósito:
+
+```python
+# 🔴 vermelho — o teste existe, a função não
+def test_carrinho_vazio_tem_total_zero():
+    assert total([]) == 0
+# NameError: name 'total' is not defined  ← falha esperada
+```
+
+```python
+# 🟢 verde — o mínimo que faz passar
+def total(itens):
+    return 0
+```
+
+Sim, está "trapaceando" — e é intencional. Agora o próximo teste obriga a função a crescer:
+
+```python
+# 🔴 vermelho de novo
+def test_soma_os_itens():
+    assert total([10, 20]) == 30
+```
+
+```python
+# 🟢 verde
+def total(itens):
+    return sum(itens)
+```
+
+```python
+# 🔴 a regra de negócio entra
+def test_aplica_desconto_de_dez_por_cento_acima_de_cem():
+    assert total([60, 60]) == 108
+```
+
+```python
+# 🟢
+def total(itens):
+    soma = sum(itens)
+    return soma * 0.9 if soma > 100 else soma
+```
+
+```python
+# 🔵 refatora: nome melhor, regra explícita, tudo continua verde
+LIMITE_DESCONTO = 100
+DESCONTO = 0.10
+
+def total(itens):
+    soma = sum(itens)
+    if soma > LIMITE_DESCONTO:
+        return soma * (1 - DESCONTO)
+    return soma
+```
+
+Repare no que aconteceu: a cada passo, o **teste descreveu a regra** e o código só obedeceu. No fim, a suíte conta a regra de negócio inteira — e você nunca ficou mais de dois minutos sem saber se estava funcionando.
+
+<Nota tipo="dica" titulo="Quando TDD compensa de verdade (e quando não)">
+
+| Compensa muito | Compensa pouco |
+| --- | --- |
+| regra de negócio com casos (desconto, frete, permissão) | explorar uma biblioteca nova que você não conhece |
+| corrigir bug (escreva o teste que falha **antes** de corrigir) | protótipo que vai para o lixo na sexta |
+| função pura, com entrada e saída claras | layout e detalhe visual de tela |
+| código que você vai mexer muito | script de uso único |
+
+Ninguém faz TDD em 100% do tempo, e quem diz que faz costuma estar vendendo curso. Mas o caso "corrigir bug" é quase consenso: escrever primeiro o teste que reproduz o bug garante que você reproduziu mesmo e que ele não volta.
+
+</Nota>
+
+## Cobertura: o número que engana
+
+**Cobertura** mede quanto do seu código foi **executado** durante os testes.
+
+```terminal
+$ pytest --cov=. --cov-report=term-missing
+Name           Stmts   Miss  Cover   Missing
+----------------------------------------------
+carrinho.py       20      2    90%   34-35
+```
+
+Útil para uma coisa: **achar o que ninguém testou**. A coluna `Missing` aponta as linhas que nenhum teste passou — e é lá que os bugs se escondem.
+
+E perigoso para outra: virar meta.
+
+```python
+def dividir(a, b):
+    return a / b
+
+def test_dividir():
+    dividir(10, 2)       # 100% de cobertura
+```
+
+Esse teste executa a função inteira, logo a cobertura é 100%. E ele **não verifica nada**: não confere o resultado, não testa divisão por zero, e passaria mesmo se a função multiplicasse.
+
+| O que cobertura diz | O que ela não diz |
+| --- | --- |
+| que a linha foi executada | que o resultado foi verificado |
+| onde ninguém chegou | se os casos de borda foram testados |
+| um mapa do que falta | se o teste tem valor |
+
+<Nota tipo="cuidado" titulo="A meta de 100% faz mal">
+
+Perseguir 100% leva o time a escrever teste decorativo para getter, configuração e código trivial — muito trabalho de manutenção e zero segurança. Pior: cria a sensação de proteção onde não existe.
+
+O que times maduros fazem:
+
+- **Cobertura alta no que importa**: regra de negócio, dinheiro, permissão, cálculo. Aqui perto de 100% faz sentido.
+- **Cobertura relaxada no resto**: configuração, adaptação, código de fachada.
+- **Olhar a tendência**, não o número absoluto: a cobertura caiu neste PR? Por quê?
+
+Existe uma técnica que mede a **qualidade** do teste e não só a execução: o teste de mutação, que altera o seu código de propósito (troca `>` por `>=`, por exemplo) e verifica se algum teste percebe. Se nenhum teste quebra, a mutação "sobreviveu" — e a sua cobertura era de mentira.
+
+</Nota>
+
+## CI: o robô que confere tudo
+
+**Integração contínua** é um servidor que, a cada envio, baixa o código e roda tudo: instalar, lint, testes, build. Se algo falhar, o Pull Request fica vermelho.
+
+```texto
+name: testes
+
+on: [push, pull_request]
+
+jobs:
+  testar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: pytest -v
+```
+
+É o mesmo mecanismo que corrige os desafios do repositório `estudos`: o robô roda a sua solução com as entradas de teste e compara a saída. Você já usou CI sem saber.
+
+| O que o CI costuma rodar | Por quê |
+| --- | --- |
+| Instalação das dependências | prova que o projeto sobe do zero |
+| Lint e formatação | mantém o padrão sem discussão em review |
+| Testes | o principal |
+| Build | prova que compila/empacota |
+| Verificação de segurança | dependência com falha conhecida |
+
+<Nota tipo="dica" titulo="O ajuste que evita o problema mais chato">
+
+No GitHub, dá para marcar os testes como **verificação obrigatória** na branch principal (Settings → Branches → regra de proteção). Com isso, ninguém consegue fazer merge com o CI vermelho — nem sem querer.
+
+Sem essa trava, basta uma pessoa apressada mandar um PR quebrado para a `main` para **todos os PRs seguintes** ficarem vermelhos, e aí o time inteiro aprende a ignorar o robô. Esse é o começo da morte da suíte de testes.
+
+</Nota>
+
+E o combinado de time que resolve o resto:
+
+- **PR com mudança de comportamento vem com teste.** Correção de bug, principalmente.
+- **Ninguém faz merge no vermelho.** Se o teste é inválido, conserte ou apague o teste — com justificativa no PR.
+- **Teste quebrado não vira comentário.** Ou é corrigido, ou é removido com motivo escrito.
+- **A suíte é código**: apague teste obsoleto, simplifique preparação repetida, mantenha rápido. Suíte que demora dez minutos é suíte que o time pula.
+
+<Nota tipo="ia" titulo="Onde a IA entra no ciclo">
+
+Dois usos que funcionam bem, e um que estraga tudo.
+
+Funciona: pedir para ela **gerar casos de borda** que você não pensou (você filtra a lista), e pedir para ela escrever a **estrutura repetitiva** do teste parametrizado.
+
+Estraga: pedir para ela "fazer o teste passar". O risco é a correção vir no **teste**, e não no código — e um teste ajustado para passar é pior que nenhum, porque mente para o time inteiro.
+
+No seu PR, vale deixar explícito o que foi gerado e o que você revisou: honestidade sobre o processo é bem-vista em qualquer equipe séria.
+
+</Nota>
+
+<Explique pergunta="Por que 100% de cobertura não significa que o código está bem testado?">
+
+Porque cobertura mede execução, não verificação: um teste que apenas chama a função, sem conferir o resultado, cobre todas as linhas e não garante nada. Além disso, cobertura não enxerga os casos que você não escreveu — lista vazia, limite exato, valor negativo —, já que as linhas podem ser as mesmas em todos eles. Por isso o número é útil como mapa do que falta, e ruim como meta: perseguir 100% leva a testes decorativos em código trivial e dá ao time uma sensação de proteção que não existe. O que realmente mede qualidade de teste é o teste de mutação.
+
+</Explique>
+
+<Tarefa titulo="Um ciclo completo, de verdade">
+
+**Parte 1: TDD**
+
+1. Escolha uma regra de negócio pequena e real (frete por faixa, desconto por quantidade, validação de CPF, pontuação de fidelidade).
+2. Faça **três ciclos completos** de vermelho-verde-refatora, anotando cada etapa:
+   - o teste que você escreveu;
+   - a mensagem de falha que viu (prove que viu o vermelho);
+   - o código mínimo que fez passar;
+   - o que você melhorou no passo azul.
+3. Ao final, leia **só os nomes** dos seus testes em sequência. Eles contam a regra de negócio? Se não, melhore os nomes.
+
+**Parte 2: bug com teste primeiro**
+
+4. Pegue um bug real (pode ser o da aula anterior). Escreva **primeiro** o teste que falha por causa dele. Só então corrija.
+
+**Parte 3: cobertura**
+
+5. Rode a cobertura do seu projeto (`pytest --cov`, `vitest --coverage`, `go test -cover`, `mvn jacoco:report`).
+6. Anote o número **e** olhe as linhas não cobertas. Alguma delas é regra de negócio? Escreva o teste que falta.
+7. Encontre no seu projeto um teste que **executa sem verificar** nada (ou escreva um de propósito) e explique por que ele é perigoso.
+
+**Parte 4: CI**
+
+8. Adicione um arquivo de CI ao seu projeto (`.github/workflows/testes.yml`) que rode os testes em todo push e PR.
+9. Abra um PR com um teste quebrado de propósito e **veja o vermelho**. Depois conserte e veja o verde.
+10. Se o repositório for seu, ligue a verificação obrigatória na branch principal.
+
+<Dica>
+
+No item 2, não pule o "ver o vermelho". É o passo que prova que o teste testa algo — e é o mais pulado por quem está aprendendo TDD.
+
+</Dica>
+
+<Resposta>
+
+Como ficam os nomes do item 3 quando o TDD foi bem feito — repare que eles sozinhos contam a regra:
+
+```terminal
+✓ carrinho vazio tem total zero
+✓ soma o preço dos itens
+✓ aplica 10% de desconto acima de cem reais
+✓ não aplica desconto no limite exato de cem reais
+✓ desconto nunca deixa o total negativo
+✓ frete grátis acima de duzentos reais
+```
+
+Quem chega no projeto amanhã entende a regra de negócio lendo a saída do `pytest -v`. Isso é documentação que não desatualiza, porque, se desatualizar, fica vermelha.
+
+E a resposta típica do item 7: o teste que chama a função sem `assert` nenhum. Ele é perigoso porque **conta na cobertura** e falha apenas se a função lançar exceção — então o time acha que aquela parte está protegida quando não está.
+
+</Resposta>
+
+</Tarefa>
+
+<Quiz
+  pergunta="Qual é a ordem do ciclo de TDD?"
+  opcoes={[
+    "Escrever o código, testar, refatorar",
+    "Escrever o teste que falha, fazer passar com o mínimo, refatorar",
+    "Refatorar, testar, escrever o código",
+  ]}
+  correta={1}
+  explicacao="Vermelho, verde, refatora. Ver o vermelho é o passo que prova que o teste testa algo."
+/>
+
+<Quiz
+  pergunta="Seu projeto tem 100% de cobertura. O que isso garante?"
+  opcoes={[
+    "Que não há bugs",
+    "Que todas as linhas foram executadas pelos testes — nada além disso",
+    "Que todos os casos de borda foram testados",
+  ]}
+  correta={1}
+  explicacao="Cobertura mede execução, não verificação. Um teste sem assert cobre tudo e não garante nada."
+/>
+
+<Cartoes itens={[
+  { frente: "O ciclo do TDD", verso: "Vermelho (teste que falha), verde (mínimo para passar), azul (refatorar com o teste segurando)." },
+  { frente: "Quando TDD compensa mais?", verso: "Regra de negócio com casos, e correção de bug: escreva o teste que falha antes de corrigir." },
+  { frente: "O que cobertura mede?", verso: "Quais linhas foram executadas. Não mede se o resultado foi verificado." },
+  { frente: "Por que 100% de cobertura faz mal como meta?", verso: "Gera teste decorativo em código trivial e dá sensação de proteção onde não existe." },
+  { frente: "O que mede a qualidade do teste?", verso: "Teste de mutação: altera o código de propósito e vê se algum teste percebe." },
+  { frente: "O que o CI roda?", verso: "Instalação, lint, testes, build e verificação de segurança, a cada push e PR." },
+  { frente: "O ajuste que salva a suíte", verso: "Marcar os testes como verificação obrigatória na branch principal: ninguém faz merge no vermelho." },
+]} />
+
+## Resumindo
+
+- **TDD** é escrever a comanda antes: vermelho, verde, refatora — e os nomes dos testes viram a regra de negócio.
+- Para **bug**, escreva o teste que falha **antes** de corrigir.
+- **Cobertura** é mapa do que falta, não meta: 100% pode ser teste sem verificação.
+- Qualidade de teste se mede com **teste de mutação**, não com porcentagem.
+- **CI** roda tudo a cada PR; marque os testes como **verificação obrigatória**.
+- A suíte é código: mantenha rápida, apague o obsoleto e nunca faça merge no vermelho.
+- Agora é praticar: os desafios desta trilha, no repositório, são bugs reais para você caçar com método.

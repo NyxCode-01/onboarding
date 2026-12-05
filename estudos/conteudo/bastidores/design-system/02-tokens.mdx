@@ -1,0 +1,317 @@
+<Aquecimento perguntas={[
+  { p: "Qual é a definição curta de design system?", r: "Decisões de interface com nome, num lugar só, disponíveis no Figma e no código, com regras de uso e dono." },
+  { p: "Quais são as quatro partes?", r: "Tokens, componentes, padrões e regras, documentação e governança." },
+  { p: "Qual é o primeiro passo antes de criar?", r: "O inventário do que já existe, para transformar 'está inconsistente' em número." },
+]} />
+
+Token é a menor peça do sistema e a que dá mais retorno. A ideia é simples: **dar nome às decisões**, para que ninguém precise lembrar do valor — e para que mudar o valor em um lugar mude o produto inteiro.
+
+## Medida da casa
+
+<Nota tipo="analogia" titulo="Pensa assim: 'uma pitada' x '2 gramas'">
+
+Receita amadora diz "uma pitada de sal", "um fio de azeite", "forno médio". Funciona para uma pessoa e desanda quando a cozinha tem seis cozinheiros: a pitada de cada um é diferente.
+
+Cozinha profissional padroniza: 2 g, 15 ml, 180 °C. Não é frescura — é o que faz o prato sair igual no sábado à noite com a brigada completa.
+
+Token é a medida padronizada da interface. Em vez de "aquele azul", **`--cor-acao`**. Em vez de "mais ou menos 20 pixels", **`--espaco-5`**.
+
+</Nota>
+
+## As três camadas de token
+
+Essa é a parte que separa um sistema que dura de um que vira bagunça em seis meses:
+
+| Camada | Exemplo | Responde |
+| --- | --- | --- |
+| **Primitivo** | `--azul-500: #2563eb` | que cores existem na paleta |
+| **Semântico** | `--cor-acao: var(--azul-500)` | para que serve cada cor |
+| **De componente** | `--botao-fundo: var(--cor-acao)` | o que este componente usa |
+
+A regra de uso: **ninguém usa o primitivo direto na tela**. A tela usa o semântico; o componente pode ter os seus.
+
+Por que isso importa tanto? Porque o nome semântico sobrevive à mudança:
+
+```texto
+❌ sem camada semântica
+.botao-salvar { background: var(--azul-500); }
+.link        { color: var(--azul-500); }
+.selecionado { border-color: var(--azul-500); }
+
+→ "a marca mudou para roxo" = caçar todo azul-500 e decidir, caso a caso,
+  se aquele uso específico também vira roxo
+
+✅ com camada semântica
+--cor-acao: var(--azul-500);      /* um dia: var(--roxo-500) */
+.botao-salvar { background: var(--cor-acao); }
+
+→ muda em uma linha
+```
+
+E é também o que torna o **modo escuro** viável: os primitivos continuam iguais, e só os semânticos trocam de valor.
+
+## Cor
+
+Uma paleta mínima e completa tem quatro famílias:
+
+| Família | Para quê | Quantos tons |
+| --- | --- | --- |
+| **Marca / ação** | botões, links, seleção | 1 cor em 5 a 10 tons |
+| **Neutros** | texto, fundo, borda | 8 a 12 tons de cinza |
+| **Feedback** | sucesso, erro, aviso, informação | 4 cores, 2 ou 3 tons cada |
+| **Apoio** (opcional) | gráficos, categorias | 4 a 6, se o produto precisar |
+
+A escala numérica (100 a 900) é a convenção do mercado: o número menor é o tom mais claro, o maior é o mais escuro.
+
+```texto
+:root {
+  /* primitivos */
+  --azul-50:  #eff6ff;
+  --azul-100: #dbeafe;
+  --azul-500: #2563eb;
+  --azul-700: #1d4ed8;
+  --azul-900: #1e3a8a;
+
+  --cinza-0:   #ffffff;
+  --cinza-100: #f4f4f5;
+  --cinza-300: #d4d4d8;
+  --cinza-600: #52525b;
+  --cinza-900: #18181b;
+
+  --vermelho-500: #dc2626;
+  --verde-500:    #16a34a;
+  --ambar-500:    #d97706;
+
+  /* semânticos */
+  --cor-fundo:          var(--cinza-0);
+  --cor-superficie:     var(--cinza-100);
+  --cor-texto:          var(--cinza-900);
+  --cor-texto-suave:    var(--cinza-600);
+  --cor-borda:          var(--cinza-300);
+  --cor-acao:           var(--azul-500);
+  --cor-acao-ativa:     var(--azul-700);
+  --cor-erro:           var(--vermelho-500);
+  --cor-sucesso:        var(--verde-500);
+  --cor-aviso:          var(--ambar-500);
+  --cor-foco:           var(--azul-500);
+}
+
+[data-tema="escuro"] {
+  --cor-fundo:       var(--cinza-900);
+  --cor-superficie:  #27272a;
+  --cor-texto:       var(--cinza-0);
+  --cor-texto-suave: var(--cinza-300);
+  --cor-borda:       #3f3f46;
+  --cor-acao:        var(--azul-100);
+}
+```
+
+Repare no modo escuro: **só os semânticos mudaram**. Nenhum componente precisou saber que existe tema.
+
+<Nota tipo="cuidado" titulo="Cor não pode ser a única informação">
+
+Um campo com erro marcado **apenas** pela borda vermelha é invisível para quem não distingue vermelho de verde — cerca de 8% dos homens têm algum tipo de daltonismo.
+
+A regra: cor sempre acompanhada de **texto, ícone ou forma**. Erro = borda vermelha **mais** mensagem escrita **mais** ícone. Vale para gráfico também: legenda, padrão ou rótulo, não só a cor da linha.
+
+</Nota>
+
+## Tipografia
+
+Dois a três tamanhos resolvem 80% das telas; o sistema inteiro precisa de **seis a oito**. A escala costuma seguir uma razão (1,2 ou 1,25 entre os passos):
+
+```texto
+:root {
+  --fonte-sans: "Inter", system-ui, sans-serif;
+  --fonte-mono: "JetBrains Mono", monospace;
+
+  --texto-xs:  0.75rem;   /* 12px — legenda, rótulo */
+  --texto-sm:  0.875rem;  /* 14px — texto auxiliar */
+  --texto-md:  1rem;      /* 16px — corpo (nunca menos) */
+  --texto-lg:  1.125rem;  /* 18px — destaque */
+  --texto-xl:  1.5rem;    /* 24px — título de seção */
+  --texto-2xl: 2rem;      /* 32px — título de página */
+
+  --peso-normal: 400;
+  --peso-medio:  500;
+  --peso-forte:  700;
+
+  --altura-apertada: 1.2;   /* títulos */
+  --altura-normal:   1.5;   /* corpo de texto */
+}
+```
+
+Três decisões que valem a aula inteira:
+
+1. **Corpo de texto nunca abaixo de 16px** (`1rem`). Abaixo disso, o celular do navegador dá zoom automático nos formulários e a leitura cansa.
+2. **Use `rem`, não `px`**, para respeitar o tamanho de fonte que a pessoa configurou no sistema.
+3. **Altura de linha 1,5** para texto corrido; títulos podem ser mais apertados.
+
+## Espaçamento
+
+A base de **4 px** é a convenção mais usada: todo espaço é múltiplo dela.
+
+```texto
+--espaco-1: 0.25rem;  /*  4px */
+--espaco-2: 0.5rem;   /*  8px */
+--espaco-3: 0.75rem;  /* 12px */
+--espaco-4: 1rem;     /* 16px */
+--espaco-6: 1.5rem;   /* 24px */
+--espaco-8: 2rem;     /* 32px */
+--espaco-12: 3rem;    /* 48px */
+--espaco-16: 4rem;    /* 64px */
+```
+
+Por que funciona: com uma escala, **ninguém precisa decidir** entre 18 e 20 px — e a tela ganha ritmo, porque as distâncias se repetem. A pergunta deixa de ser "quanto?" e passa a ser "qual passo da escala?".
+
+E a regra que organiza a maioria dos layouts: **o espaço entre elementos relacionados é menor do que o espaço entre grupos**. Rótulo e campo: `--espaco-2`. Entre dois campos: `--espaco-4`. Entre seções: `--espaco-8`.
+
+## Os outros tokens
+
+```texto
+--raio-sm: 4px;      --raio-md: 8px;      --raio-completo: 999px;
+--sombra-1: 0 1px 2px rgb(0 0 0 / 0.06);
+--sombra-2: 0 4px 12px rgb(0 0 0 / 0.1);
+--duracao-rapida: 120ms;   --duracao-normal: 240ms;
+--curva-padrao: cubic-bezier(0.2, 0, 0, 1);
+--camada-menu: 100;   --camada-modal: 200;   --camada-aviso: 300;
+```
+
+A escala de camadas (`z-index`) é subestimada: sem ela, o projeto acumula `z-index: 9999` e um dia o modal fica atrás do rodapé.
+
+<Nota tipo="dica" titulo="Nomes: o que funciona">
+
+| Bom | Ruim | Por quê |
+| --- | --- | --- |
+| `--cor-acao` | `--azul-principal` | o azul pode virar roxo |
+| `--cor-texto-suave` | `--cinza-claro` | descreve o papel, não o tom |
+| `--espaco-4` | `--espaco-medio` | "médio" entre o quê e o quê? |
+| `--texto-sm` | `--fonte-pequena-2` | escala previsível |
+| `--cor-erro` | `--vermelho` | em alguns produtos, erro não é vermelho |
+
+A regra geral: **nome diz o papel, não a aparência**. E mantenha um idioma só no projeto inteiro — misturar `--color-primary` com `--cor-acao` é o começo da confusão.
+
+</Nota>
+
+<Nota tipo="cuidado" titulo="Não crie token para tudo">
+
+Token demais é tão ruim quanto nenhum: um sistema com 400 tokens é um sistema que ninguém consulta, e as pessoas voltam a chutar valores.
+
+Sinais de excesso: token usado em um lugar só; token para cada componente que não varia; três nomes diferentes para o mesmo valor.
+
+O ponto de partida honesto: **10 cores semânticas, 6 tamanhos de texto, 8 espaços, 3 raios, 2 sombras**. Isso cobre quase tudo. Acrescente só quando faltar de verdade — e, quando acrescentar, documente.
+
+</Nota>
+
+<Explique pergunta="Por que a camada semântica de tokens é o que torna o modo escuro (e a troca de marca) viável?">
+
+Porque ela separa **qual é a cor** de **para que ela serve**. Quando a tela pede `--cor-fundo` em vez de `--cinza-0`, trocar o tema é apenas redefinir o valor de `--cor-fundo` no contexto do tema escuro: nenhum componente precisa saber que existem temas, e nada precisa ser caçado. Sem a camada semântica, cada uso do primitivo é ambíguo — aquele `--azul-500` é a cor da marca, um fundo decorativo ou um estado de seleção? —, e trocar exige decidir caso a caso em dezenas de arquivos, com alto risco de esquecer alguns e deixar o produto meio escuro, meio claro.
+
+</Explique>
+
+<Tarefa titulo="Monte o seu conjunto de tokens">
+
+1. **A partir do inventário** da aula anterior, escolha **uma** cor de marca e monte a escala dela (pelo menos 5 tons, do claro ao escuro). Pode usar um gerador de escalas.
+2. **Monte os neutros**: 6 a 10 tons de cinza, incluindo branco e quase preto.
+3. **Defina as cores de feedback**: erro, sucesso, aviso e informação.
+4. **Crie a camada semântica** com no máximo 12 nomes (`--cor-fundo`, `--cor-texto`, `--cor-acao`, `--cor-borda`, `--cor-erro`...).
+5. **Escala tipográfica**: 6 tamanhos em `rem`, começando em 16px para o corpo, com alturas de linha.
+6. **Escala de espaçamento**: base 4px, 8 passos.
+7. **Modo escuro**: redefina **apenas** os semânticos num bloco `[data-tema="escuro"]`.
+8. **Migre um componente real** do seu projeto para usar só tokens. Conte quantos valores fixos você removeu.
+9. **Teste a prova de fogo**: troque o valor de `--cor-acao` para rosa e recarregue. Mudou tudo o que deveria? O que ficou azul é um valor fixo que escapou — conserte.
+10. **Conte os tokens**. Passou de 60? Provavelmente há exagero: liste os que são usados uma vez só.
+
+<Dica>
+
+O item 9 é o melhor teste de qualidade de um conjunto de tokens, e leva dois minutos. Tudo que continuar azul depois da troca é um lugar onde alguém escreveu a cor direto — exatamente o que o sistema existe para evitar.
+
+</Dica>
+
+<Resposta>
+
+Um conjunto mínimo completo, pronto para copiar e adaptar:
+
+```texto
+:root {
+  /* primitivos */
+  --marca-100: #e0e7ff;  --marca-300: #a5b4fc;  --marca-500: #4f46e5;
+  --marca-700: #3730a3;  --marca-900: #1e1b4b;
+
+  --neutro-0: #ffffff;   --neutro-100: #f4f4f5; --neutro-200: #e4e4e7;
+  --neutro-400: #a1a1aa; --neutro-600: #52525b; --neutro-900: #18181b;
+
+  --erro-500: #dc2626;   --sucesso-500: #16a34a; --aviso-500: #d97706;
+
+  /* semânticos */
+  --cor-fundo: var(--neutro-0);
+  --cor-superficie: var(--neutro-100);
+  --cor-texto: var(--neutro-900);
+  --cor-texto-suave: var(--neutro-600);
+  --cor-borda: var(--neutro-200);
+  --cor-acao: var(--marca-500);
+  --cor-acao-ativa: var(--marca-700);
+  --cor-erro: var(--erro-500);
+  --cor-sucesso: var(--sucesso-500);
+  --cor-aviso: var(--aviso-500);
+  --cor-foco: var(--marca-500);
+
+  /* tipografia e espaço */
+  --texto-xs: .75rem; --texto-sm: .875rem; --texto-md: 1rem;
+  --texto-lg: 1.125rem; --texto-xl: 1.5rem; --texto-2xl: 2rem;
+  --altura-normal: 1.5; --altura-apertada: 1.2;
+
+  --espaco-1: .25rem; --espaco-2: .5rem;  --espaco-3: .75rem;
+  --espaco-4: 1rem;   --espaco-6: 1.5rem; --espaco-8: 2rem;
+  --espaco-12: 3rem;  --espaco-16: 4rem;
+
+  --raio-sm: 4px; --raio-md: 8px; --raio-completo: 999px;
+  --sombra-1: 0 1px 2px rgb(0 0 0 / .06);
+  --sombra-2: 0 4px 12px rgb(0 0 0 / .1);
+  --duracao-rapida: 120ms; --duracao-normal: 240ms;
+}
+```
+
+São 38 tokens — e eles cobrem um produto inteiro. Esse é o tamanho certo para começar: o item 10 existe justamente para você resistir à tentação de chegar a 400.
+
+</Resposta>
+
+</Tarefa>
+
+<Quiz
+  pergunta="Por que usar `--cor-acao` em vez de `--azul-500` nas telas?"
+  opcoes={[
+    "Porque é mais curto",
+    "Porque o nome descreve o papel: se a marca mudar de cor, troca em um lugar só",
+    "Porque azul não funciona em modo escuro",
+  ]}
+  correta={1}
+  explicacao="A camada semântica é o que viabiliza troca de marca e modo escuro sem caçar valores pelo projeto."
+/>
+
+<Quiz
+  pergunta="Qual é o tamanho mínimo recomendado para corpo de texto?"
+  opcoes={["12px", "14px", "16px (1rem)"]}
+  correta={2}
+  explicacao="Abaixo disso a leitura cansa e o celular dá zoom automático em formulários. E prefira rem a px."
+/>
+
+<Cartoes itens={[
+  { frente: "O que é um token?", verso: "Uma decisão de interface com nome: em vez de 'aquele azul', --cor-acao." },
+  { frente: "As três camadas de token", verso: "Primitivo (azul-500), semântico (cor-acao) e de componente (botao-fundo). A tela usa o semântico." },
+  { frente: "Como o modo escuro funciona?", verso: "Redefinindo apenas os tokens semânticos: nenhum componente precisa saber que existe tema." },
+  { frente: "A regra da cor", verso: "Cor nunca é a única informação: sempre acompanhada de texto, ícone ou forma." },
+  { frente: "Regras de tipografia", verso: "Corpo nunca abaixo de 16px, usar rem em vez de px, altura de linha 1,5 no texto corrido." },
+  { frente: "A base do espaçamento", verso: "Múltiplos de 4px, com escala fixa — e menos espaço entre itens relacionados do que entre grupos." },
+  { frente: "Nome bom de token", verso: "Diz o papel, não a aparência: --cor-erro, não --vermelho." },
+  { frente: "O teste do rosa", verso: "Trocar --cor-acao por rosa: tudo que continuar azul é valor fixo que escapou." },
+]} />
+
+## Resumindo
+
+- Token é **decisão com nome**, e evita que cada tela redecida tudo.
+- Três camadas: **primitivo → semântico → componente**. A tela usa o semântico.
+- A camada semântica é o que viabiliza **modo escuro e troca de marca**.
+- Cor nunca sozinha; corpo de texto **nunca abaixo de 16px**; espaçamento em **múltiplos de 4**.
+- Nome diz o **papel**, não a cor.
+- Comece com cerca de **40 tokens** e resista a inflar.

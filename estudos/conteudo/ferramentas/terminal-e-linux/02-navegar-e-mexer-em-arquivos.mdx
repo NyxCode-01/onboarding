@@ -1,0 +1,267 @@
+<Aquecimento perguntas={[
+  { p: "Qual a diferença entre terminal, shell e prompt?", r: "Terminal é a janela; shell é quem interpreta o que você digita (bash, zsh, PowerShell); prompt é a linha esperando o comando." },
+  { p: "Quais são as três partes de um comando?", r: "Comando, opções (flags com - ou --) e argumento. Ex.: ls -la /home." },
+  { p: "Qual é a regra de ouro do terminal?", r: "Não rodar o que você não entende: aqui não tem lixeira nem desfazer." },
+]} />
+
+Agora os comandos que você vai usar todo dia, para sempre. São poucos, e a parte que confunde não são eles: são os **caminhos**. Então vamos resolver o caminho primeiro.
+
+## A despensa tem prateleiras
+
+<Nota tipo="analogia" titulo="Pensa assim: achar o açúcar na despensa">
+
+Alguém te manda pegar o açúcar. Tem dois jeitos de explicar onde ele está:
+
+- **"Na despensa, prateleira de cima, pote da direita."** Vale de qualquer lugar da cozinha. É o **caminho absoluto**.
+- **"Dois potes à sua direita."** Só funciona se a pessoa já estiver em frente à prateleira certa. É o **caminho relativo**.
+
+Os dois estão certos e servem para coisas diferentes. Metade dos erros de quem começa no terminal é usar o relativo achando que está no lugar que não está — por isso o `pwd` existe.
+
+</Nota>
+
+## A árvore de pastas
+
+No Linux e no Mac, tudo pendura de uma raiz só, a `/`:
+
+```terminal
+/
+├── home/
+│   └── joao/          ← a sua pasta pessoal (o ~)
+│       ├── Downloads/
+│       └── projetos/
+│           └── cafeteria/
+├── etc/               ← configurações do sistema
+├── var/
+│   └── log/           ← os logs (aula 5)
+└── usr/               ← programas instalados
+```
+
+No Windows, cada disco tem a sua raiz (`C:\`), e a sua pasta pessoal fica em `C:\Users\Joao`. No Git Bash e no WSL, ela aparece como `/c/Users/Joao` ou `/mnt/c/Users/Joao`.
+
+## Os quatro atalhos de caminho
+
+| Atalho | Significa | Exemplo |
+| --- | --- | --- |
+| `~` | a sua pasta pessoal | `cd ~/projetos` |
+| `.` | a pasta atual | `cp arquivo.txt .` |
+| `..` | a pasta de cima | `cd ..` |
+| `/` | a raiz do sistema | `cd /var/log` |
+
+Eles se combinam: `cd ../../outra-pasta` sobe dois níveis e entra em outra. E `cd -` volta para a pasta onde você estava antes, igual ao botão "voltar".
+
+```terminal
+$ pwd
+/home/joao/projetos/cafeteria/src
+
+$ cd ..            # sobe um nível
+$ pwd
+/home/joao/projetos/cafeteria
+
+$ cd ~/Downloads   # vai direto para Downloads
+$ cd -             # volta para cafeteria
+```
+
+<Nota tipo="dica" titulo="cd sem nada nenhum">
+
+`cd` sozinho te leva para a sua pasta pessoal, de qualquer lugar. É o "me tira daqui" do terminal.
+
+</Nota>
+
+## Olhar: ls
+
+| Comando | Mostra |
+| --- | --- |
+| `ls` | os nomes, em colunas |
+| `ls -l` | um por linha, com permissão, dono, tamanho e data |
+| `ls -a` | inclui os ocultos (começados com `.`) |
+| `ls -lh` | tamanho legível (K, M, G) em vez de bytes |
+| `ls -lt` | ordena pelos **mais recentes** primeiro |
+| `ls -R` | entra nas subpastas também |
+| `ls pasta/` | lista outra pasta sem sair da sua |
+
+Na prática, todo mundo digita `ls -lah` no automático.
+
+## Criar: mkdir e touch
+
+```terminal
+$ mkdir relatorios                  # cria uma pasta
+$ mkdir -p site/css/componentes     # cria a árvore inteira de uma vez
+$ touch index.html                  # cria um arquivo vazio
+$ touch a.txt b.txt c.txt           # cria vários
+```
+
+O `-p` do `mkdir` é o que evita três comandos: ele cria as pastas intermediárias que faltarem, e não reclama se já existirem.
+
+## Copiar e mover: cp e mv
+
+```terminal
+$ cp arquivo.txt copia.txt          # copia um arquivo
+$ cp arquivo.txt ~/Downloads/       # copia para outra pasta, mantendo o nome
+$ cp -r site/ site-backup/          # copia uma pasta inteira (-r de recursivo)
+
+$ mv antigo.txt novo.txt            # RENOMEIA (é o mesmo comando)
+$ mv relatorio.pdf ~/Documentos/    # move
+$ mv *.png imagens/                 # move todos os .png de uma vez
+```
+
+<Nota tipo="cuidado" titulo="mv e cp sobrescrevem calados">
+
+Se já existir um arquivo com o nome de destino, o `cp` e o `mv` **apagam o que estava lá sem avisar**. Não tem confirmação, não tem lixeira.
+
+Duas formas de se proteger:
+
+- `cp -i` e `mv -i` perguntam antes de sobrescrever (o `i` é de *interactive*).
+- `ls` no destino antes de mover, para ver o que tem lá.
+
+Vale criar o hábito do `-i` enquanto você está começando.
+
+</Nota>
+
+## Apagar: rm
+
+```terminal
+$ rm arquivo.txt            # apaga o arquivo
+$ rm -r pasta/              # apaga a pasta e tudo dentro
+$ rm -i arquivo.txt         # pergunta antes
+$ rm -f arquivo.txt         # força, sem reclamar (cuidado)
+```
+
+<Nota tipo="cuidado" titulo="rm -rf: o comando que já apagou projeto de muita gente">
+
+`rm` **não manda para a lixeira**. Apagou, foi embora. E `rm -rf` apaga pasta inteira sem perguntar nada.
+
+As três regras:
+
+1. Rode `ls` no caminho **antes** de apagar, para ver o que vai sumir.
+2. Nunca use `rm -rf` com variável no meio sem conferir: `rm -rf $PASTA/` com `$PASTA` vazio vira `rm -rf /`.
+3. Cuidado com o **espaço**: `rm -rf / home/joao/teste` (com espaço depois da barra) tenta apagar a raiz do sistema.
+
+Para quem quer uma rede de proteção, existe o `trash-cli` no Linux: ele manda para a lixeira de verdade. Mas o hábito mais importante continua sendo conferir antes.
+
+</Nota>
+
+## Curingas: fazer com muitos de uma vez
+
+| Curinga | Significa | Exemplo |
+| --- | --- | --- |
+| `*` | qualquer coisa | `rm *.tmp` apaga todos os `.tmp` |
+| `?` | um caractere qualquer | `ls foto?.jpg` pega foto1, foto2... |
+| `{a,b}` | uma lista | `mkdir src/{css,js,img}` cria as três |
+| `*` no meio | combina | `ls relatorio-*-2026.pdf` |
+
+É aqui que aparece a mágica de "renomear 300 arquivos num comando". E é aqui também que mora o perigo: **sempre rode `ls` com o curinga antes de rodar `rm` com ele**.
+
+```terminal
+$ ls *.log        # confira o que vai pegar
+arquivo1.log  arquivo2.log  importante.log
+
+$ rm *.log        # só depois
+```
+
+## Os equivalentes no PowerShell
+
+Se você estiver no PowerShell do Windows em vez do Git Bash:
+
+| Linux / Mac / Git Bash | PowerShell |
+| --- | --- |
+| `ls` | `dir` ou `Get-ChildItem` |
+| `cp` | `copy` ou `Copy-Item` |
+| `mv` | `move` ou `Move-Item` |
+| `rm` | `del` ou `Remove-Item` |
+| `pwd` | `pwd` ou `Get-Location` |
+| `cat` | `type` ou `Get-Content` |
+
+O PowerShell aceita vários apelidos no estilo Linux, então muita coisa funciona igual. Mas as flags são diferentes — e é por isso que a recomendação para esta trilha é o **Git Bash** ou o **WSL**.
+
+<Explique pergunta="Qual é a diferença prática entre caminho absoluto e relativo, e por que o pwd evita tanto erro?">
+
+O caminho absoluto começa na raiz (`/home/joao/projetos`) e funciona de qualquer lugar; o relativo (`projetos`, `../site`) depende de onde você está agora. O erro clássico é digitar um caminho relativo imaginando estar numa pasta e estar em outra — aí o comando cria, copia ou apaga no lugar errado. O `pwd` responde "onde eu estou" em um segundo, e é por isso que ele é o comando mais digitado por quem já se queimou: antes de qualquer coisa destrutiva, você confere o terreno.
+
+</Explique>
+
+<Tarefa titulo="Monte uma estrutura sem tocar no mouse">
+
+Tudo pelo terminal. Se você abrir o explorador de arquivos, recomece.
+
+1. Vá para a sua pasta pessoal com `cd` sozinho e crie uma pasta `treino-terminal`.
+2. Dentro dela, crie de uma vez só a árvore: `site/css`, `site/js`, `site/img` (dica: `mkdir -p` com chaves).
+3. Crie os arquivos `site/index.html`, `site/css/estilo.css` e `site/js/app.js`.
+4. Crie cinco arquivos de teste: `nota1.txt` até `nota5.txt`.
+5. Mova **todos** os `.txt` de uma vez para uma pasta nova `notas/`.
+6. Faça uma cópia da pasta `site` chamada `site-backup`.
+7. Renomeie `site-backup` para `site-v1`.
+8. Liste tudo com detalhe e tamanho legível, ordenado pelo mais recente.
+9. Apague `site-v1`, **conferindo antes** com `ls`.
+10. Escreva, no seu caderno, qual comando você errou primeiro e por quê.
+
+<Dica>
+
+O item 2 sai em um comando só: `mkdir -p site/{css,js,img}`. O item 5 também: `mv *.txt notas/` (crie a pasta antes). E lembre: `mv` com dois nomes é renomear, `mv` com uma pasta no fim é mover.
+
+</Dica>
+
+<Resposta>
+
+A sequência inteira:
+
+```terminal
+cd
+mkdir treino-terminal && cd treino-terminal
+mkdir -p site/{css,js,img}
+touch site/index.html site/css/estilo.css site/js/app.js
+touch nota{1..5}.txt
+mkdir notas && mv *.txt notas/
+cp -r site/ site-backup/
+mv site-backup site-v1
+ls -laht
+ls site-v1          # conferindo antes
+rm -r site-v1
+```
+
+Duas coisas para reparar:
+
+- `touch nota{1..5}.txt` cria os cinco de uma vez: as chaves também fazem intervalo.
+- `&&` liga dois comandos: o segundo só roda se o primeiro der certo. É o jeito seguro de encadear `mkdir` e `cd`.
+
+E o erro mais comum do exercício: rodar `mv *.txt notas/` **antes** de criar a pasta `notas`. Nesse caso o shell transforma o último `.txt` no nome do destino e você renomeia arquivo sem perceber.
+
+</Resposta>
+
+</Tarefa>
+
+<Quiz
+  pergunta="Você está em /home/joao/projetos/site e quer ir para /home/joao/projetos. Qual comando?"
+  opcoes={["cd /", "cd ..", "cd ~"]}
+  correta={1}
+  explicacao="`..` é a pasta de cima. `cd /` vai para a raiz do sistema e `cd ~` para a sua pasta pessoal."
+/>
+
+<Quiz
+  pergunta="Qual é o maior risco de `rm *.log`?"
+  opcoes={[
+    "Demorar muito",
+    "Pegar arquivos que você não queria, porque o curinga combina com mais do que você imaginava",
+    "Não funcionar sem sudo",
+  ]}
+  correta={1}
+  explicacao="Por isso a regra: rode o mesmo curinga com `ls` antes, para ver exatamente o que será apagado."
+/>
+
+<Cartoes itens={[
+  { frente: "Caminho absoluto x relativo", verso: "Absoluto começa em / e vale de qualquer lugar; relativo depende de onde você está agora." },
+  { frente: "Os quatro atalhos de caminho", verso: "~ é a pasta pessoal, . é a atual, .. é a de cima, / é a raiz. E cd - volta para a anterior." },
+  { frente: "Criar a árvore inteira de pastas", verso: "mkdir -p site/{css,js,img}" },
+  { frente: "mv faz o quê?", verso: "Move e também renomeia: mv antigo.txt novo.txt." },
+  { frente: "Por que usar -i no cp e no mv?", verso: "Porque eles sobrescrevem o destino sem avisar; o -i pergunta antes." },
+  { frente: "A regra do curinga", verso: "Sempre rodar ls com o curinga antes de rodar rm com ele." },
+  { frente: "O rm manda para a lixeira?", verso: "Não. Apagou, foi embora — por isso ls antes, e cuidado com espaço e variável vazia." },
+]} />
+
+## Resumindo
+
+- Metade dos erros é de **caminho**: absoluto vale de qualquer lugar, relativo depende de onde você está.
+- `~`, `.`, `..`, `/` e `cd -` resolvem toda navegação.
+- `ls -lah` é o comando mais digitado do mundo; `-lt` ordena pelo mais recente.
+- `mkdir -p` cria a árvore; `touch` cria arquivo; `mv` move **e** renomeia.
+- `cp` e `mv` **sobrescrevem calados**: use `-i` enquanto estiver aprendendo.
+- `rm` não tem lixeira. Com curinga, **sempre `ls` antes**.

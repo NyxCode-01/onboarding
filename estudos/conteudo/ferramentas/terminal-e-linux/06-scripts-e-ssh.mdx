@@ -1,0 +1,311 @@
+<Aquecimento perguntas={[
+  { p: "Como descobrir quem está ocupando a porta 3000?", r: "lsof -i :3000 (ou ss -tulpn | grep 3000) e depois kill no PID." },
+  { p: "Qual a diferença entre kill e kill -9?", r: "kill pede para encerrar e deixa o programa salvar; kill -9 arranca a tomada." },
+  { p: "No log de um incidente, qual erro procurar?", r: "O primeiro: os últimos costumam ser consequência em cascata." },
+]} />
+
+Última aula, e a que transforma trabalho repetido em trabalho feito. Aqui você guarda configuração em variáveis, escreve o seu primeiro script de verdade e entra num servidor remoto sem digitar senha.
+
+## A receita escrita na parede
+
+<Nota tipo="analogia" titulo="Pensa assim: a ficha técnica">
+
+Em cozinha profissional, o preparo que se repete toda semana não fica na cabeça de ninguém: vira **ficha técnica** pendurada na parede. Qualquer pessoa da brigada pega a ficha e executa igual, sem depender de quem estava no turno passado.
+
+Script é a ficha técnica. Toda vez que você rodar a mesma sequência de comandos pela terceira vez, ela merece virar um arquivo. E a graça é que a sua ficha é a mesma que o servidor vai usar.
+
+</Nota>
+
+## Variáveis de ambiente
+
+São valores que ficam disponíveis para os programas que você roda:
+
+```terminal
+$ echo $HOME            # sua pasta pessoal
+$ echo $USER            # seu usuário
+$ echo $PATH            # onde o shell procura os comandos
+$ echo $SHELL           # qual shell você está usando
+
+$ export API_URL="https://api.cafeteria.com"
+$ echo $API_URL
+https://api.cafeteria.com
+```
+
+O `PATH` explica um erro famoso: quando o terminal diz `command not found` para um programa que você sabe que está instalado, normalmente ele só não está em nenhuma das pastas listadas no `PATH`.
+
+<Nota tipo="dica" titulo="Por que configuração vai para variável de ambiente">
+
+Senha, chave de API e endereço de banco **não entram no código**. Eles mudam entre o seu computador, o teste e a produção, e não podem ir para o Git.
+
+O caminho padrão do mercado: um arquivo `.env` no projeto (que entra no `.gitignore`), e a aplicação lendo de lá. No servidor, as mesmas variáveis são definidas pelo sistema ou pelo serviço de nuvem.
+
+```terminal
+$ cat .env
+DATABASE_URL=postgres://localhost:5432/cafeteria
+API_KEY=sk-nao-coloque-isso-no-git
+
+$ echo ".env" >> .gitignore
+$ chmod 600 .env
+```
+
+Essa é a prática que a trilha de **Segurança para devs** destrincha na aula de segredos.
+
+</Nota>
+
+Para que uma variável (ou um atalho) exista toda vez que você abrir o terminal, ela vai no arquivo de configuração do seu shell: `~/.bashrc` (bash) ou `~/.zshrc` (zsh).
+
+```terminal
+$ echo 'export EDITOR=code' >> ~/.bashrc
+$ echo 'alias gs="git status"' >> ~/.bashrc
+$ echo 'alias ll="ls -lah"' >> ~/.bashrc
+$ source ~/.bashrc        # recarrega sem fechar o terminal
+```
+
+**Alias** é apelido de comando. Dois ou três bons apelidos economizam milhares de teclas por mês.
+
+## O seu primeiro script
+
+Um script é um arquivo de texto com comandos, um por linha:
+
+```terminal
+#!/usr/bin/env bash
+set -euo pipefail
+
+echo "Organizando $(pwd)..."
+
+mkdir -p imagens documentos
+mv -v *.png *.jpg imagens/ 2>/dev/null || true
+mv -v *.pdf *.txt documentos/ 2>/dev/null || true
+
+echo "Pronto: $(ls imagens | wc -l) imagens e $(ls documentos | wc -l) documentos."
+```
+
+As duas primeiras linhas são o que separa script amador de script profissional:
+
+| Linha | O que faz |
+| --- | --- |
+| `#!/usr/bin/env bash` | o **shebang**: diz qual programa executa o arquivo |
+| `set -e` | para na hora se algum comando falhar |
+| `set -u` | erro se usar variável que não existe (pega erro de digitação) |
+| `set -o pipefail` | o cano falha se qualquer parte dele falhar |
+
+Sem o `set -e`, um script que falha no meio continua alegremente executando as linhas seguintes — e é assim que um backup copia a pasta errada.
+
+Para rodar:
+
+```terminal
+$ chmod +x organizar.sh
+$ ./organizar.sh
+```
+
+## Argumentos, condições e repetição
+
+```terminal
+#!/usr/bin/env bash
+set -euo pipefail
+
+PASTA="${1:-.}"              # primeiro argumento, ou "." se não vier
+
+if [ ! -d "$PASTA" ]; then
+  echo "Pasta não encontrada: $PASTA" >&2
+  exit 1
+fi
+
+for arquivo in "$PASTA"/*.log; do
+  linhas=$(wc -l < "$arquivo")
+  echo "$arquivo: $linhas linhas"
+done
+```
+
+| Pedaço | Significa |
+| --- | --- |
+| `$1`, `$2` | primeiro e segundo argumento |
+| `${1:-.}` | o argumento 1, ou `.` se não foi passado |
+| `$@` | todos os argumentos |
+| `$?` | o código de saída do último comando (0 = deu certo) |
+| `exit 1` | encerra o script com erro |
+| `>&2` | manda a mensagem para a saída de erro |
+
+<Nota tipo="cuidado" titulo="Aspas em volta das variáveis. Sempre">
+
+`rm $ARQUIVO` com `ARQUIVO="minha foto.png"` tenta apagar dois arquivos: `minha` e `foto.png`. Com `rm "$ARQUIVO"`, apaga o certo.
+
+E tem o caso que apaga o mundo: se `$PASTA` estiver vazia, `rm -rf $PASTA/*` vira `rm -rf /*`. Por isso: aspas sempre, `set -u` ligado, e `echo` antes de `rm` quando estiver testando.
+
+Existe um conferidor gratuito para scripts, o [ShellCheck](https://www.shellcheck.net/): cole o seu script e ele aponta exatamente esse tipo de armadilha. Use antes de rodar qualquer script que mexa em arquivo.
+
+</Nota>
+
+## SSH: entrar no servidor
+
+SSH é o jeito padrão de abrir um terminal em outra máquina, com tudo criptografado.
+
+```terminal
+$ ssh joao@192.168.0.50
+$ ssh joao@servidor.com -p 2222      # porta diferente
+```
+
+Em vez de senha, o mundo profissional usa **par de chaves**: uma privada, que nunca sai da sua máquina, e uma pública, que você entrega ao servidor.
+
+```terminal
+$ ssh-keygen -t ed25519 -C "seu@email.com"     # gera o par
+$ cat ~/.ssh/id_ed25519.pub                     # a PÚBLICA (pode compartilhar)
+$ ssh-copy-id joao@servidor.com                 # instala a pública no servidor
+```
+
+<Nota tipo="cuidado" titulo="A chave privada nunca sai da sua máquina">
+
+- **Pública** (`.pub`): pode colar no GitHub, mandar para o administrador, publicar. É feita para isso.
+- **Privada** (sem `.pub`): nunca. Não vai para o Git, não vai para o chat, não vai para a IA, não vai para o pen drive do colega.
+
+Permissão certa: `chmod 600 ~/.ssh/id_ed25519`. O SSH recusa chave aberta demais, e é bom que recuse.
+
+E use **frase-senha** na chave quando criar: se o seu notebook sumir, a chave sozinha não serve para nada.
+
+</Nota>
+
+O arquivo `~/.ssh/config` guarda os atalhos:
+
+```terminal
+Host cafeteria
+  HostName 192.168.0.50
+  User joao
+  Port 2222
+  IdentityFile ~/.ssh/id_ed25519
+```
+
+Com isso, `ssh cafeteria` já resolve tudo. E a mesma chave serve para o **GitHub**: é assim que você faz `git push` sem digitar token toda vez.
+
+### Copiar arquivos para o servidor
+
+```terminal
+$ scp relatorio.pdf joao@servidor:/home/joao/        # um arquivo
+$ scp -r site/ joao@servidor:/var/www/               # uma pasta
+$ rsync -avz --progress site/ joao@servidor:/var/www/  # só o que mudou, com barra de progresso
+```
+
+O `rsync` é o preferido para deploy manual e backup: ele copia apenas as diferenças, mostra o progresso e pode continuar de onde parou.
+
+<Nota tipo="ia" titulo="Revise o script antes de rodar">
+
+Script é o lugar onde um erro pequeno vira estrago grande, porque ele roda em arquivos de verdade, muitas vezes como `sudo`.
+
+Antes de executar qualquer script (seu, da internet ou gerado por IA), peça: *"revise este script e liste tudo que ele pode apagar ou sobrescrever, e o que acontece se as variáveis estiverem vazias"*. Depois rode o ShellCheck. São dois minutos que evitam uma tarde ruim.
+
+E o inverso continua valendo: **não rode o que você não entende**.
+
+</Nota>
+
+<Explique pergunta="Por que `set -euo pipefail` é quase obrigatório em script que mexe em arquivo?">
+
+Porque sem isso o bash é perigosamente tolerante: se um comando falha no meio do script, ele simplesmente segue para o próximo; se uma variável não existe, ela vira texto vazio; e se um comando dentro de um cano falha, o resultado do cano ainda pode parecer sucesso. Em um script de backup ou deploy, isso significa continuar executando depois que a parte essencial já quebrou — copiando a pasta errada, apagando o lugar errado ou publicando pela metade. Com `set -euo pipefail`, o script para no primeiro erro, e parar cedo é a diferença entre um susto e um prejuízo.
+
+</Explique>
+
+<Tarefa titulo="Escreva uma ficha técnica de verdade">
+
+1. **Crie um script** `organizar.sh` que recebe uma pasta como argumento e separa os arquivos por tipo em subpastas (`imagens/`, `documentos/`, `outros/`). Exigências:
+   - shebang e `set -euo pipefail`;
+   - usar `${1:-.}` para funcionar sem argumento;
+   - avisar e sair com `exit 1` se a pasta não existir;
+   - contar e imprimir quantos arquivos foram movidos.
+2. **Dê permissão** e rode numa pasta de teste cheia de arquivos inventados (use `touch`).
+3. **Teste o caso ruim**: rode passando uma pasta que não existe. Ele saiu com mensagem clara e código 1? Confira com `echo $?`.
+4. **Passe no ShellCheck** (site ou extensão do VS Code) e corrija o que ele apontar. Anote quantos avisos apareceram.
+5. **Crie três alias** no seu `~/.bashrc` ou `~/.zshrc` que façam sentido para o seu dia (ex.: `ll`, `gs`, `projetos`). Recarregue com `source` e use.
+6. **Gere um par de chaves SSH** (`ssh-keygen -t ed25519`), com frase-senha, e confira a permissão da chave privada com `ls -l ~/.ssh`.
+7. **Adicione a chave pública ao seu GitHub** e teste: `ssh -T git@github.com`.
+8. Escreva, em duas linhas, qual tarefa repetitiva **sua** virará script na próxima semana.
+
+<Dica>
+
+No item 1, o esqueleto do laço com proteção para pasta vazia:
+
+```terminal
+for arquivo in "$PASTA"/*; do
+  [ -e "$arquivo" ] || continue      # pula se a pasta estiver vazia
+  ...
+done
+```
+
+E no item 7, se aparecer "Hi usuario! You've successfully authenticated", funcionou — o GitHub não dá shell, então a mensagem seguinte sobre acesso negado ao shell é esperada.
+
+</Dica>
+
+<Resposta>
+
+Um script que atende tudo:
+
+```terminal
+#!/usr/bin/env bash
+set -euo pipefail
+
+PASTA="${1:-.}"
+
+if [ ! -d "$PASTA" ]; then
+  echo "Pasta não encontrada: $PASTA" >&2
+  exit 1
+fi
+
+mkdir -p "$PASTA"/{imagens,documentos,outros}
+movidos=0
+
+for arquivo in "$PASTA"/*; do
+  [ -f "$arquivo" ] || continue
+  case "${arquivo,,}" in
+    *.png|*.jpg|*.jpeg|*.gif) destino="imagens" ;;
+    *.pdf|*.txt|*.md|*.docx)  destino="documentos" ;;
+    *)                        destino="outros" ;;
+  esac
+  mv "$arquivo" "$PASTA/$destino/"
+  movidos=$((movidos + 1))
+done
+
+echo "$movidos arquivos organizados em $PASTA"
+```
+
+Três detalhes que fazem diferença: `[ -f "$arquivo" ] || continue` ignora pastas e o caso da pasta vazia; `${arquivo,,}` deixa minúsculo para `.PNG` também funcionar; e as aspas em **toda** variável.
+
+O ShellCheck costuma apontar exatamente a falta das aspas — é o aviso número um do mundo, o `SC2086`.
+
+</Resposta>
+
+</Tarefa>
+
+<Quiz
+  pergunta="O que faz a linha `set -euo pipefail` no topo de um script?"
+  opcoes={[
+    "Deixa o script mais rápido",
+    "Para no primeiro erro, reclama de variável inexistente e faz o cano falhar junto",
+    "Ativa o modo administrador",
+  ]}
+  correta={1}
+  explicacao="Sem isso, um script que falhou no meio continua rodando as linhas seguintes — e é assim que backup copia a pasta errada."
+/>
+
+<Quiz
+  pergunta="Qual arquivo do par de chaves você pode entregar para o servidor ou colar no GitHub?"
+  opcoes={["A privada (id_ed25519)", "A pública (id_ed25519.pub)", "As duas"]}
+  correta={1}
+  explicacao="A pública é feita para ser distribuída. A privada nunca sai da sua máquina, fica em 600 e de preferência com frase-senha."
+/>
+
+<Cartoes itens={[
+  { frente: "Para que serve o PATH?", verso: "É a lista de pastas onde o shell procura os comandos. 'command not found' costuma ser PATH." },
+  { frente: "Onde ficam senha e chave de API?", verso: "Em variável de ambiente / arquivo .env fora do Git, com chmod 600 — nunca no código." },
+  { frente: "O que é o shebang?", verso: "A primeira linha (#!/usr/bin/env bash) que diz qual programa executa o script." },
+  { frente: "set -euo pipefail", verso: "Para no primeiro erro, erra se variável não existe e faz o cano falhar junto." },
+  { frente: "Por que aspas em volta de variável?", verso: "Sem aspas, nome com espaço vira dois argumentos — e variável vazia pode virar um rm catastrófico." },
+  { frente: "Chave pública x privada", verso: "A pública se distribui (.pub); a privada nunca sai da máquina, fica em 600 e com frase-senha." },
+  { frente: "scp x rsync", verso: "scp copia tudo; rsync copia só o que mudou, com progresso — melhor para deploy e backup." },
+]} />
+
+## Resumindo
+
+- **Variável de ambiente** guarda configuração e segredo: `.env` fora do Git, `chmod 600`.
+- Alias e `export` vivem no `~/.bashrc` ou `~/.zshrc`; `source` recarrega.
+- Todo script começa com **shebang** e **`set -euo pipefail`**.
+- **Aspas em toda variável**, e ShellCheck antes de rodar.
+- **SSH** com par de chaves: a pública se entrega, a privada nunca sai da sua máquina.
+- `rsync` para copiar só o que mudou; `~/.ssh/config` para não decorar endereço.
+- Agora pratique: os desafios desta trilha, no repositório, são scripts de verdade com correção automática.

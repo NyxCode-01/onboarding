@@ -1,0 +1,178 @@
+<Chute pergunta="Escrever teste não é perder tempo? O código já funciona, e o prazo está apertado.">
+
+A pergunta certa não é "quanto tempo custa escrever o teste", e sim **quanto custa o bug chegar no cliente**. Bug encontrado enquanto você escreve custa minutos. O mesmo bug encontrado em produção custa: alguém reclamar, alguém investigar, alguém reproduzir, alguém corrigir, alguém publicar, e o prejuízo do tempo em que ficou errado. Teste não é imposto sobre a entrega: é o que permite entregar rápido **de novo** na semana que vem.
+
+</Chute>
+
+## A colher de prova
+
+<Nota tipo="analogia" titulo="Pensa assim: dois cozinheiros">
+
+O primeiro prova o molho em cada etapa: depois do sal, depois do tomate, antes de servir. Erra, corrige na hora, custo zero.
+
+O segundo nunca prova. Ele confia: fez igual da última vez. Quando o prato volta do salão, já foram quarenta minutos, um cliente irritado, uma porção desperdiçada e o chef descobrindo na pior hora.
+
+Os dois cozinham igual. A diferença é a **colher de prova** — e ela não é perfumaria: é o que permite servir rápido com segurança.
+
+Teste automatizado é a colher que prova sozinha, toda vez, em todos os pratos, em dois segundos.
+
+</Nota>
+
+## A conta que ninguém faz
+
+O custo de um bug cresce conforme ele avança:
+
+| Onde o bug é encontrado | O que custa |
+| --- | --- |
+| Enquanto você escreve | segundos: você está com o problema na cabeça |
+| No teste automatizado | minutos: o teste aponta a linha |
+| Na revisão do colega | horas: ida e volta de PR |
+| No teste manual / QA | dias: reproduzir, relatar, corrigir, retestar |
+| **Em produção** | o pior: cliente afetado, investigação às cegas, correção com pressa, e o risco de a correção quebrar outra coisa |
+
+É por isso que times experientes insistem: o teste não é para provar que funciona hoje. É para avisar **amanhã**, quando alguém mexer em outra coisa e quebrar essa sem perceber.
+
+## O que teste realmente te dá
+
+<Passos itens={[
+  { icone: "🛡️", titulo: "Coragem para mexer", texto: "refatorar sem medo: se quebrou, o teste grita" },
+  { icone: "📖", titulo: "Documentação viva", texto: "o teste mostra como usar a função, e nunca desatualiza" },
+  { icone: "⚡", titulo: "Retorno rápido", texto: "segundos, em vez de abrir a tela e clicar" },
+  { icone: "🎯", titulo: "Design melhor", texto: "código difícil de testar costuma ser código mal separado" },
+  { icone: "🤝", titulo: "Rede para o time", texto: "você e a IA podem mexer: o teste é o juiz" },
+]} />
+
+O primeiro item é o mais subestimado. Sem teste, todo sistema vira intocável: ninguém mexe no código antigo porque ninguém sabe o que vai quebrar. Com teste, mexer é barato — e é isso que mantém um projeto vivo por anos.
+
+<Nota tipo="ia" titulo="O teste é o que deixa você usar IA com segurança">
+
+Quando a IA escreve código, alguém precisa provar que ele faz o que deveria — e você não vai conferir mil linhas no olho. O teste é esse juiz: você descreve o comportamento esperado, roda, e o resultado não tem opinião.
+
+É literalmente o que acontece no teste técnico de uma vaga: entregar código que você não consegue provar é o jeito mais rápido de queimar a oportunidade. Com teste, você prova.
+
+A regra prática: **a IA pode escrever o código, mas quem decide o que vai no teste é você** — porque o teste é onde está a regra de negócio.
+
+</Nota>
+
+## Os três tipos, e a proporção
+
+| Tipo | Testa o quê | Velocidade | Quantidade |
+| --- | --- | --- | --- |
+| **Unitário** | uma função ou classe, isolada | milissegundos | muitos |
+| **Integração** | pedaços juntos (código + banco, código + API) | segundos | alguns |
+| **Ponta a ponta (E2E)** | o sistema inteiro pelo navegador, como o usuário | minutos | poucos |
+
+A forma clássica é a **pirâmide**: muitos unitários na base, alguns de integração no meio, poucos de ponta a ponta no topo. O motivo é prático: teste de ponta a ponta é lento, instável e caro de manter; teste unitário é rápido e aponta exatamente a linha errada.
+
+<Nota tipo="curiosidade" titulo="Pirâmide ou troféu?">
+
+Nos últimos anos muita gente defende o **troféu**: menos unitários isolados e mais testes de integração, porque é lá que moram os bugs de verdade (o código fala com o banco, com a API, com a fila).
+
+As duas ideias concordam no essencial: **poucos testes de ponta a ponta**, e a maior parte da confiança vindo de testes rápidos. Quem está começando: comece pelos unitários, que são os mais fáceis de escrever, e vá acrescentando integração nas partes críticas.
+
+</Nota>
+
+## O que NÃO vale testar
+
+Testar tudo é tão ruim quanto não testar nada, porque teste também custa manutenção:
+
+- **Código que você não escreveu**: a biblioteca, o framework, o banco. Eles já têm os testes deles.
+- **Getters e setters** que só devolvem um campo.
+- **Texto exato de tela** que muda toda semana por decisão de design.
+- **Detalhe interno**: se o teste quebra quando você só reorganiza o código por dentro, sem mudar comportamento, ele está testando a coisa errada.
+
+A regra: **teste comportamento, não implementação**. "Pedido com cupom inválido não recebe desconto" continua valendo daqui a dois anos. "A função `calcularDesconto` chama `buscarCupom` antes de `aplicar`" quebra na primeira refatoração.
+
+## E onde entra o teste manual?
+
+Continua existindo, e é insubstituível para uma coisa: **descobrir o inesperado**. Nenhum teste automatizado percebe que a tela ficou feia, que o fluxo é confuso ou que a mensagem de erro assusta o usuário.
+
+A divisão saudável: o automatizado repete o que já se sabe; a pessoa explora o que ninguém imaginou. A profissão de **QA** (o pão de queijo da padaria) é exatamente sobre isso.
+
+<Explique pergunta="Por que dizem que teste serve mais para o futuro do que para o presente?">
+
+Porque no presente você acabou de escrever o código e tem o problema inteiro na cabeça: dá para conferir na mão. O valor aparece depois, quando outra pessoa — ou você daqui a seis meses, ou uma IA — mexe em outra parte do sistema e quebra essa sem perceber. O teste roda em segundos e avisa na hora, em vez de o erro aparecer no cliente. É também o que permite refatorar: sem rede, ninguém mexe no código antigo, e o projeto vai apodrecendo de medo.
+
+</Explique>
+
+<Tarefa titulo="O teste que teria salvado você">
+
+Essa tarefa é curta e muda a sua cabeça sobre o assunto.
+
+1. **Lembre de um bug seu de verdade** — algo que funcionou nos seus testes manuais e quebrou depois. Se não lembrar, use o último erro que te custou mais de 30 minutos.
+2. Escreva em três linhas: **o que o sistema deveria fazer** e **o que ele fez**.
+3. Escreva, **em português**, o teste que teria pegado esse bug. Formato: "Dado que..., quando..., então...".
+4. Quanto tempo você levou para achar e corrigir? Compare com o tempo que levaria para escrever esse teste.
+5. Classifique: o bug seria pego por teste **unitário**, de **integração** ou só de **ponta a ponta**?
+6. Agora liste três comportamentos do seu projeto atual que **merecem** teste (regra de negócio, dinheiro, permissão) e três que **não merecem**.
+
+<Dica>
+
+No item 3, não tente escrever código ainda — a próxima aula faz isso. Escrever em português primeiro é como profissionais planejam teste, e normalmente revela que a regra de negócio não estava tão clara quanto parecia.
+
+</Dica>
+
+<Resposta>
+
+Um exemplo preenchido, de um bug clássico:
+
+| Campo | Resposta |
+| --- | --- |
+| Deveria | somar os itens do carrinho e aplicar o cupom de 10% |
+| Fez | aplicou o cupom também no frete, dando desconto a mais |
+| Teste em português | "Dado um carrinho de R$ 100 com frete de R$ 20 e cupom de 10%, quando eu calcular o total, então deve ser R$ 110 (desconto só nos produtos)" |
+| Tempo | 2 horas para achar; 10 minutos para escrever o teste |
+| Tipo | unitário: é regra de cálculo, não precisa de banco nem de tela |
+
+E o padrão que aparece em quase toda resposta deste exercício: **o bug estava numa regra de negócio**, não na sintaxe. Por isso a lista do item 6 quase sempre fica assim:
+
+| Merece teste | Não merece |
+| --- | --- |
+| cálculo de total, desconto, frete | getter que devolve o nome |
+| quem pode ver o quê (permissão) | o texto exato do botão |
+| o que acontece com lista vazia | se o framework roteia certo |
+
+</Resposta>
+
+</Tarefa>
+
+<Quiz
+  pergunta="Qual é o principal valor de um teste automatizado?"
+  opcoes={[
+    "Provar que o código funciona hoje",
+    "Avisar amanhã, quando alguém mexer em outra coisa e quebrar essa",
+    "Deixar o código mais rápido",
+  ]}
+  correta={1}
+  explicacao="Hoje você confere na mão. O teste é a rede para a mudança futura — e é o que dá coragem para refatorar."
+/>
+
+<Quiz
+  pergunta="Qual destes NÃO vale a pena testar?"
+  opcoes={[
+    "A regra de desconto do carrinho",
+    "Que a biblioteca de datas de terceiros soma dias corretamente",
+    "O que acontece quando a lista de itens vem vazia",
+  ]}
+  correta={1}
+  explicacao="Código de terceiros já tem os próprios testes. Teste o SEU comportamento, incluindo os casos de borda."
+/>
+
+<Cartoes itens={[
+  { frente: "A conta do custo do bug", verso: "Segundos enquanto você escreve, minutos no teste, horas na revisão, dias no QA, e caro demais em produção." },
+  { frente: "Os cinco ganhos do teste", verso: "Coragem para mexer, documentação viva, retorno rápido, design melhor e rede para o time (e para a IA)." },
+  { frente: "Os três tipos de teste", verso: "Unitário (uma função), integração (pedaços juntos) e ponta a ponta (sistema inteiro pelo navegador)." },
+  { frente: "A proporção", verso: "Muitos rápidos (unitário/integração) e poucos de ponta a ponta, que são lentos e instáveis." },
+  { frente: "A regra de ouro do que testar", verso: "Teste comportamento, não implementação: se o teste quebra em refatoração sem mudança de comportamento, ele está errado." },
+  { frente: "O que não testar", verso: "Código de terceiros, getters triviais, texto exato de tela e detalhe interno." },
+  { frente: "Teste manual ainda serve?", verso: "Sim: para descobrir o inesperado. O automatizado repete o que já se sabe." },
+]} />
+
+## Resumindo
+
+- A pergunta não é o custo do teste: é o **custo do bug chegar no cliente**.
+- Teste dá **coragem para mexer**, documentação viva e retorno em segundos.
+- **Unitário, integração e ponta a ponta**: muitos rápidos, poucos lentos.
+- **Teste comportamento, não implementação.**
+- Não teste código de terceiros, getter trivial nem texto de tela.
+- Com IA no time, o teste é o **juiz**: é ele que prova o que foi entregue.

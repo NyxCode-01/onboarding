@@ -1,0 +1,234 @@
+<Chute pergunta="Por que tanta gente que programa prefere digitar comandos numa tela preta em vez de clicar com o mouse?">
+
+Por três motivos práticos, e nenhum deles é firula. Primeiro: **servidor não tem tela**. Quase toda a internet roda em Linux sem janela nenhuma, e o terminal é a única porta de entrada. Segundo: **comando é texto**, então você pode salvar, repetir, mandar para um colega e automatizar — coisa que clique nenhum faz. Terceiro: para tarefa repetitiva, ele é muito mais rápido. Clicar é melhor para explorar; digitar é melhor para repetir.
+
+</Chute>
+
+## A faca contra o processador de alimentos
+
+<Nota tipo="analogia" titulo="Pensa assim: a faca do chef">
+
+Toda cozinha doméstica tem um processador de alimentos: aperta o botão e ele pica. Faz uma coisa, de um jeito só, e você precisa lavar as cinco peças depois.
+
+Toda cozinha **profissional** tem faca. A faca não tem botão, exige prática e no começo você corta devagar e torto. Mas ela pica, fatia, descasca, abre, amassa e lamina — e, com treino, a pessoa pica uma cebola mais rápido do que o tempo de montar o processador.
+
+O terminal é a faca. Interface gráfica é o processador: ótimo para o que ele foi feito, inútil para o resto. Aqui você vai levar os primeiros cortes tortos e sair picando rápido.
+
+</Nota>
+
+## Onde isso aparece no trabalho de verdade
+
+| Situação | Sem terminal | Com terminal |
+| --- | --- | --- |
+| O site caiu às 2h | abrir painel e torcer | `ssh` no servidor, ler o log, reiniciar o serviço |
+| Renomear 300 arquivos | 300 cliques | um comando |
+| Instalar as dependências | caçar instalador | `npm install`, `pip install -r requirements.txt` |
+| Saber o que mudou no projeto | abrir arquivo por arquivo | `git status`, `git diff` |
+| Achar onde está aquele texto no projeto | buscar pasta por pasta | `grep -r "texto" .` |
+| Rodar o projeto do colega | ler o tutorial dele | `docker compose up` |
+
+E tem o lado da contratação: **vaga de back-end, DevOps, dados e cibersegurança pede terminal**. Em entrevista, "como você investigaria um serviço que ficou lento?" é pergunta comum, e a resposta mora aqui.
+
+## Os nomes das coisas
+
+Esses quatro se confundem o tempo todo:
+
+| Nome | O que é |
+| --- | --- |
+| **Terminal** | a janela, o programa que mostra o texto (também chamado de emulador de terminal) |
+| **Shell** | o programa que interpreta o que você digita. No Linux e no Mac, costuma ser o **bash** ou o **zsh**; no Windows, o PowerShell |
+| **Prompt** | a linha que fica esperando você digitar, tipo `joao@notebook:~$` |
+| **Linha de comando (CLI)** | o jeito de usar um programa por texto, em vez de por janela |
+
+Não precisa decorar: na prática todo mundo chama tudo de "terminal". Mas saber a diferença ajuda a entender mensagem de erro e tutorial.
+
+## Como ter um terminal hoje
+
+<Abas>
+<Aba rotulo="Windows">
+
+Você tem três opções, e a recomendação muda conforme o seu objetivo:
+
+| Opção | Quando usar |
+| --- | --- |
+| **Git Bash** | já vem com o Git. Melhor começo: os comandos são os mesmos do Linux e do Mac |
+| **WSL 2** | Linux de verdade dentro do Windows. O ideal para quem vai trabalhar com back-end, Docker ou DevOps |
+| **PowerShell** | o terminal nativo. Ótimo, mas os comandos têm **outros nomes** |
+
+Comece pelo **Git Bash** (instale o [Git](https://git-scm.com/)) e, quando quiser levar a sério, instale o **WSL 2** pela Microsoft Store. Tudo nesta trilha funciona nos dois.
+
+</Aba>
+<Aba rotulo="Mac">
+
+Já vem pronto: abra o **Terminal** (Spotlight com `⌘ + espaço`, digite "Terminal"). O shell padrão é o **zsh**, que é praticamente igual ao bash para tudo o que a gente vai fazer.
+
+Opcional: muita gente instala o [iTerm2](https://iterm2.com/) por causa das abas e do visual, mas o Terminal padrão resolve a trilha inteira.
+
+</Aba>
+<Aba rotulo="Linux">
+
+Já está aí. `Ctrl + Alt + T` abre na maioria das distribuições. O shell padrão quase sempre é o **bash**.
+
+</Aba>
+</Abas>
+
+<Nota tipo="dica" titulo="O terminal que você já usa sem perceber">
+
+O VS Code tem um terminal embutido: `Ctrl + '` (ou menu **Terminal → Novo Terminal**). Ele abre já dentro da pasta do projeto, que é exatamente onde você quer estar. Para o dia a dia de programação, é o mais prático.
+
+</Nota>
+
+## A anatomia de um comando
+
+Todo comando tem a mesma forma:
+
+```terminal
+ls -la /home/joao
+```
+
+| Parte | Nome | O que faz |
+| --- | --- | --- |
+| `ls` | **comando** | o programa que vai rodar (de *list*) |
+| `-la` | **opções** (ou flags) | mudam o comportamento: `-l` lista detalhada, `-a` mostra os ocultos |
+| `/home/joao` | **argumento** | em quê o comando vai agir |
+
+Opções têm duas formas: curta com um traço (`-l`) e longa com dois (`--all`). As curtas podem ser grudadas: `-la` é o mesmo que `-l -a`.
+
+## Os seis primeiros comandos
+
+Abra o seu terminal e vá digitando:
+
+| Comando | O que faz | Vem de |
+| --- | --- | --- |
+| `pwd` | mostra em que pasta você está | *print working directory* |
+| `ls` | lista o que tem na pasta | *list* |
+| `cd pasta` | entra na pasta | *change directory* |
+| `clear` | limpa a tela (o `Ctrl + L` faz o mesmo) | *clear* |
+| `comando --help` | mostra como usar aquele comando | — |
+| `exit` | fecha o terminal | — |
+
+```terminal
+$ pwd
+/home/joao
+
+$ ls
+Documentos  Downloads  projetos
+
+$ cd projetos
+
+$ pwd
+/home/joao/projetos
+```
+
+<Nota tipo="dica" titulo="Três teclas que mudam tudo">
+
+- **Tab**: completa o nome. Digite `cd Doc` e aperte Tab: ele completa `Documentos`. Use **sempre** — evita erro de digitação e é mais rápido.
+- **Seta para cima**: traz o comando anterior. Repetir comando é 90% do uso do terminal.
+- **Ctrl + C**: interrompe o que está rodando. É o botão de pânico, e ele é seguro.
+
+Quem usa Tab e seta para cima já está mais rápido que o mouse na primeira semana.
+
+</Nota>
+
+## Quando travar: pedir ajuda ao próprio comando
+
+```terminal
+$ ls --help
+$ man ls
+```
+
+O `man` (de *manual*) abre a documentação completa. Dentro dele: seta para rolar, `/palavra` para buscar e **`q` para sair** — esse `q` é a dúvida mais comum de quem está começando.
+
+E tem o [ExplainShell](https://explainshell.com/): você cola um comando e ele explica cada pedaço, flag por flag. Excelente para entender aquele comando gigante de tutorial.
+
+<Nota tipo="cuidado" titulo="A regra de ouro: não rode o que você não entende">
+
+O terminal faz exatamente o que você mandar, **sem perguntar se tem certeza**. Três regras que evitam tragédia:
+
+- **Nunca** cole um comando da internet sem saber o que cada parte faz. Use o `--help` ou o ExplainShell antes.
+- Desconfie de qualquer coisa no formato `curl ... | bash`: isso baixa um script de um site e executa na hora, com as suas permissões. Baixe, **leia**, e só então rode.
+- Comandos com `rm -rf`, `sudo` e `>` (que sobrescreve arquivo) merecem o dobro de atenção. Existe gente que apagou o computador inteiro com um espaço no lugar errado.
+
+</Nota>
+
+<Nota tipo="ia" titulo="O melhor uso de IA nesta trilha">
+
+Antes de rodar um comando que você não conhece, peça: *"explique este comando parte por parte e diga o que ele pode quebrar"*. Em dez segundos você entende o que ia rodar na sua máquina.
+
+O contrário — pedir o comando pronto e colar sem ler — é o jeito mais rápido de apagar a pasta errada. E o terminal não tem lixeira: `rm` apaga de verdade.
+
+</Nota>
+
+<Explique pergunta="Por que 'comando é texto' é uma vantagem tão grande sobre clicar em janelas?">
+
+Porque texto pode ser guardado, repetido, versionado e automatizado. O mesmo comando que você digitou hoje pode entrar num script, rodar sozinho toda madrugada, ser colado numa documentação para outra pessoa executar igual, e ficar registrado no histórico para você conferir o que foi feito. Já um clique não deixa rastro, não se repete sozinho e não dá para mandar para ninguém — cada pessoa precisa aprender o caminho da janela. É por isso que servidor, deploy e automação vivem no terminal.
+
+</Explique>
+
+<Tarefa titulo="Os primeiros cortes">
+
+1. **Abra um terminal** (Git Bash, WSL, Terminal do Mac ou o do VS Code) e rode `pwd`. Anote o que apareceu.
+2. **Navegue** até a pasta de um projeto seu usando `cd`, com **Tab** para completar os nomes. Rode `ls` e depois `ls -la`. Qual a diferença?
+3. **Leia um manual**: rode `man ls` (ou `ls --help` no Git Bash). Procure o que faz a flag `-h` e depois saia com `q`.
+4. **Descubra três comandos** no seu próprio histórico: aperte seta para cima cinco vezes e anote o que aparece.
+5. **Traduza um comando**: cole `tar -xzvf arquivo.tar.gz` no ExplainShell e escreva, em uma frase, o que cada letra faz.
+6. **Monte a sua tabela** dos seis primeiros comandos com uma frase sua para cada um — explicada do seu jeito, não copiada daqui.
+
+<Dica>
+
+No item 2, `ls -la` mostra arquivos ocultos (os que começam com ponto, como `.git` e `.env`) e os detalhes de permissão, dono e tamanho. Repare que todo projeto com Git tem uma pasta `.git` escondida: é ela que guarda o histórico inteiro.
+
+</Dica>
+
+<Resposta>
+
+O que você deve ter encontrado:
+
+| Item | Resposta esperada |
+| --- | --- |
+| `ls` x `ls -la` | o segundo mostra arquivos ocultos, permissões, dono, tamanho e data |
+| `-h` no `ls` | mostra o tamanho em formato legível (K, M, G) em vez de bytes crus |
+| `tar -xzvf` | `x` extrai, `z` descompacta gzip, `v` mostra o que está fazendo, `f` indica que o próximo argumento é o arquivo |
+
+E o achado mais útil do exercício: **`ls -lah`** é o comando que quase todo dev digita no automático, dezenas de vezes por dia.
+
+</Resposta>
+
+</Tarefa>
+
+<Quiz
+  pergunta="Em `ls -la /home`, o que é `-la`?"
+  opcoes={["O comando", "As opções (flags) que mudam o comportamento", "O argumento onde o comando age"]}
+  correta={1}
+  explicacao="`ls` é o comando, `-la` são as opções (lista detalhada e mostra ocultos) e `/home` é o argumento."
+/>
+
+<Quiz
+  pergunta="Você achou num blog o comando `curl http://site.com/instala.sh | bash`. O que fazer?"
+  opcoes={[
+    "Rodar: é o jeito oficial de instalar",
+    "Baixar o script, ler o conteúdo e só então decidir rodar",
+    "Rodar com sudo, para garantir que funcione",
+  ]}
+  correta={1}
+  explicacao="Esse formato executa código de um site desconhecido na sua máquina, com as suas permissões. Baixar e ler primeiro é o mínimo."
+/>
+
+<Cartoes itens={[
+  { frente: "Por que o terminal, em uma frase?", verso: "Servidor não tem tela, comando é texto (repetível e automatizável) e para tarefa repetitiva ele é mais rápido." },
+  { frente: "Terminal, shell e prompt", verso: "Terminal é a janela; shell é quem interpreta (bash, zsh, PowerShell); prompt é a linha esperando você digitar." },
+  { frente: "A anatomia de um comando", verso: "comando + opções (flags, com - ou --) + argumento. Ex.: ls -la /home." },
+  { frente: "As três teclas essenciais", verso: "Tab completa, seta para cima repete, Ctrl + C interrompe." },
+  { frente: "Como sair do man?", verso: "Apertando q." },
+  { frente: "A regra de ouro", verso: "Não rode o que você não entende, principalmente curl | bash, rm -rf e sudo. O terminal não tem lixeira." },
+  { frente: "Qual terminal usar no Windows?", verso: "Git Bash para começar; WSL 2 quando for levar a sério back-end, Docker ou DevOps." },
+]} />
+
+## Resumindo
+
+- O terminal é a **faca do chef**: exige treino e depois ganha de qualquer janela.
+- Ele é obrigatório porque **servidor não tem tela**, e porque comando é texto: repetível, versionável, automatizável.
+- Comando = **comando + opções + argumento**.
+- **Tab**, **seta para cima** e **Ctrl + C** já te deixam rápido na primeira semana.
+- `--help`, `man` (saia com `q`) e o ExplainShell resolvem quase toda dúvida.
+- **Nunca rode o que você não entende.** Aqui não tem lixeira nem "desfazer".

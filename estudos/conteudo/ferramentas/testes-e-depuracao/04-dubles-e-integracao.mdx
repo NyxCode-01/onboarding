@@ -1,0 +1,288 @@
+<Aquecimento perguntas={[
+  { p: "Qual a proporção entre caminho feliz e casos ruins?", r: "Um teste para o caminho feliz e cerca de cinco para os casos ruins: o bug mora na beirada." },
+  { p: "Quais valores testar numa regra de 'acima de R$ 100'?", r: "100,00 exato, 99,99 e 100,01 — o limite e os vizinhos." },
+  { p: "O que torna um teste intermitente?", r: "Estado compartilhado, ordem, hora atual, aleatoriedade, rede e sleep fixo." },
+]} />
+
+Até agora testamos funções que só fazem conta. Código de verdade conversa com banco, com API, com e-mail, com relógio — e aí aparece a pergunta: como testar algo que depende do mundo lá fora?
+
+## O dublê entra na cena perigosa
+
+<Nota tipo="analogia" titulo="Pensa assim: a cena do incêndio">
+
+No filme, o ator principal não entra no prédio em chamas: entra o **dublê**. Ele é parecido o bastante para a câmera, treinado para aquilo, e ninguém se machuca.
+
+Em teste é igual. Você não quer que o teste:
+
+- mande e-mail de verdade para um cliente de verdade;
+- cobre o cartão de alguém;
+- dependa de uma API que às vezes está fora do ar;
+- demore dois segundos esperando a rede;
+- dê resultado diferente porque hoje é dia 31.
+
+Então você coloca um dublê no lugar da parte perigosa, controla exatamente o que ele faz, e testa o **seu** código com tranquilidade.
+
+</Nota>
+
+## Os tipos de dublê
+
+Os nomes aparecem em toda entrevista, e a diferença é simples:
+
+| Dublê | O que é | Exemplo |
+| --- | --- | --- |
+| **Dummy** | só preenche um parâmetro, nunca é usado | um objeto vazio passado porque a assinatura pede |
+| **Stub** | devolve resposta pronta | "quando pedirem a cotação, devolva 5,20" |
+| **Fake** | implementação simples de verdade, que funciona | um repositório que guarda numa lista em memória |
+| **Spy** | um stub que **anota** o que aconteceu | "o e-mail foi enviado? para quem?" |
+| **Mock** | espera uma interação específica e falha se ela não ocorrer | "exijo que `salvar()` seja chamado uma vez" |
+
+Na prática do dia a dia, 90% do uso é **stub** e **fake**, e o pessoal chama tudo de "mock". Saber a diferença ajuda a escolher o mais simples — e o mais simples costuma ser o fake.
+
+## O segredo: injetar a dependência
+
+Código difícil de testar quase sempre tem uma dependência **escondida lá dentro**. Olhe o caso clássico, que já apareceu na trilha de carreira:
+
+```python
+# difícil de testar: o relógio está escondido dentro da função
+from datetime import datetime
+
+def pode_cancelar(pedido):
+    return (datetime.now() - pedido.criado_em).total_seconds() <= 300
+```
+
+Como testar o caso "pedido de 6 minutos atrás"? Você teria que esperar seis minutos, ou criar o pedido com data falsa e torcer. A solução é **receber** a dependência:
+
+```python
+# fácil de testar: o agora entra pela porta da frente
+def pode_cancelar(pedido, agora):
+    return (agora - pedido.criado_em).total_seconds() <= 300
+```
+
+```python
+def test_recusa_cancelamento_depois_de_cinco_minutos():
+    criado = datetime(2026, 12, 5, 10, 0, 0)
+    pedido = Pedido(criado_em=criado)
+
+    assert pode_cancelar(pedido, criado + timedelta(minutes=4)) is True
+    assert pode_cancelar(pedido, criado + timedelta(minutes=6)) is False
+```
+
+Sem framework nenhum, sem biblioteca de mock: o teste virou trivial porque o código ficou honesto sobre do que ele depende.
+
+<Nota tipo="dica" titulo="A regra que resolve a maior parte dos casos">
+
+**Código difícil de testar não é azar: é aviso de projeto.** Quando testar dói, quase sempre é porque a função faz coisa demais ou esconde dependência.
+
+As três dependências que valem sempre injetar:
+
+| Dependência | Em vez de | Receba |
+| --- | --- | --- |
+| Tempo | `datetime.now()` dentro | o `agora` como parâmetro |
+| Aleatoriedade | `random()` dentro | o valor, ou a semente |
+| Mundo externo | criar o cliente HTTP dentro | o cliente pronto, por parâmetro |
+
+Isso tem nome pomposo — **injeção de dependência** — e é só isso: passar por parâmetro em vez de criar lá dentro.
+
+</Nota>
+
+## Um fake de verdade
+
+Imagine o serviço que confirma um pedido e avisa o cliente:
+
+```python
+class ServicoDePedido:
+    def __init__(self, repositorio, notificador):
+        self.repositorio = repositorio
+        self.notificador = notificador
+
+    def confirmar(self, pedido_id):
+        pedido = self.repositorio.buscar(pedido_id)
+        if pedido.status != "recebido":
+            raise EstadoInvalido()
+        pedido.status = "confirmado"
+        self.repositorio.salvar(pedido)
+        self.notificador.enviar(pedido.email, "Pedido confirmado!")
+        return pedido
+```
+
+No teste, repositório e notificador viram dublês simples, escritos à mão:
+
+```python
+class RepositorioFake:
+    def __init__(self, pedidos):
+        self.pedidos = {p.id: p for p in pedidos}
+
+    def buscar(self, pedido_id):
+        return self.pedidos[pedido_id]
+
+    def salvar(self, pedido):
+        self.pedidos[pedido.id] = pedido
+
+
+class NotificadorEspiao:
+    def __init__(self):
+        self.enviados = []
+
+    def enviar(self, destino, mensagem):
+        self.enviados.append((destino, mensagem))
+
+
+def test_confirmar_pedido_avisa_o_cliente():
+    pedido = Pedido(id=1, status="recebido", email="ana@exemplo.com")
+    notificador = NotificadorEspiao()
+    servico = ServicoDePedido(RepositorioFake([pedido]), notificador)
+
+    servico.confirmar(1)
+
+    assert pedido.status == "confirmado"
+    assert notificador.enviados == [("ana@exemplo.com", "Pedido confirmado!")]
+
+
+def test_nao_confirma_pedido_ja_cancelado():
+    pedido = Pedido(id=1, status="cancelado", email="ana@exemplo.com")
+    notificador = NotificadorEspiao()
+    servico = ServicoDePedido(RepositorioFake([pedido]), notificador)
+
+    with pytest.raises(EstadoInvalido):
+        servico.confirmar(1)
+
+    assert notificador.enviados == []   # e NÃO mandou e-mail
+```
+
+Repare na última linha: o teste prova que **nenhum e-mail foi enviado** no caso de erro. Esse é exatamente o tipo de bug que chega no cliente — "recebi e-mail de pedido confirmado e o pedido estava cancelado" — e que só o espião pega.
+
+## Teste de integração: quando o dublê não basta
+
+Dublê tem um limite: ele testa o **seu** código, mas não prova que o banco aceita aquela consulta, que a coluna existe, que a migração rodou. Para isso existe o teste de integração.
+
+| | Unitário | Integração |
+| --- | --- | --- |
+| Usa banco de verdade? | não | sim (um banco de teste) |
+| Velocidade | milissegundos | segundos |
+| O que prova | a sua lógica | que as peças se encaixam |
+| Quando falha | aponta a linha | aponta a integração |
+
+Como se faz na prática:
+
+<Passos itens={[
+  { icone: "🐳", titulo: "Banco de teste", texto: "um Postgres em Docker, só para os testes" },
+  { icone: "🧹", titulo: "Limpar entre testes", texto: "transação desfeita no fim, ou banco recriado" },
+  { icone: "🎯", titulo: "Poucos e nos pontos críticos", texto: "consultas complicadas, migrações, permissão" },
+  { icone: "🚫", titulo: "Nunca contra produção", texto: "nem leitura: dado real não entra em teste" },
+]} />
+
+<Nota tipo="cuidado" titulo="Dublê demais: a suíte verde com o sistema quebrado">
+
+Existe um jeito de passar em 100% dos testes com o sistema completamente quebrado: substituir tudo por dublê. Aí o teste prova apenas que os dublês conversam entre si.
+
+Dois sinais de alerta:
+
+1. **Você está simulando código que não é seu**: trocar por dublê os detalhes internos de uma biblioteca faz o teste quebrar quando a biblioteca muda, e passar quando o uso real está errado. Simule a **sua** interface, não as entranhas das outras.
+2. **O teste repete a implementação**: se ele diz "chamou o método A, depois o B, depois o C", qualquer refatoração quebra tudo, mesmo com o comportamento certo.
+
+O equilíbrio: dublê para o que é **lento, instável ou com efeito no mundo** (e-mail, pagamento, rede, relógio). Coisa de verdade para o resto, com alguns testes de integração nos pontos que mais doem.
+
+</Nota>
+
+<Explique pergunta="Por que uma função que chama `datetime.now()` por dentro é mais difícil de testar do que uma que recebe `agora` como parâmetro?">
+
+Porque o teste não consegue controlar o relógio: ele teria que esperar o tempo passar de verdade, ou recorrer a truques para substituir a função do sistema, o que deixa o teste frágil e acoplado à biblioteca. Recebendo `agora` por parâmetro, o teste simplesmente passa a data que quiser, incluindo casos impossíveis de esperar na vida real (seis minutos depois, virada de ano, dia 29 de fevereiro). E o efeito colateral é bom: a função passa a declarar honestamente do que depende, o que é melhor projeto, não só teste mais fácil.
+
+</Explique>
+
+<Tarefa titulo="Torne testável o que não era">
+
+1. **Pegue (ou escreva) uma função que depende do mundo**: data atual, número aleatório, chamada de API, envio de e-mail ou acesso ao banco.
+2. **Tente testar** do jeito que está. Escreva em duas linhas por que ficou difícil ou impossível.
+3. **Refatore injetando a dependência**: o que estava sendo criado lá dentro passa a entrar por parâmetro ou pelo construtor.
+4. **Escreva um fake ou espião à mão** (nada de biblioteca ainda) e dois testes: o caso que dá certo e o caso em que o efeito **não** deve acontecer.
+5. **Prove o "não aconteceu"**: um dos testes precisa verificar que o e-mail não foi enviado, que o pagamento não foi cobrado ou que nada foi salvo.
+6. **Compare**: quantas linhas tinha o teste impossível do item 2 e quantas tem o do item 4?
+7. **Classifique** os dublês que você criou: stub, fake ou espião?
+8. Se o seu projeto tem banco, escreva **um** teste de integração para a consulta mais complicada que você tiver.
+
+<Dica>
+
+O item 5 é o que mais pega bug de verdade. "Não enviar e-mail quando falhar" é uma regra que ninguém testa e que todo mundo quebra — e o cliente percebe na hora.
+
+</Dica>
+
+<Resposta>
+
+Um antes e depois bem comum, com sorteio:
+
+```python
+# antes: impossível de testar sem sorte
+import random
+
+def sortear_brinde(clientes):
+    return random.choice(clientes)
+```
+
+```python
+# depois: o sorteio entra pela porta
+def sortear_brinde(clientes, sortear=random.choice):
+    if not clientes:
+        raise ValueError("sem clientes")
+    return sortear(clientes)
+```
+
+```python
+def test_sorteia_entre_os_clientes():
+    sempre_o_primeiro = lambda lista: lista[0]
+    assert sortear_brinde(["ana", "bia"], sortear=sempre_o_primeiro) == "ana"
+
+
+def test_lista_vazia_e_recusada():
+    with pytest.raises(ValueError):
+        sortear_brinde([], sortear=lambda lista: lista[0])
+```
+
+O `sortear=random.choice` mantém o uso normal idêntico para quem chama a função — e abre a porta para o teste. Esse padrão (valor padrão real, substituível no teste) resolve a maior parte dos casos sem framework nenhum.
+
+E a resposta do item 7: `sempre_o_primeiro` é um **stub** (devolve resposta pronta), `RepositorioFake` é um **fake** (funciona de verdade, em memória) e `NotificadorEspiao` é um **espião** (anota o que aconteceu).
+
+</Resposta>
+
+</Tarefa>
+
+<Quiz
+  pergunta="Qual é o jeito mais simples de testar uma função que depende da hora atual?"
+  opcoes={[
+    "Esperar o tempo passar no teste",
+    "Receber o 'agora' como parâmetro e passar a data que o teste quiser",
+    "Rodar o teste em outro fuso horário",
+  ]}
+  correta={1}
+  explicacao="Injetar a dependência resolve sem biblioteca nenhuma — e ainda deixa a função honesta sobre do que depende."
+/>
+
+<Quiz
+  pergunta="Qual é o risco de substituir tudo por dublê?"
+  opcoes={[
+    "Os testes ficam lentos",
+    "A suíte fica verde provando apenas que os dublês conversam entre si",
+    "O código fica mais difícil de ler",
+  ]}
+  correta={1}
+  explicacao="Dublê para o que é lento, instável ou tem efeito no mundo. Para o resto, coisa de verdade — mais alguns testes de integração."
+/>
+
+<Cartoes itens={[
+  { frente: "Para que servem os dublês?", verso: "Para o teste não mandar e-mail de verdade, não cobrar cartão, não depender de rede nem do relógio." },
+  { frente: "Stub, fake e espião", verso: "Stub devolve resposta pronta; fake é uma implementação simples que funciona; espião anota o que aconteceu." },
+  { frente: "O segredo para testar o mundo externo", verso: "Injetar a dependência: receber por parâmetro em vez de criar lá dentro." },
+  { frente: "As três dependências que sempre valem injetar", verso: "Tempo (agora), aleatoriedade e clientes de rede." },
+  { frente: "Código difícil de testar significa o quê?", verso: "Aviso de projeto: a função faz coisa demais ou esconde dependência." },
+  { frente: "O teste que ninguém escreve", verso: "O do 'não aconteceu': provar que o e-mail NÃO foi enviado quando a operação falhou." },
+  { frente: "Teste de integração serve para quê?", verso: "Provar que as peças se encaixam de verdade (banco, migração, consulta), com banco de teste e nunca contra produção." },
+]} />
+
+## Resumindo
+
+- Dublê entra na cena perigosa: **e-mail, pagamento, rede, relógio, sorteio**.
+- **Stub** devolve resposta pronta, **fake** funciona de verdade em memória, **espião** anota o que houve.
+- O segredo é **injetar a dependência**: receber por parâmetro em vez de criar dentro.
+- Teste difícil é **aviso de projeto**, não azar.
+- Escreva o teste do **"não aconteceu"**: é onde moram os bugs que o cliente vê.
+- **Integração** prova que as peças se encaixam: poucos, nos pontos críticos, nunca contra produção.

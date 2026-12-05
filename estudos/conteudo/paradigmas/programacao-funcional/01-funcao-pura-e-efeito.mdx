@@ -1,0 +1,265 @@
+<Chute pergunta="Estas duas funções somam um item no carrinho. Qual delas é mais fácil de testar e por quê?">
+
+```python
+# A
+def adicionar(item):
+    CARRINHO.append(item)
+    print(f"{item} adicionado")
+
+# B
+def adicionar(carrinho, item):
+    return carrinho + [item]
+```
+
+A **B**, e por uma diferença enorme: ela não depende de nada de fora e não muda nada de fora. Você passa uma lista e um item, recebe uma lista nova, e pronto — para testar, basta comparar o resultado. A **A** depende de uma variável global (que pode estar em qualquer estado), altera essa variável e ainda imprime na tela. Para testar, você precisa preparar o mundo antes e limpar depois.
+
+</Chute>
+
+## Mel puro
+
+<Nota tipo="analogia" titulo="Pensa assim: o pote de mel e a panela no fogo">
+
+O **mel** é previsível: você tira uma colher, e é mel. Tira amanhã, é o mesmo mel. O pote não muda porque alguém mexeu em outra prateleira, e a colherada que você tirou não estraga o que ficou lá dentro.
+
+A **panela no fogo** é o contrário: ela muda o tempo todo. Depende de quem jogou o quê, de quanto tempo passou, de quem baixou o fogo. Para saber o que tem na panela agora, você precisa saber tudo o que aconteceu antes.
+
+Programação funcional é preferir potes de mel a panelas. Orientação a objetos — os cubos de açúcar, aqui do açucareiro — organiza o programa em objetos que **guardam estado**; o paradigma funcional organiza em funções que **transformam valores** sem guardar nada.
+
+Os dois são bons. E, na prática, você vai usar os dois juntos.
+
+</Nota>
+
+## O que é uma função pura
+
+Duas regras, só:
+
+1. **Mesma entrada, mesma saída.** Sempre. Para qualquer chamada, em qualquer dia.
+2. **Nenhum efeito colateral.** Ela não muda nada fora dela.
+
+```python
+# pura
+def preco_com_desconto(preco, percentual):
+    return preco * (1 - percentual / 100)
+
+# impura: depende do relógio (mesma entrada, saída diferente)
+def saudacao(nome):
+    hora = datetime.now().hour
+    return f"Bom dia, {nome}" if hora < 12 else f"Boa tarde, {nome}"
+
+# impura: altera a lista que recebeu
+def adicionar_taxa(itens):
+    itens.append({"nome": "taxa", "preco": 2})
+    return itens
+```
+
+## A lista dos efeitos colaterais
+
+Efeito colateral é qualquer coisa que a função faz **além** de devolver um valor:
+
+| Efeito | Exemplo |
+| --- | --- |
+| Alterar variável de fora | `TOTAL += 10`, mexer num atributo global |
+| Alterar o argumento recebido | `lista.append(...)`, `dicionario["x"] = 1` |
+| Escrever na tela ou em arquivo | `print`, `log`, salvar arquivo |
+| Falar com o mundo | banco de dados, API, e-mail, fila |
+| Ler coisa que muda sozinha | `datetime.now()`, `random()`, variável de ambiente |
+| Lançar exceção dependendo de estado externo | "o arquivo não existe hoje" |
+
+<Nota tipo="cuidado" titulo="O efeito mais traiçoeiro: alterar o que você recebeu">
+
+```python
+def aplicar_desconto(carrinho):
+    for item in carrinho:
+        item["preco"] = item["preco"] * 0.9    # 💣
+    return carrinho
+
+original = [{"nome": "café", "preco": 10}]
+promocao = aplicar_desconto(original)
+
+print(original[0]["preco"])   # 9.0 — o ORIGINAL mudou!
+```
+
+Quem chamou a função tinha uma lista e, sem saber, ficou com outra. Esse é o bug que aparece três telas depois, em outro arquivo, e consome a tarde de alguém.
+
+A versão pura devolve dados novos e deixa a entrada intacta:
+
+```python
+def aplicar_desconto(carrinho):
+    return [{**item, "preco": item["preco"] * 0.9} for item in carrinho]
+```
+
+</Nota>
+
+## Por que isso importa na prática
+
+| Ganho | Por quê |
+| --- | --- |
+| **Testar fica trivial** | entrada → saída. Sem preparar o mundo, sem dublê, sem limpar depois |
+| **Dá para raciocinar localmente** | o que a função faz está todo ali; não precisa caçar quem mais mexe |
+| **Pode ser repetida e paralelizada** | sem estado compartilhado, não tem corrida nem ordem obrigatória |
+| **Dá para memorizar o resultado** | mesma entrada, mesma saída: cache é seguro |
+| **Refatorar é mais barato** | mover uma função pura não quebra nada à distância |
+
+O primeiro item sozinho justifica o paradigma: lembra da trilha de testes, dos dublês para relógio, banco e e-mail? **Função pura não precisa de nada disso.**
+
+<Nota tipo="dica" titulo="Transparência referencial">
+
+Uma função é **referencialmente transparente** quando você pode trocar a chamada pelo resultado dela sem mudar o programa.
+
+Se `soma(2, 3)` é 5 sempre, então todo lugar que diz `soma(2, 3)` pode dizer `5`. Isso parece óbvio — e deixa de valer no instante em que a função imprime algo, grava no banco ou olha o relógio. É a definição formal do que a gente chama de "pote de mel".
+
+</Nota>
+
+## Mas então o programa não faz nada?
+
+Essa é a crítica honesta: um programa **100% puro é inútil**. Gravar no banco, mandar e-mail e desenhar na tela são efeitos colaterais — e são o motivo do software existir.
+
+A ideia não é eliminar efeito: é **empurrar o efeito para a borda**.
+
+```texto
+  ┌──────────────── borda suja ────────────────┐
+  │  lê do banco, lê a hora, recebe a requisição│
+  │        ┌────── núcleo puro ──────┐          │
+  │        │  regras de negócio,     │          │
+  │        │  cálculo, decisão       │          │
+  │        └─────────────────────────┘          │
+  │  grava no banco, envia e-mail, responde     │
+  └─────────────────────────────────────────────┘
+```
+
+Na prática: a função que decide **o que** fazer é pura; quem **faz** fica em volta.
+
+```python
+# núcleo puro: a regra inteira, testável sem nada
+def decidir_cancelamento(pedido, agora):
+    if pedido.status != "recebido":
+        return Recusa("pedido já saiu da fila")
+    if (agora - pedido.criado_em).total_seconds() > 300:
+        return Recusa("prazo de 5 minutos expirado")
+    return Aceite()
+
+# borda suja: lê o mundo, aplica a decisão
+def cancelar(pedido_id, repositorio, relogio):
+    pedido = repositorio.buscar(pedido_id)
+    decisao = decidir_cancelamento(pedido, relogio.agora())
+    if isinstance(decisao, Recusa):
+        return decisao
+    pedido.status = "cancelado"
+    repositorio.salvar(pedido)
+    return decisao
+```
+
+Toda a regra de negócio — a parte que erra e que muda — está na função pura, que se testa com três linhas e nenhum dublê. É esse arranjo que as trilhas de arquitetura e de testes vão reencontrar com outros nomes.
+
+<Nota tipo="curiosidade" titulo="Não é moda nova">
+
+O paradigma funcional é mais velho que a orientação a objetos: nasceu nos anos 1950, com o Lisp. Ele voltou com força porque dois problemas modernos combinam mal com estado mutável: **concorrência** (vários núcleos mexendo nos mesmos dados) e **sistemas distribuídos** (a mesma operação pode ser repetida).
+
+Por isso quase toda linguagem popular absorveu as ideias: `map` e `filter` em JavaScript e Python, `streams` e `record` no Java, `const` e espalhamento em todo lugar. Você já usa funcional — esta trilha só dá nome ao que você faz.
+
+</Nota>
+
+<Explique pergunta="Por que uma função pura é muito mais fácil de testar do que uma impura?">
+
+Porque testar uma função pura é comparar entrada com saída: você chama com os valores que quiser e confere o retorno, sem preparar banco, sem substituir relógio, sem limpar estado depois e sem se importar com a ordem dos testes. Uma função impura precisa de um mundo ao redor: criar o registro no banco, fixar a hora atual, interceptar o envio de e-mail, garantir que outro teste não deixou lixo. Além disso, a pura dá sempre o mesmo resultado — então ela nunca é um teste intermitente, que é o pior tipo que existe.
+
+</Explique>
+
+<Tarefa titulo="Encontre e limpe o efeito colateral">
+
+1. **Abra um projeto seu** e encontre **três funções impuras**. Para cada uma, anote qual efeito colateral ela tem (use a tabela da aula).
+2. **Escolha a mais fácil** e transforme em pura: o que ela lia de fora passa a entrar por parâmetro, e o que ela alterava passa a ser devolvido como valor novo.
+3. **Escreva dois testes** para a versão pura. Repare em quantas linhas de preparação você **não** precisou escrever.
+4. **Separe núcleo e borda**: escreva a função impura "de fora" que lê os dados, chama a sua função pura e aplica o resultado.
+5. **O teste da transparência**: na sua função pura, substitua mentalmente a chamada pelo resultado. O programa continua igual? Se não, ainda sobrou efeito.
+6. **Caça ao bug clássico**: procure no seu código alguma função que altera a lista ou o dicionário que recebeu como parâmetro. Achou? Escreva em duas linhas o estrago que isso pode causar.
+
+<Dica>
+
+No item 1, os suspeitos de sempre: funções com `print`, com `datetime.now()`, com `random`, que gravam em banco, ou que recebem uma lista e dão `append` nela.
+
+</Dica>
+
+<Resposta>
+
+Um antes e depois típico:
+
+```python
+# antes: impura por três motivos
+relatorios = []
+
+def gerar_relatorio(vendas):
+    total = sum(v["valor"] for v in vendas)
+    data = datetime.now().strftime("%d/%m/%Y")      # 1. lê o relógio
+    texto = f"Relatório de {data}: R$ {total:.2f}"
+    relatorios.append(texto)                         # 2. altera global
+    print(texto)                                     # 3. escreve na tela
+    return texto
+```
+
+```python
+# depois: núcleo puro
+def montar_relatorio(vendas, data):
+    total = sum(v["valor"] for v in vendas)
+    return f"Relatório de {data:%d/%m/%Y}: R$ {total:.2f}"
+
+# borda suja
+def gerar_e_registrar(vendas, relogio, arquivo):
+    texto = montar_relatorio(vendas, relogio.hoje())
+    arquivo.escrever(texto)
+    return texto
+```
+
+```python
+def test_relatorio_mostra_total_e_data():
+    vendas = [{"valor": 10.5}, {"valor": 4.5}]
+    assert montar_relatorio(vendas, date(2026, 12, 5)) == "Relatório de 05/12/2026: R$ 15.00"
+
+def test_relatorio_sem_vendas_mostra_zero():
+    assert montar_relatorio([], date(2026, 12, 5)) == "Relatório de 05/12/2026: R$ 0.00"
+```
+
+Dois testes, zero preparação, zero dublê, nenhum risco de intermitência. E a versão impura não sumiu: ela ficou menor, e agora só faz o que precisa mesmo fazer.
+
+</Resposta>
+
+</Tarefa>
+
+<Quiz
+  pergunta="Qual destas funções é pura?"
+  opcoes={[
+    "def total(itens): return sum(itens)",
+    "def total(itens): itens.append(10); return sum(itens)",
+    "def total(itens): print(sum(itens)); return sum(itens)",
+  ]}
+  correta={0}
+  explicacao="A segunda altera o argumento recebido; a terceira escreve na tela. Só a primeira apenas transforma entrada em saída."
+/>
+
+<Quiz
+  pergunta="Qual é o arranjo recomendado na prática?"
+  opcoes={[
+    "Eliminar todos os efeitos colaterais do programa",
+    "Núcleo puro com as regras, e os efeitos empurrados para a borda",
+    "Deixar tudo impuro, já que o programa precisa de efeitos",
+  ]}
+  correta={1}
+  explicacao="Programa sem efeito nenhum não faz nada. A regra de negócio fica pura e testável; ler e gravar ficam em volta."
+/>
+
+<Cartoes itens={[
+  { frente: "As duas regras da função pura", verso: "Mesma entrada, mesma saída; e nenhum efeito colateral." },
+  { frente: "O efeito colateral mais traiçoeiro", verso: "Alterar o argumento recebido: quem chamou fica com outra lista sem saber." },
+  { frente: "Os cinco ganhos da pureza", verso: "Teste trivial, raciocínio local, paralelismo seguro, cache seguro e refatoração barata." },
+  { frente: "Transparência referencial", verso: "Poder trocar a chamada pelo resultado sem mudar o programa." },
+  { frente: "Núcleo puro, borda suja", verso: "A regra de negócio fica pura; ler banco, relógio e enviar e-mail ficam em volta." },
+  { frente: "Funcional x orientação a objetos", verso: "OO organiza em objetos que guardam estado; funcional, em funções que transformam valores. Usam-se juntos." },
+]} />
+
+## Resumindo
+
+- Função **pura**: mesma entrada, mesma saída, sem mexer em nada de fora.
+- **Efeito colateral** é tudo que ela faz além de devolver valor — inclusive alterar o argumento.
+- Pureza compra **teste trivial**, raciocínio local, paralelismo e cache seguros.
+- Programa totalmente puro não faz nada: a meta é **núcleo puro, borda suja**.
+- Você já usa funcional sem saber. Esta trilha dá nome e organiza.

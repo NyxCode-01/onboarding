@@ -1,0 +1,253 @@
+<Aquecimento perguntas={[
+  { p: "Quais são os oito estados de um componente?", r: "Padrão, passagem do mouse, foco, pressionado, desabilitado, carregando, erro e selecionado." },
+  { p: "Qual é o crime mais comum da web?", r: "outline: none — remover o foco em vez de substituí-lo com :focus-visible." },
+  { p: "O que é a regra de três?", r: "Só criar o componente na terceira vez que o padrão aparece." },
+]} />
+
+Acessibilidade não é uma seção separada do design system: é **propriedade de cada componente**. Resolvida uma vez na peça, ela vale para o produto inteiro — e é esse o maior argumento a favor de ter um sistema.
+
+## A rampa na entrada
+
+<Nota tipo="analogia" titulo="Pensa assim: o degrau na porta">
+
+Um restaurante com um degrau na entrada perde o cliente cadeirante. Perde também a mãe com carrinho de bebê, o entregador com carrinho de caixas, a senhora com bengala e quem está de muletas depois do futebol de domingo.
+
+A rampa foi feita pensando em um grupo e serve a todo mundo. Isso tem nome — **efeito da rampa de calçada** — e vale igual no digital: legenda em vídeo ajuda quem é surdo e quem está no ônibus sem fone; contraste alto ajuda quem tem baixa visão e quem está no sol; navegação por teclado ajuda quem não usa mouse e quem está com o trackpad quebrado.
+
+Acessibilidade não é caridade: é projetar a entrada sem degrau.
+
+</Nota>
+
+## O tamanho do assunto
+
+Segundo o **Censo 2022 do IBGE**, o Brasil tinha **14,4 milhões de pessoas com deficiência** — 7,3% da população de 2 anos ou mais, sendo 7,9 milhões com dificuldade de enxergar. (A PNAD Contínua 2022 aponta 18,6 milhões, ou 8,9%; a diferença vem da forma de perguntar em cada pesquisa.)
+
+E tem o lado legal: a **Lei Brasileira de Inclusão** (Lei 13.146/2015) exige acessibilidade em sites e aplicativos, e o padrão técnico adotado no mundo inteiro é o **WCAG** (hoje na versão 2.2), em nível **AA**. Para quem presta serviço a órgão público no Brasil, vale também o **eMAG**.
+
+## Os quatro princípios
+
+O WCAG se organiza em quatro ideias (a sigla POUR, em inglês):
+
+| Princípio | Quer dizer |
+| --- | --- |
+| **Perceptível** | dá para perceber o conteúdo (contraste, legenda, texto alternativo) |
+| **Operável** | dá para usar (teclado, tempo suficiente, alvo grande o bastante) |
+| **Compreensível** | dá para entender (linguagem clara, erro explicado, comportamento previsível) |
+| **Robusto** | funciona com tecnologia assistiva (HTML correto, ARIA quando necessário) |
+
+## O checklist que um dev usa de verdade
+
+<Passos itens={[
+  { icone: "🎨", titulo: "Contraste", texto: "4,5:1 no texto; 3:1 em texto grande e em componentes" },
+  { icone: "⌨️", titulo: "Teclado", texto: "tudo alcançável, foco visível, ordem lógica, sem armadilha" },
+  { icone: "👆", titulo: "Alvo de toque", texto: "mínimo 44x44 px para qualquer coisa clicável" },
+  { icone: "🏷️", titulo: "HTML semântico", texto: "button é button, título é h1..h6, campo tem label" },
+  { icone: "🖼️", titulo: "Texto alternativo", texto: "descreve a função; decorativo leva alt vazio" },
+  { icone: "⚠️", titulo: "Erro explicado", texto: "ligado ao campo, dizendo o que fazer" },
+  { icone: "🌈", titulo: "Cor nunca sozinha", texto: "sempre com texto, ícone ou forma" },
+  { icone: "🎬", titulo: "Movimento", texto: "respeitar prefers-reduced-motion" },
+  { icone: "🔍", titulo: "Zoom 200%", texto: "a tela continua usável, sem conteúdo cortado" },
+]} />
+
+### Contraste
+
+| Caso | Mínimo (AA) |
+| --- | --- |
+| Texto normal | **4,5:1** |
+| Texto grande (24px, ou 19px em negrito) | 3:1 |
+| Borda de campo, ícone importante, contorno de foco | 3:1 |
+
+Cinza claro sobre branco é o erro número um dos layouts bonitos: `#999999` sobre branco dá 2,8:1 e **reprova**. A ferramenta de desenvolvedor do navegador já mostra o número; sites como o WebAIM Contrast Checker também.
+
+### Teclado
+
+Teste que leva dois minutos e encontra metade dos problemas: **guarde o mouse** e navegue com Tab, Shift+Tab, Enter, espaço e setas.
+
+| Pergunta | Problema comum |
+| --- | --- |
+| Dá para chegar em tudo? | `div` com `onClick` não recebe foco |
+| Dá para ver onde você está? | foco removido |
+| A ordem faz sentido? | ordem visual diferente da ordem do HTML |
+| Dá para sair do modal? | armadilha de foco: Tab passeia pela página atrás do modal |
+| Esc fecha? | modal sem tecla de escape |
+
+### HTML semântico resolve quase tudo
+
+```texto
+❌ <div class="botao" onclick="salvar()">Salvar</div>
+✅ <button type="button" onclick="salvar()">Salvar</button>
+```
+
+O `button` vem de graça com: foco, ativação por Enter e espaço, anúncio como "botão" no leitor de tela e estado desabilitado. A `div` não tem nada disso — e recuperar tudo na mão exige `tabindex`, tratamento de teclas e `role`.
+
+A mesma lógica vale para `nav`, `main`, `header`, `h1`–`h6` em ordem, `label` ligado ao campo, `table` com `th`. **A primeira regra do ARIA é: não use ARIA se existir HTML que já faça isso.**
+
+```texto
+<label for="email">E-mail</label>
+<input id="email" type="email" aria-describedby="erro-email" aria-invalid="true" />
+<p id="erro-email" class="erro">Informe um e-mail válido, como nome@provedor.com</p>
+```
+
+Repare: o erro está **ligado** ao campo pelo `aria-describedby`, então o leitor de tela anuncia o campo **e** o motivo do erro juntos.
+
+<Nota tipo="cuidado" titulo="ARIA errado é pior que ARIA nenhum">
+
+`role`, `aria-label` e companhia servem para o que o HTML não dá conta. Mal usados, eles **mentem** para o leitor de tela:
+
+| Erro | Efeito |
+| --- | --- |
+| `role="button"` numa `div` sem tratar teclado | anunciado como botão, não funciona com Enter |
+| `aria-label` diferente do texto visível | quem usa comando de voz pede o que vê e nada acontece |
+| `aria-hidden="true"` em algo focável | a pessoa chega ali e o leitor não anuncia nada |
+| `role="presentation"` em tabela de dados | perde cabeçalho e relação entre células |
+
+Na dúvida: **use o elemento HTML certo** e escreva menos ARIA.
+
+</Nota>
+
+### Texto alternativo
+
+| Caso | O que escrever |
+| --- | --- |
+| Imagem informativa | o que ela informa: `alt="Gráfico: vendas subiram 20% em 2026"` |
+| Imagem decorativa | `alt=""` (vazio, para o leitor ignorar) |
+| Ícone dentro de botão com texto | `aria-hidden="true"` no ícone |
+| Ícone sozinho, clicável | o nome da ação: `aria-label="Fechar"` |
+| Logotipo | o nome: `alt="Unidunedev"` |
+
+Regra de ouro: o texto alternativo descreve a **função** no contexto, não a aparência. Nada de "imagem de" no começo — o leitor já anuncia que é imagem.
+
+### Movimento
+
+```texto
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+```
+
+Para quem tem distúrbio vestibular, animação grande (coisa deslizando, paralaxe) causa náusea de verdade. Respeitar a preferência do sistema é uma linha de CSS — e o Café de Estudos já faz isso nas animações das trilhas.
+
+## Como testar
+
+| Nível | Ferramenta | Pega |
+| --- | --- | --- |
+| Automático | axe DevTools, Lighthouse, WAVE | contraste, `alt` faltando, campo sem rótulo |
+| Manual | só o teclado; zoom em 200% | foco, ordem, armadilha, layout quebrado |
+| Leitor de tela | NVDA (Windows, grátis), VoiceOver (Mac/iOS), TalkBack (Android) | o que é realmente anunciado |
+
+<Nota tipo="cuidado" titulo="Ferramenta automática pega menos da metade">
+
+Os verificadores automáticos encontram apenas parte dos problemas — a literatura da área costuma falar em torno de 30% a 40%. Eles **não** detectam: texto alternativo que existe mas está errado, ordem de foco ilógica, rótulo que não descreve o campo, conteúdo que só faz sentido com a cor, ou modal que prende o foco.
+
+Por isso o teste de teclado, que custa dois minutos, vale mais que qualquer relatório — e vale ter o hábito de abrir o leitor de tela pelo menos uma vez por funcionalidade nova.
+
+</Nota>
+
+<Explique pergunta="Por que resolver acessibilidade no design system é mais eficiente do que resolver tela por tela?">
+
+Porque as mesmas decisões se repetem em todas as telas: contraste das cores, contorno de foco, altura mínima do alvo de toque, estrutura de rótulo e mensagem de erro dos campos, comportamento de teclado do modal e do menu. Quando isso é resolvido dentro do componente e dos tokens, cada tela nova nasce acessível sem que quem a monta precise lembrar da lista inteira — e uma correção feita no botão conserta o produto todo de uma vez. Resolver tela por tela significa redecidir tudo a cada entrega, depender da memória de cada pessoa e acumular correções que nunca terminam, porque telas novas continuam chegando.
+
+</Explique>
+
+<Tarefa titulo="Auditoria de uma tela real">
+
+Escolha uma tela do seu projeto (ou do site da comunidade). Faça na ordem.
+
+**Automático (10 min)**
+
+1. Rode o **Lighthouse** (aba de acessibilidade) ou a extensão **axe DevTools**. Anote a nota e os problemas.
+2. Corrija pelo menos **dois** problemas apontados.
+
+**Teclado (10 min)**
+
+3. **Esconda o mouse.** Navegue a tela inteira só com Tab, Shift+Tab, Enter, espaço e setas.
+4. Anote: conseguiu chegar em tudo? O foco estava sempre visível? A ordem fez sentido? Algum lugar prendeu você?
+5. Se houver modal ou menu: ele fecha com Esc? O foco volta para onde estava quando fecha?
+
+**Contraste (10 min)**
+
+6. Meça o contraste do **texto principal**, do **texto secundário** (o cinza claro!) e do **contorno de foco**. Todos passam em 4,5:1 (ou 3:1, conforme o caso)?
+7. Corrija o que reprovar — e corrija no **token**, não na tela.
+
+**Zoom e movimento (5 min)**
+
+8. Dê **zoom de 200%** no navegador. Algum conteúdo sumiu, cortou ou virou rolagem horizontal?
+9. Ligue "reduzir movimento" no sistema e recarregue. As animações respeitaram?
+
+**Leitor de tela (15 min)**
+
+10. Abra o NVDA, o VoiceOver ou o TalkBack e percorra a tela. Anote **três coisas** que foram anunciadas de forma confusa.
+11. Teste especificamente: um campo com erro, um ícone clicável sem texto e uma imagem.
+
+**Fechamento**
+
+12. Escreva um relatório de uma página: o que você encontrou, o que corrigiu, o que ficou pendente — e **quais correções deveriam entrar no design system**, em vez de ficar nessa tela.
+
+<Dica>
+
+O item 10 é desconfortável nas primeiras vezes, e é o que mais muda a cabeça de quem faz. Você vai ouvir coisas como "botão botão botão", "link clique aqui, link clique aqui", "imagem 4f3a9b.png" — e cada uma dessas é um problema concreto que nenhum relatório automático listou.
+
+</Dica>
+
+<Resposta>
+
+Os achados mais comuns de uma auditoria assim, e onde cada um deve ser corrigido:
+
+| Achado | Onde corrigir |
+| --- | --- |
+| Cinza secundário com 3,1:1 | **token** `--cor-texto-suave` |
+| Foco invisível | **componente** (todos os focáveis) |
+| Ícone clicável sem nome | **componente** de botão de ícone |
+| Campo sem `label` ligado | **componente** de campo |
+| Erro mostrado só com borda vermelha | **componente** de campo + regra de cor |
+| Link "clique aqui" repetido | **regra de escrita** na documentação |
+| Modal sem Esc e sem retorno de foco | **componente** de modal |
+| Rolagem horizontal no zoom 200% | **tokens de espaçamento e layout** |
+
+Note a coluna da direita: quase **nada** se corrige na tela. Esse é o argumento central da aula — e o motivo de a acessibilidade ser um assunto de design system, não uma tarefa solta no fim do projeto.
+
+</Resposta>
+
+</Tarefa>
+
+<Quiz
+  pergunta="Qual é o contraste mínimo para texto normal no nível AA?"
+  opcoes={["3:1", "4,5:1", "7:1"]}
+  correta={1}
+  explicacao="4,5:1 para texto normal; 3:1 para texto grande e para componentes como borda de campo e contorno de foco."
+/>
+
+<Quiz
+  pergunta="Qual é a primeira regra do ARIA?"
+  opcoes={[
+    "Usar ARIA em todos os elementos",
+    "Não usar ARIA se existir um elemento HTML que já faça aquilo",
+    "Usar role em todas as divs",
+  ]}
+  correta={1}
+  explicacao="ARIA errado é pior que ARIA nenhum: ele mente para o leitor de tela. Prefira o elemento certo."
+/>
+
+<Cartoes itens={[
+  { frente: "O efeito da rampa de calçada", verso: "O que é feito para um grupo acaba ajudando todo mundo: legenda, contraste, teclado." },
+  { frente: "O padrão técnico", verso: "WCAG 2.2 nível AA; no Brasil, a Lei 13.146/2015 exige, e órgãos públicos seguem o eMAG." },
+  { frente: "Os contrastes mínimos", verso: "4,5:1 texto normal; 3:1 texto grande e componentes (borda, ícone, foco)." },
+  { frente: "O teste de dois minutos", verso: "Guardar o mouse: chegar em tudo com Tab, ver o foco, ordem lógica, Esc fecha, sem armadilha." },
+  { frente: "Por que button e não div?", verso: "O button já vem com foco, Enter e espaço, anúncio correto e estado desabilitado." },
+  { frente: "A primeira regra do ARIA", verso: "Não usar ARIA se o HTML já resolve. ARIA errado mente para o leitor de tela." },
+  { frente: "Texto alternativo", verso: "Descreve a função no contexto; decorativo recebe alt vazio; ícone sozinho precisa de nome." },
+  { frente: "Quanto a ferramenta automática pega?", verso: "Só parte (algo em torno de 30% a 40%): o resto exige teclado, zoom e leitor de tela." },
+]} />
+
+## Resumindo
+
+- Acessibilidade é **propriedade do componente**, não etapa final.
+- No Brasil é **lei** (13.146/2015), e o padrão técnico é **WCAG 2.2 AA**.
+- O checklist: contraste, teclado, alvo de 44px, HTML semântico, texto alternativo, erro ligado ao campo, cor nunca sozinha, movimento reduzido e zoom 200%.
+- **HTML certo resolve quase tudo**; ARIA só quando faltar, e com cuidado.
+- Ferramenta automática pega **menos da metade**: teste com teclado e leitor de tela.
+- Corrija no **token e no componente**, não na tela.

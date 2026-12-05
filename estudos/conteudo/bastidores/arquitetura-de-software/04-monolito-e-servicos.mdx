@@ -1,0 +1,254 @@
+<Aquecimento perguntas={[
+  { p: "Quais são as três camadas?", r: "Apresentação (salão), domínio (cozinha) e infraestrutura (estoque e fornecedores)." },
+  { p: "Qual é a regra de dependência?", r: "As setas apontam para dentro: o domínio não conhece banco, framework nem HTTP." },
+  { p: "Quando Repository vira enfeite?", r: "Quando só repassa salvar, buscar e listar direto para o ORM, sem consulta com significado de negócio." },
+]} />
+
+Esta é a decisão arquitetural com mais hype e mais arrependimento do mercado. Vamos olhar com números e sem torcida: o que cada opção **compra** e o que ela **cobra**.
+
+## Uma cozinha ou uma praça de alimentação
+
+<Nota tipo="analogia" titulo="Pensa assim: a praça de alimentação">
+
+**Uma cozinha grande** (monolito): todo mundo no mesmo espaço, mesma despensa, mesma conta de luz. Combinar é fácil — basta gritar. Quando o movimento cresce, você contrata mais gente para a mesma cozinha. E, se o fogão principal apaga, tudo para.
+
+**Praça de alimentação** (serviços): cada quiosque é independente, tem a própria cozinha, o próprio estoque, o próprio horário. O japonês pode fechar para reforma sem afetar a pizzaria. Mas, se o cliente quer um prato que combine ingredientes de dois quiosques, alguém precisa atravessar o corredor com a bandeja — e é aí que tudo fica complicado.
+
+A pergunta nunca é "qual é melhor". É: **o seu problema é o fogão lotado, ou você só quer parecer uma praça de alimentação?**
+
+</Nota>
+
+## Monolito não é palavrão
+
+Monolito é um sistema que roda como **uma unidade só**: um deploy, um processo, normalmente um banco.
+
+| Ganha | Paga |
+| --- | --- |
+| Chamada de função em vez de rede: rápido e confiável | tudo sobe junto; um erro grave derruba o conjunto |
+| **Transação** do banco resolve consistência | escalar significa escalar tudo |
+| Depurar é seguir a pilha, num lugar só | base grande exige disciplina para não virar bola de lama |
+| Um repositório, um CI, uma infra: barato | times grandes disputam o mesmo deploy |
+| Refatorar entre módulos é um `rename` | |
+
+Projetos gigantes e lucrativos rodam em monolito até hoje. A má fama vem do **monolito sem fronteira interna** — aquele onde tudo chama tudo —, e não da ideia de rodar junto.
+
+## O meio-termo que o mercado redescobriu
+
+O **monolito modular** é a recomendação padrão para a maioria dos times: um deploy só, com fronteiras internas de verdade.
+
+```texto
+src/
+├── pedidos/      ← domínio, serviço, repositório e rotas de pedidos
+├── pagamentos/   ← idem
+├── estoque/      ← idem
+└── comum/
+```
+
+Com três regras:
+
+1. Um módulo **não** importa o de dentro do outro: conversa pela interface pública dele.
+2. Cada módulo é **dono** das suas tabelas; ninguém faz `SELECT` na tabela alheia.
+3. A fronteira é verificada no CI (o teste de arquitetura da aula anterior).
+
+Se um dia um módulo precisar virar serviço separado, o trabalho já está quase todo feito — e, se não precisar, você economizou anos de complexidade.
+
+## O que microsserviços realmente compram
+
+| Compra | Explicação honesta |
+| --- | --- |
+| **Deploy independente** | o time de pagamentos publica sem esperar ninguém |
+| **Escala por parte** | só o serviço de busca precisa de dez máquinas |
+| **Isolamento de falha** | o relatório cair não derruba o checkout (**se** bem feito) |
+| **Autonomia de time** | cada time escolhe ritmo e, às vezes, stack |
+| **Limite forçado** | a rede impede o atalho de chamar o de dentro do outro |
+
+E a conta que vem junto:
+
+| Cobra | O que isso significa no dia a dia |
+| --- | --- |
+| **A rede** | o que era chamada de função vira requisição que pode falhar, demorar ou duplicar |
+| **Consistência** | acabou a transação única: agora existe estado intermediário |
+| **Observabilidade** | sem rastreamento distribuído, investigar erro vira arqueologia |
+| **Operação** | mais pipelines, mais ambientes, mais segredos, mais custo de nuvem |
+| **Dados** | cada serviço com o seu banco: ninguém mais faz `JOIN` entre domínios |
+| **Versionamento de contrato** | mudar um campo exige coordenar duas equipes |
+| **Maturidade** | sem automação de deploy, monitoramento e cultura de dono, vira caos |
+
+<Nota tipo="cuidado" titulo="As falácias da computação distribuída">
+
+Uma lista de 1994 que continua derrubando sistema em 2026. Ao distribuir, as pessoas assumem sem perceber que:
+
+1. a rede é confiável;
+2. a latência é zero;
+3. a banda é infinita;
+4. a rede é segura;
+5. a topologia não muda;
+6. existe um administrador só;
+7. o transporte é grátis;
+8. a rede é homogênea.
+
+Todas são falsas. Cada uma vira um incidente específico — e é por isso que "só separar em dois serviços" nunca é "só".
+
+</Nota>
+
+## Síncrono ou assíncrono
+
+Separar em partes obriga a escolher como elas conversam:
+
+| | Síncrono (HTTP, gRPC) | Assíncrono (fila, evento) |
+| --- | --- | --- |
+| Quem chama | espera a resposta | publica e segue |
+| Falha do outro lado | derruba a sua requisição | a mensagem espera na fila |
+| Pico de uso | derruba junto | a fila absorve |
+| Resposta ao usuário | imediata | "recebemos, você será avisado" |
+| Complexidade | menor | ordem, repetição e falha ficam por sua conta |
+
+Com fila, três conceitos deixam de ser opcionais:
+
+- **Idempotência**: processar a mesma mensagem duas vezes não pode cobrar duas vezes. Na prática, guarde um identificador da operação e ignore repetição.
+- **Nova tentativa com espera crescente**: falhou, tenta de novo em 1s, 2s, 4s — sem martelar o serviço que já está sofrendo.
+- **Fila de mensagens mortas**: depois de N tentativas, a mensagem vai para um canto para análise humana, em vez de rodar para sempre.
+
+## E a transação que atravessa serviços?
+
+No monolito: `BEGIN ... COMMIT`, e acabou. Separado, isso não existe — e a solução do livro (confirmação em duas fases) é lenta e frágil, quase não usada.
+
+O caminho real é a **saga**: a operação vira uma sequência de passos, cada um com a sua **compensação**.
+
+```texto
+Pedido confirmado
+  → reservar estoque        (compensação: liberar estoque)
+  → cobrar pagamento        (compensação: estornar)
+  → emitir nota             (compensação: cancelar nota)
+  → avisar entrega
+```
+
+Se o pagamento falha, o sistema executa a compensação do que já passou. Funciona — e repare no custo: existe um intervalo em que o estoque está reservado e o pagamento ainda não aconteceu. Esse "meio do caminho" não existia no monolito, e agora precisa ser previsto, testado e explicado para o pessoal do negócio.
+
+## Como dividir, quando dividir
+
+A pior forma de dividir é **por camada técnica** (um serviço de front, um de regra, um de banco): você ganha toda a conta da rede e nenhum dos benefícios.
+
+A forma certa é por **capacidade de negócio**: pedidos, pagamentos, estoque, entrega. Cada um com dono, dados próprios e linguagem própria — o que o pessoal de modelagem chama de **contexto delimitado**.
+
+<Nota tipo="dica" titulo="A figueira estranguladora">
+
+Para migrar um monolito sem parar o mundo, existe um padrão com nome curioso: a figueira que cresce em volta da árvore, até substituí-la.
+
+<Passos itens={[
+  { icone: "1️⃣", titulo: "Escolha uma fatia", texto: "uma capacidade com fronteira clara e pouco acoplamento" },
+  { icone: "2️⃣", titulo: "Ponha uma fachada na frente", texto: "o tráfego passa por um ponto único" },
+  { icone: "3️⃣", titulo: "Construa o novo ao lado", texto: "o serviço novo atende só aquela fatia" },
+  { icone: "4️⃣", titulo: "Desvie aos poucos", texto: "parte do tráfego, com volta fácil se der errado" },
+  { icone: "5️⃣", titulo: "Apague o velho", texto: "só quando ninguém mais chamar" },
+]} />
+
+O oposto — a reescrita total, "vamos refazer tudo em microsserviços" — é um dos jeitos mais confiáveis de perder dois anos e voltar ao ponto de partida.
+
+</Nota>
+
+<Nota tipo="cuidado" titulo="O teste de realidade antes de separar">
+
+Responda honestamente antes de propor microsserviços:
+
+| Pergunta | Se a resposta for "não"... |
+| --- | --- |
+| Você tem mais de um time que **disputa** o mesmo deploy? | o deploy independente não compra nada |
+| Alguma parte precisa escalar **muito** diferente das outras? | a escala por parte não compra nada |
+| Você já tem deploy automatizado, monitoramento e log centralizado? | você vai operar no escuro |
+| As fronteiras do negócio estão claras? | você vai dividir no lugar errado e pagar para sempre |
+| Tem gente de plantão para incidente distribuído? | a madrugada vai ser longa |
+
+Com três "não", a resposta é **monolito modular**. E isso não é falta de ambição: é a escolha que mais entrega produto por real investido nessa faixa.
+
+</Nota>
+
+<Explique pergunta="Por que dividir um sistema por camada técnica (um serviço de front, um de regra, um de dados) é pior do que dividir por capacidade de negócio?">
+
+Porque dividir por camada cria serviços que **não funcionam sozinhos**: qualquer funcionalidade atravessa os três, então toda mudança exige alterar e publicar tudo junto — você paga a conta da rede, da observabilidade e da consistência distribuída sem ganhar deploy independente nem autonomia de time. Já a divisão por capacidade de negócio (pedidos, pagamentos, estoque) acompanha a forma como o sistema muda: uma regra nova de pagamento mexe em um serviço só, que tem dono, dados próprios e pode ser publicado e escalado isoladamente. É a diferença entre fronteiras que seguem o negócio e fronteiras que seguem o diagrama técnico.
+
+</Explique>
+
+<Tarefa titulo="Divida (ou não) um sistema de verdade">
+
+Use o seu projeto, ou um sistema que você conhece bem (o app de entrega que você usa, o sistema da faculdade).
+
+1. **Liste as capacidades de negócio** — não as camadas. Algo como: catálogo, carrinho, pagamento, entrega, avaliação, suporte.
+2. **Para cada uma**, escreva: quem seria o dono, quais dados são dela e quais outras capacidades precisam falar com ela.
+3. **Marque os acoplamentos**: onde duas capacidades leem a mesma informação? Quem deveria ser o dono?
+4. **Aplique o teste de realidade** (as cinco perguntas). Qual é a sua conclusão: monolito modular ou serviços?
+5. **Escolha uma fatia candidata** a virar serviço, se um dia precisar, e justifique: por que essa, e não outra?
+6. **Desenhe um fluxo assíncrono**: pegue "pedido confirmado" e escreva os passos da saga, com a **compensação** de cada um.
+7. **Idempotência**: descreva como você impediria uma cobrança duplicada se a mesma mensagem chegasse duas vezes.
+8. **Escreva o parágrafo de decisão**, no formato da aula 1: "depende de X; eu faria A, porque ganho Y e pago Z".
+
+<Dica>
+
+No item 3 está o ouro do exercício. Quando duas capacidades leem e escrevem a mesma tabela, você encontrou o lugar onde uma separação **vai doer** — e, provavelmente, onde as regras de negócio estão misturadas também no monolito. Esse é o primeiro nó a desatar, com ou sem serviços.
+
+</Dica>
+
+<Resposta>
+
+Um recorte da resposta esperada, com o fluxo do item 6:
+
+```texto
+Pedido confirmado (saga)
+  1. reservar estoque      → compensação: liberar reserva
+  2. cobrar pagamento      → compensação: estornar cobrança
+  3. gerar etiqueta/entrega→ compensação: cancelar etiqueta
+  4. notificar cliente     → (sem compensação: só aviso)
+
+Falha no passo 2  →  executa a compensação do passo 1
+Falha no passo 3  →  compensações dos passos 2 e 1, em ordem inversa
+```
+
+E o item 7, do jeito que se faz na prática: cada mensagem carrega um **identificador de operação** (por exemplo, `pedido-1832-cobranca`); antes de cobrar, o serviço tenta gravar esse identificador numa tabela com restrição de unicidade. Se a gravação falhar porque já existe, a mensagem é uma repetição: o serviço confirma e **não cobra de novo**. Simples, barato e resolve o problema mais caro do mundo assíncrono.
+
+Sobre o item 4: na esmagadora maioria dos projetos de comunidade, faculdade e empresa pequena, a resposta honesta é **monolito modular**. Escrever isso com justificativa é uma resposta mais madura do que propor seis serviços.
+
+</Resposta>
+
+</Tarefa>
+
+<Quiz
+  pergunta="Qual é a recomendação padrão para a maioria dos times hoje?"
+  opcoes={[
+    "Microsserviços desde o primeiro dia",
+    "Monolito modular: um deploy com fronteiras internas de verdade",
+    "Monolito sem fronteiras, porque é mais rápido",
+  ]}
+  correta={1}
+  explicacao="Ele entrega a maior parte dos benefícios de organização sem a conta da rede, da consistência distribuída e da operação."
+/>
+
+<Quiz
+  pergunta="Com filas, por que idempotência deixa de ser opcional?"
+  opcoes={[
+    "Porque a fila é lenta",
+    "Porque a mesma mensagem pode chegar duas vezes, e cobrar duas vezes é inaceitável",
+    "Porque a fila não garante ordem alfabética",
+  ]}
+  correta={1}
+  explicacao="Entrega repetida é normal em sistemas distribuídos. A defesa é guardar um identificador da operação e ignorar a repetição."
+/>
+
+<Cartoes itens={[
+  { frente: "O que o monolito compra?", verso: "Chamada de função confiável, transação do banco, depuração num lugar só e infra barata." },
+  { frente: "O que é monolito modular?", verso: "Um deploy com fronteiras internas reais: módulos donos dos próprios dados, sem importar o de dentro do outro." },
+  { frente: "O que microsserviços compram?", verso: "Deploy independente, escala por parte, isolamento de falha e autonomia de time." },
+  { frente: "O que eles cobram?", verso: "Rede, consistência distribuída, observabilidade, operação, dados separados e versionamento de contrato." },
+  { frente: "Síncrono x assíncrono", verso: "Síncrono é simples e acopla no tempo; assíncrono aguenta pico e exige idempotência, nova tentativa e fila de mensagens mortas." },
+  { frente: "O que é saga?", verso: "A transação distribuída virando passos com compensação para cada um, executadas em ordem inversa quando algo falha." },
+  { frente: "Como dividir?", verso: "Por capacidade de negócio (contexto delimitado), nunca por camada técnica." },
+  { frente: "Figueira estranguladora", verso: "Migrar aos poucos com fachada na frente, desviando tráfego por fatia — em vez de reescrever tudo." },
+]} />
+
+## Resumindo
+
+- **Monolito modular** é a escolha padrão: fronteiras reais, um deploy só.
+- Microsserviços compram **deploy independente, escala por parte e autonomia**; cobram rede, consistência, observabilidade e operação.
+- As **falácias da computação distribuída** continuam derrubando sistema.
+- Assíncrono exige **idempotência**, nova tentativa com espera crescente e fila de mensagens mortas.
+- Transação distribuída vira **saga**, com compensação em cada passo.
+- Divida por **capacidade de negócio**, e migre com a **figueira estranguladora**, não com reescrita total.

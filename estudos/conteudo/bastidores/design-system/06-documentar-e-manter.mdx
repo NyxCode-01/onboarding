@@ -1,0 +1,275 @@
+<Aquecimento perguntas={[
+  { p: "Qual é a causa real do retrabalho entre design e código?", r: "Vocabulário diferente dos dois lados e estados não especificados." },
+  { p: "O que vale automatizar entre Figma e código?", r: "A exportação dos valores dos tokens — nunca o CSS do layout." },
+  { p: "O que o dev precisa receber no handoff?", r: "Todos os estados, responsivo, conteúdo extremo, componentes identificados e notas de acessibilidade." },
+]} />
+
+A maior parte dos design systems não morre por problema técnico. Morre por abandono: ninguém documentou, ninguém manteve, ninguém mediu, e um dia cada time voltou a fazer o próprio botão. Esta aula é sobre o que mantém o sistema vivo.
+
+## O caderno que ninguém atualizou
+
+<Nota tipo="analogia" titulo="Pensa assim: o uniforme no armário">
+
+A casa comprou uniformes bonitos. No primeiro mês, todo mundo usou. Aí entrou gente nova que não recebeu o seu, um garçom achou o tecido quente, a lavanderia atrasou — e, em seis meses, metade da equipe está de camiseta própria.
+
+O uniforme não falhou por ser ruim. Falhou porque **ninguém cuidou**: não tinha reposição, não tinha quem ouvisse a queixa do tecido, não tinha quem entregasse ao funcionário novo.
+
+Design system é igual: ele precisa de reposição (versão), de escuta (contribuição) e de recepção (documentação e integração de quem chega).
+
+</Nota>
+
+## A página de um componente
+
+Documentação boa responde dúvida **no momento em que ela aparece**. O modelo que funciona:
+
+```texto
+# Botão
+
+## O que é
+Dispara uma ação na página atual.
+
+## Quando usar
+- Salvar, enviar, confirmar, abrir um modal
+- Ação principal de um formulário
+
+## Quando NÃO usar
+- Para navegar entre páginas → use Link
+- Para alternar uma opção → use Interruptor
+- Mais de um botão primário na mesma tela
+
+## Anatomia
+[imagem] ícone opcional · rótulo · indicador de carregamento
+
+## Variantes
+| Variante | Uso | Quantos por tela |
+| primário | ação principal | 1 |
+| secundário | alternativa | poucos |
+| fantasma | ação de apoio | vários |
+| perigo | destrutivo, com confirmação | raro |
+
+## Estados
+padrão · mouse · foco · pressionado · desabilitado · carregando
+
+## Acessibilidade
+- Alvo mínimo de 44x44 px
+- Foco visível com :focus-visible (nunca remover)
+- Carregando usa aria-busy e bloqueia clique duplo
+- Ícone sozinho exige aria-label com o nome da ação
+
+## Conteúdo
+- Verbo no infinitivo: "Salvar", não "Salvando" nem "Ok"
+- Até 3 palavras
+- Evite "Clique aqui"
+
+## Código
+<Botao variante="primario" tamanho="md" carregando={false}>Salvar</Botao>
+```
+
+Quatro seções que quase ninguém escreve e que valem mais que o resto: **quando não usar**, **acessibilidade**, **conteúdo** (como escrever o texto) e os **estados**.
+
+<Nota tipo="dica" titulo="Onde a documentação deve morar">
+
+| Opção | Bom para |
+| --- | --- |
+| **Storybook** (ou similar) | ver o componente funcionando, com todos os estados, e testar interativamente |
+| **Página no próprio site** | times pequenos: uma rota `/design` com exemplos reais |
+| **Markdown no repositório** | o mínimo viável, e versiona junto com o código |
+| **Figma** | a parte visual, para quem desenha |
+
+O critério que importa não é a ferramenta: é a documentação estar **perto de quem usa** e **versionada junto com o código**. Documento em ferramenta separada, atualizada à mão, desatualiza em dois meses — e documentação errada é pior que ausente.
+
+</Nota>
+
+## Versão, aviso e migração
+
+Design system é biblioteca: ele precisa de versionamento e de um caminho de saída para o que muda.
+
+| Tipo de mudança | Versão | Exemplo |
+| --- | --- | --- |
+| Correção | correção (1.2.**3**) | ajustar contraste do botão desabilitado |
+| Novidade compatível | menor (1.**3**.0) | nova variante "fantasma" |
+| Quebra | maior (**2**.0.0) | renomear a propriedade `tipo` para `variante` |
+
+E o ciclo de aposentadoria, que evita a quebra abrupta:
+
+<Passos itens={[
+  { icone: "📢", titulo: "1. Anunciar", texto: "o que muda, por quê e qual é o substituto" },
+  { icone: "⚠️", titulo: "2. Marcar como obsoleto", texto: "aviso no console e na documentação, com o caminho novo" },
+  { icone: "🔀", titulo: "3. Conviver", texto: "os dois funcionam por um tempo definido (um ou dois trimestres)" },
+  { icone: "🧹", titulo: "4. Remover", texto: "na próxima versão maior, com guia de migração" },
+]} />
+
+O aviso precisa dizer **o que fazer**, não só que algo vai sumir:
+
+```texto
+⚠️ Botão: a propriedade "tipo" foi substituída por "variante".
+   Antes:  <Botao tipo="principal">
+   Agora:  <Botao variante="primario">
+   Remoção prevista: versão 3.0 (abril de 2027)
+   Guia: /design/migracao/2-para-3
+```
+
+## Governança: quem decide
+
+| Modelo | Como funciona | Bom para | Risco |
+| --- | --- | --- | --- |
+| **Central** | um time cuida de tudo | consistência alta | vira gargalo; fila de pedidos |
+| **Federado** | pessoas de vários times mantêm, com combinados | escala bem | precisa de disciplina |
+| **Aberto** | qualquer um contribui, com revisão | adoção alta | sem curadoria, vira bagunça |
+
+Na prática, o que funciona na maioria: **aberto para contribuir, com curadoria de duas ou três pessoas**. Qualquer um propõe; um grupo pequeno revisa e decide.
+
+E o processo de contribuição, escrito e curto:
+
+```texto
+1. Proposta: issue com o problema, onde aparece (prints) e quantas vezes já apareceu
+2. Triagem: é caso de componente novo, de variante ou de uso do que já existe?
+3. Desenho e código: feito por quem propôs, com apoio da curadoria
+4. Revisão: acessibilidade, tokens, nomes, documentação
+5. Publicação: versão, changelog e aviso no canal do time
+```
+
+O passo 2 é o que mais economiza: **a maior parte dos pedidos de componente novo é uso incorreto do que já existe**, ou uma variante que falta.
+
+## Como medir adoção
+
+Sistema sem medição vira opinião. Quatro números fáceis de obter:
+
+| Métrica | Como medir | O que indica |
+| --- | --- | --- |
+| **Telas usando o sistema** | contar telas com componentes do sistema / total | adoção real |
+| **Componentes soltos** | quantos "botão próprio" existem no código | onde o sistema não atende |
+| **Valores fixos** | `grep` por `#` de cor e por `px` no CSS | quanto escapa dos tokens |
+| **Tempo de montar tela** | perguntar ao time | o benefício prometido |
+
+```terminal
+# cores fixas que escaparam dos tokens
+$ grep -rn "#[0-9a-fA-F]\{3,6\}" src/ --include="*.css" | grep -v "tokens.css" | wc -l
+
+# componentes que reimplementam botão
+$ grep -rln "class=\"btn\|<button" src/ | wc -l
+```
+
+Esse primeiro comando, rodado a cada trimestre, conta a história inteira: se o número cai, o sistema está sendo adotado; se sobe, alguma coisa não está atendendo.
+
+<Nota tipo="cuidado" titulo="As seis causas de morte de um design system">
+
+1. **Sem dono.** Todo mundo usa, ninguém mantém.
+2. **Sem caminho de contribuição.** Quem precisa de algo novo faz por fora — e nunca volta.
+3. **Burocrático demais.** Se pedir uma variante leva três semanas, o time clona o componente.
+4. **Documentação desatualizada.** Uma informação errada destrói a confiança nas outras.
+5. **Longe da realidade.** Componentes lindos que não cobrem os casos do produto.
+6. **Sem medição.** Ninguém sabe se está sendo usado, então ninguém defende o investimento.
+
+Repare que **cinco das seis são de processo**, não de design. É por isso que esta aula fecha a trilha.
+
+</Nota>
+
+<Nota tipo="dica" titulo="O plano de um mês, para começar de verdade">
+
+| Semana | O que fazer |
+| --- | --- |
+| **1** | Inventário (aula 1) e definição dos tokens (aula 2) |
+| **2** | Cinco componentes: botão, campo, cartão, modal e aviso — com todos os estados |
+| **3** | Página de documentação com os cinco, incluindo "quando não usar" |
+| **4** | Migrar **uma** tela real inteira e medir: valores fixos antes e depois |
+
+No fim do mês você tem um sistema pequeno, usado de verdade, com números para mostrar. Isso vale mais do que seis meses construindo a biblioteca completa que ninguém adotou.
+
+</Nota>
+
+<Explique pergunta="Por que a maioria dos design systems morre por motivos de processo, e não por qualidade do design?">
+
+Porque o design resolve o problema de uma vez, e o processo precisa resolver todos os dias. Um sistema bem desenhado que não tem dono fica sem quem corrija o bug e sem quem decida o caso novo; sem caminho de contribuição, a pessoa que precisa de algo diferente constrói por fora, e aquilo nunca volta para o sistema; com documentação desatualizada, o time perde a confiança e passa a conferir no código; sem medição, ninguém consegue defender o tempo investido quando as prioridades apertam. Em todos esses casos, o conjunto de componentes continua tecnicamente bom — e simplesmente deixa de ser usado, que é a única forma de morte que importa.
+
+</Explique>
+
+<Tarefa titulo="Documente, versione e meça">
+
+1. **Escreva a página de documentação** de um componente seu, com todas as seções do modelo — especialmente **"quando não usar"**, **acessibilidade** e **conteúdo** (como escrever o texto).
+2. **Publique onde o time vê**: Storybook, uma rota no próprio produto ou um Markdown no repositório. O critério é estar perto de quem usa.
+3. **Escreva o processo de contribuição** em até dez linhas: como alguém propõe, quem revisa, o que é obrigatório para aceitar.
+4. **Defina a curadoria**: quem são as duas ou três pessoas que decidem? (Se o projeto é seu sozinho, escreva "eu" e o critério que você vai seguir.)
+5. **Meça a adoção agora**: rode os dois comandos da aula e anote os números de hoje. Coloque um lembrete para repetir em três meses.
+6. **Simule uma depreciação**: escolha uma propriedade ou componente que você mudaria, e escreva o aviso completo, com o antes, o depois, a data de remoção e o guia.
+7. **Escreva o changelog** das últimas mudanças do seu projeto no formato: adicionado, alterado, corrigido, obsoleto, removido.
+8. **Avalie as seis causas de morte**: quais já estão presentes no seu projeto hoje? Escolha a mais perigosa e escreva o que fazer nesta semana.
+9. **Se estiver começando do zero**: siga o plano de um mês e faça pelo menos a semana 1 agora — o inventário e os tokens.
+
+<Dica>
+
+No item 5, não se assuste com o número de cores fixas: em produto com alguns anos, passar de 200 é normal. O valor do exercício não é o número absoluto, é a **tendência**: medir hoje e medir daqui a três meses responde, sem discussão, se o sistema está sendo adotado.
+
+</Dica>
+
+<Resposta>
+
+Um exemplo de changelog bem escrito, do item 7:
+
+```texto
+## [2.1.0] — 2026-12-05
+
+### Adicionado
+- Botão: variante "fantasma" para ações de apoio
+- Campo: suporte a mensagem de ajuda abaixo do rótulo
+
+### Alterado
+- Cartão: espaçamento interno de 12px para --espaco-4 (16px)
+
+### Corrigido
+- Botão desabilitado: contraste subiu de 2,9:1 para 4,5:1 (WCAG AA)
+- Modal: foco volta para o elemento que o abriu ao fechar
+
+### Obsoleto
+- Botão: propriedade "tipo" — use "variante". Remoção na 3.0 (abril/2027)
+
+### Removido
+- Selo: variante "neon", sem uso há 2 versões
+```
+
+Repare no item de correção de contraste: ele mostra **o número antes e depois**. Esse tipo de registro é o que transforma o design system de "preferência estética" em trabalho com resultado verificável — exatamente o argumento que você vai precisar quando alguém perguntar por que vale investir tempo nisso.
+
+E agora, para praticar de verdade: os desafios desta trilha, no repositório, montam um sistema pequeno de ponta a ponta — tokens, três componentes com todos os estados, auditoria de acessibilidade e a página de documentação.
+
+</Resposta>
+
+</Tarefa>
+
+<Quiz
+  pergunta="Qual seção da documentação de um componente é a mais esquecida e mais valiosa?"
+  opcoes={["A lista de propriedades", "O 'quando não usar'", "A imagem do componente"]}
+  correta={1}
+  explicacao="É ela que evita o uso errado — e uso errado é o que volta a espalhar inconsistência mesmo com componentes oficiais."
+/>
+
+<Quiz
+  pergunta="Qual é a causa mais comum da morte de um design system?"
+  opcoes={[
+    "Design ruim dos componentes",
+    "Problemas de processo: sem dono, sem contribuição, sem documentação atualizada e sem medição",
+    "Escolha errada de framework",
+  ]}
+  correta={1}
+  explicacao="Cinco das seis causas clássicas são de processo. O conjunto continua bom; simplesmente deixa de ser usado."
+/>
+
+<Cartoes itens={[
+  { frente: "As seções que quase ninguém escreve", verso: "Quando NÃO usar, acessibilidade, conteúdo (como escrever o texto) e os estados." },
+  { frente: "Onde a documentação deve morar?", verso: "Perto de quem usa e versionada junto com o código — Storybook, rota no produto ou Markdown no repositório." },
+  { frente: "O ciclo de depreciação", verso: "Anunciar, marcar como obsoleto com o substituto, conviver por um prazo e remover na próxima versão maior." },
+  { frente: "O modelo de governança que mais funciona", verso: "Aberto para contribuir, com curadoria de duas ou três pessoas." },
+  { frente: "O passo que mais economiza na contribuição", verso: "A triagem: a maior parte dos pedidos de componente novo é uso incorreto do que já existe." },
+  { frente: "Como medir adoção", verso: "Telas usando o sistema, componentes soltos, valores fixos no CSS e tempo de montar tela." },
+  { frente: "As seis causas de morte", verso: "Sem dono, sem contribuição, burocracia, documentação desatualizada, distância da realidade e falta de medição." },
+  { frente: "O plano de um mês", verso: "Semana 1 inventário e tokens; 2 cinco componentes; 3 documentação; 4 migrar uma tela e medir." },
+]} />
+
+## Resumindo
+
+- Documentação boa tem **quando não usar**, acessibilidade, conteúdo e estados.
+- Ela mora **perto de quem usa** e versionada com o código.
+- Mudança quebra? **Anuncie, marque, conviva e remova** — com guia de migração.
+- Governança que funciona: **aberta com curadoria pequena**, e triagem antes de criar.
+- **Meça a adoção**: valores fixos no CSS contam a história melhor que qualquer opinião.
+- Cinco das seis causas de morte são **de processo**.
+- Comece pequeno: **um mês**, cinco componentes e uma tela migrada de verdade.

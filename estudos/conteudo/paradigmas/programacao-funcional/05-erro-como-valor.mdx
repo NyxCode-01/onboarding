@@ -1,0 +1,350 @@
+<Aquecimento perguntas={[
+  { p: "O que é uma função de ordem superior?", r: "Uma função que recebe outra função como argumento, ou que devolve uma função." },
+  { p: "O que é closure?", r: "Uma função que guarda o ambiente onde nasceu e continua acessando aquelas variáveis." },
+  { p: "O que é composição?", r: "Encadear funções pequenas, onde a saída de uma vira a entrada da outra (pipe)." },
+]} />
+
+Quase todo bug de produção que termina em tela branca tem a mesma origem: alguma coisa falhou e **ninguém foi obrigado a tratar**. Esta aula é sobre a ideia funcional que ataca isso de frente — tornar a falha um **valor** que aparece na assinatura, em vez de uma surpresa que estoura do nada.
+
+## O garçom que grita e o que volta com um bilhete
+
+<Nota tipo="analogia" titulo="Pensa assim: duas cozinhas">
+
+Na **cozinha A**, quando falta um ingrediente, o cozinheiro grita e larga tudo. O grito sobe pelo salão até alguém decidir o que fazer. Quem estava no meio do caminho não sabe o que aconteceu; sobrou panela no fogo.
+
+Na **cozinha B**, o prato volta com um bilhete: "sem camarão hoje, substituo por peixe?". O garçom **precisa** olhar o bilhete antes de servir: a resposta já vem com as duas possibilidades.
+
+A primeira é a exceção; a segunda é o erro como valor. As duas existem em toda linguagem, e a diferença prática é esta: no bilhete, quem chamou é **obrigado** a ver que pode ter dado errado.
+
+</Nota>
+
+## O problema do nulo
+
+O criador do `null`, Tony Hoare, chamou a invenção de "erro de um bilhão de dólares". O motivo é simples:
+
+```python
+usuario = buscar_usuario(id)
+print(usuario.nome)        # 💥 AttributeError se não achou
+```
+
+A assinatura de `buscar_usuario` diz que devolve um usuário. **Mentira**: às vezes devolve nada. Quem chama só descobre quando quebra — e o erro aparece longe da causa, com a mensagem mais inútil do mundo (`None has no attribute nome`, `Cannot read properties of undefined`).
+
+## Opcional: dizer na cara que pode não ter
+
+<Abas>
+<Aba rotulo="Python">
+
+```python
+from typing import Optional
+
+def buscar_usuario(id: int) -> Optional[Usuario]:
+    ...
+
+# quem chama é lembrado pelo tipo
+usuario = buscar_usuario(10)
+if usuario is None:
+    return "usuário não encontrado"
+print(usuario.nome)
+```
+
+Com um verificador de tipos (mypy, Pyright, ou o próprio VS Code), acessar `.nome` sem checar vira **aviso na hora de escrever**, não erro em produção.
+
+</Aba>
+<Aba rotulo="TypeScript">
+
+```typescript
+function buscarUsuario(id: number): Usuario | null {
+  // ...
+}
+
+const usuario = buscarUsuario(10);
+console.log(usuario.nome);       // ❌ erro de compilação com strictNullChecks
+
+if (usuario !== null) {
+  console.log(usuario.nome);     // ✅ agora o tipo é Usuario
+}
+
+// e os atalhos do dia a dia
+const nome = usuario?.nome ?? "visitante";
+```
+
+O `strictNullChecks` ligado é, sozinho, um dos maiores ganhos de qualidade que um projeto JavaScript pode ter.
+
+</Aba>
+<Aba rotulo="Java">
+
+```java
+public Optional<Usuario> buscarUsuario(int id) { ... }
+
+String nome = buscarUsuario(10)
+        .map(Usuario::getNome)
+        .orElse("visitante");
+
+buscarUsuario(10).ifPresentOrElse(
+        usuario -> enviarEmail(usuario),
+        () -> log.warn("usuário não encontrado"));
+```
+
+</Aba>
+<Aba rotulo="Go">
+
+```go
+usuario, encontrado := buscarUsuario(10)
+if !encontrado {
+	return fmt.Errorf("usuário %d não encontrado", 10)
+}
+fmt.Println(usuario.Nome)
+```
+
+</Aba>
+</Abas>
+
+## Erro como valor: a assinatura conta a verdade
+
+O passo seguinte é devolver **o resultado ou o motivo da falha**, no mesmo retorno. O Go faz isso em toda a biblioteca padrão, e é o exemplo mais usado no mercado:
+
+```go
+func lerConfig(caminho string) (Config, error) {
+	dados, err := os.ReadFile(caminho)
+	if err != nil {
+		return Config{}, fmt.Errorf("lendo %s: %w", caminho, err)
+	}
+
+	var cfg Config
+	if err := json.Unmarshal(dados, &cfg); err != nil {
+		return Config{}, fmt.Errorf("json inválido em %s: %w", caminho, err)
+	}
+
+	return cfg, nil
+}
+```
+
+Ninguém consegue usar `lerConfig` sem **ver** que existe um `error` ali. E repare no `%w`: ele embrulha o erro original, mantendo a trilha — quando o problema chega no topo, a mensagem conta a história inteira (`lendo config.json: permissão negada`).
+
+A mesma ideia, à mão, em Python:
+
+```python
+from dataclasses import dataclass
+
+@dataclass
+class Ok:
+    valor: object
+
+@dataclass
+class Falha:
+    motivo: str
+
+def validar_idade(texto: str) -> Ok | Falha:
+    if not texto.strip():
+        return Falha("idade vazia")
+    if not texto.isdigit():
+        return Falha(f"'{texto}' não é número")
+    idade = int(texto)
+    if not 0 < idade < 130:
+        return Falha(f"idade fora da faixa: {idade}")
+    return Ok(idade)
+
+resultado = validar_idade(entrada)
+match resultado:
+    case Ok(valor):
+        cadastrar(valor)
+    case Falha(motivo):
+        mostrar_erro(motivo)
+```
+
+Em linguagens funcionais isso tem nome — `Result`, `Either` — e em Rust é o jeito padrão de lidar com falha.
+
+## Exceção ou valor? A linha que separa
+
+Não é "exceção é ruim". É cada uma no seu lugar:
+
+| Use **valor de retorno** | Use **exceção** |
+| --- | --- |
+| Falha **esperada**: validação, não encontrado, formato inválido | Falha **excepcional**: banco fora do ar, disco cheio |
+| Faz parte das regras do negócio | Erro de programação (índice inválido, tipo errado) |
+| Quem chama **vai** querer tratar | Ninguém local consegue tratar; sobe para o topo |
+| Acontece o tempo todo | Acontece raramente |
+
+A pergunta prática: **"quem chamou vai querer decidir o que fazer?"** Se sim, devolva valor. Se a única resposta razoável é "aborta e registra", exceção está certa.
+
+<Nota tipo="cuidado" titulo="O pecado capital: engolir o erro">
+
+```python
+try:
+    processar(pedido)
+except Exception:
+    pass            # 💀
+```
+
+```javascript
+try {
+  await salvar(pedido);
+} catch (e) {
+  console.log("erro");   // 💀 perdeu a mensagem, a pilha e a causa
+}
+```
+
+Isso transforma um erro em um mistério: o sistema continua rodando com dado errado e **ninguém fica sabendo**. É a causa de bugs que levam meses para aparecer.
+
+O mínimo aceitável: registrar o erro completo (com pilha), e **ou** tratar de verdade **ou** deixar subir. E nunca capture `Exception` genérica quando você só esperava uma falha específica.
+
+</Nota>
+
+## Encadear operações que podem falhar
+
+Quando três passos podem falhar, o código tende a virar escada:
+
+```python
+# escada
+dados = ler_arquivo(caminho)
+if dados is None:
+    return erro("não leu")
+config = interpretar(dados)
+if config is None:
+    return erro("json inválido")
+porta = validar_porta(config)
+if porta is None:
+    return erro("porta inválida")
+```
+
+Com erro como valor e uma função de ordem superior (a aula anterior!), dá para encadear de forma que o primeiro erro **curto-circuita** o resto:
+
+```python
+def entao(resultado, funcao):
+    """Aplica a função só se o resultado for Ok; se for Falha, repassa."""
+    return funcao(resultado.valor) if isinstance(resultado, Ok) else resultado
+
+resultado = entao(entao(ler_arquivo(caminho), interpretar), validar_porta)
+
+match resultado:
+    case Ok(porta):
+        subir_servidor(porta)
+    case Falha(motivo):
+        logger.error("configuração inválida: %s", motivo)
+```
+
+Esse padrão é conhecido como "programação em trilho": enquanto está tudo certo, o valor segue no trilho principal; no primeiro erro, ele muda para o trilho de falha e vai direto até o fim. É o mesmo encadeamento do `pipe`, com uma regra a mais.
+
+<Nota tipo="dica" titulo="O que uma boa mensagem de erro tem">
+
+Erro como valor só paga a conta se a mensagem prestar. A fórmula:
+
+> **o que falhou** + **com qual dado** + **o que fazer**
+
+| Ruim | Bom |
+| --- | --- |
+| `erro ao salvar` | `erro ao salvar pedido 1832: campo "email" vazio` |
+| `Invalid input` | `idade inválida: "abc" não é número (envie um inteiro entre 1 e 130)` |
+| `500 Internal Server Error` | `falha ao consultar o estoque (tente novamente em instantes)` — e o detalhe técnico no log |
+
+E cuidado com o lado oposto: **mensagem para o usuário não leva detalhe interno** (consulta SQL, caminho de arquivo, pilha). Isso vira informação para quem quer atacar — assunto da trilha de Segurança para devs.
+
+</Nota>
+
+<Explique pergunta="Por que devolver `Optional`/`| null` é melhor do que simplesmente devolver nulo sem avisar?">
+
+Porque a falha passa a fazer parte do **contrato** da função, e não de uma nota de rodapé na documentação que ninguém lê. Com o tipo declarado, quem chama é avisado pelo editor e pelo verificador de tipos no momento de escrever o código, e o esquecimento vira erro de compilação em vez de exceção em produção, longe da causa. Além disso, a assinatura passa a contar a verdade sobre o comportamento: "isso pode não encontrar nada" deixa de ser conhecimento oral da equipe e vira informação verificável pela máquina.
+
+</Explique>
+
+<Tarefa titulo="Transforme falhas em valores">
+
+1. **Ache no seu código** três funções que podem falhar e não dizem isso na assinatura: devolvem `null`/`None`, devolvem `-1`, ou lançam exceção sem documentar.
+2. **Classifique cada uma** na tabela "valor x exceção": a falha é esperada ou excepcional?
+3. **Reescreva uma** devolvendo `Optional`/`| null` com o tipo declarado, e ajuste quem chama. Se o seu projeto é TypeScript, confira se o `strictNullChecks` está ligado.
+4. **Reescreva outra** com `Ok`/`Falha` (ou tupla `(valor, erro)`), com mensagens no formato "o que falhou + com qual dado + o que fazer".
+5. **Escreva os testes** dos dois caminhos: o do sucesso **e** o de cada tipo de falha. Esse é o teste que quase ninguém escreve.
+6. **Caça ao erro engolido**: procure `except: pass`, `catch {}` ou `catch (e) { console.log(e) }` no seu projeto. Achou? Conserte um: registre com a pilha e decida tratar ou deixar subir.
+7. **Encadeamento**: escreva uma validação de cadastro com três passos que podem falhar (nome, e-mail, idade) e junte os três de modo que a primeira falha interrompa o resto, devolvendo a mensagem certa.
+
+<Dica>
+
+No item 7, existem duas decisões possíveis e as duas são válidas: **parar na primeira falha** (mais simples) ou **juntar todas as mensagens** (melhor para formulário, porque o usuário corrige tudo de uma vez). Escolha uma e diga por quê — essa justificativa é o tipo de coisa que a entrevista adora perguntar.
+
+</Dica>
+
+<Resposta>
+
+O item 7 com coleta de todas as mensagens, que é o mais útil em formulário:
+
+```python
+def validar_cadastro(dados: dict) -> Ok | Falha:
+    erros = []
+
+    nome = dados.get("nome", "").strip()
+    if len(nome) < 2:
+        erros.append("nome: informe ao menos 2 caracteres")
+
+    email = dados.get("email", "").strip()
+    if "@" not in email:
+        erros.append(f"email: '{email}' não parece um e-mail válido")
+
+    idade_texto = str(dados.get("idade", "")).strip()
+    if not idade_texto.isdigit():
+        erros.append(f"idade: '{idade_texto}' não é número")
+    elif not 0 < int(idade_texto) < 130:
+        erros.append(f"idade: {idade_texto} fora da faixa de 1 a 129")
+
+    if erros:
+        return Falha("; ".join(erros))
+    return Ok({"nome": nome, "email": email, "idade": int(idade_texto)})
+```
+
+```python
+def test_cadastro_valido():
+    assert validar_cadastro({"nome": "Ana", "email": "a@b.com", "idade": "30"}) == Ok(
+        {"nome": "Ana", "email": "a@b.com", "idade": 30}
+    )
+
+def test_junta_todos_os_erros():
+    resultado = validar_cadastro({"nome": "A", "email": "x", "idade": "abc"})
+    assert isinstance(resultado, Falha)
+    assert "nome" in resultado.motivo and "email" in resultado.motivo and "idade" in resultado.motivo
+```
+
+Três coisas para reparar: a função é **pura** (recebe dados, devolve resultado, não grava nada), as mensagens dizem **qual campo e qual valor**, e o teste do caminho de erro é tão importante quanto o do sucesso.
+
+</Resposta>
+
+</Tarefa>
+
+<Quiz
+  pergunta="Qual falha é melhor tratada devolvendo um valor em vez de lançar exceção?"
+  opcoes={[
+    "Disco cheio ao gravar o arquivo",
+    "Usuário digitou um e-mail inválido no formulário",
+    "Falha de conexão com o banco de dados",
+  ]}
+  correta={1}
+  explicacao="Validação é falha esperada, faz parte das regras e quem chamou vai querer tratar. As outras duas são excepcionais."
+/>
+
+<Quiz
+  pergunta="Por que `except Exception: pass` é tão perigoso?"
+  opcoes={[
+    "Porque deixa o código lento",
+    "Porque esconde o erro: o sistema segue com dado errado e ninguém fica sabendo",
+    "Porque não funciona em produção",
+  ]}
+  correta={1}
+  explicacao="Erro engolido vira mistério. O mínimo é registrar com a pilha e decidir: tratar de verdade ou deixar subir."
+/>
+
+<Cartoes itens={[
+  { frente: "O problema do nulo", verso: "A assinatura promete um valor e às vezes devolve nada: quem chama só descobre quando quebra, longe da causa." },
+  { frente: "O que Optional resolve?", verso: "Coloca a possibilidade de falha no contrato: o editor e o verificador de tipos avisam antes de rodar." },
+  { frente: "Erro como valor", verso: "Devolver resultado ou motivo da falha no mesmo retorno (o (valor, err) do Go, o Result do Rust)." },
+  { frente: "Valor ou exceção?", verso: "Valor para falha esperada que quem chamou vai tratar; exceção para o excepcional e para erro de programação." },
+  { frente: "O pecado capital", verso: "Engolir o erro (except: pass): o sistema segue com dado errado e ninguém sabe." },
+  { frente: "A fórmula da boa mensagem", verso: "O que falhou + com qual dado + o que fazer. E nunca detalhe interno para o usuário." },
+  { frente: "Programação em trilho", verso: "Encadear passos que podem falhar: no primeiro erro, o valor muda de trilho e vai direto ao fim." },
+]} />
+
+## Resumindo
+
+- Falha que não aparece na **assinatura** vira surpresa em produção.
+- **Opcional** (`Optional`, `| null` com verificação estrita) põe o "pode não ter" no contrato.
+- **Erro como valor** devolve resultado ou motivo juntos — o `(valor, err)` do Go é o exemplo mais comum.
+- **Valor** para falha esperada; **exceção** para o excepcional e para erro de programação.
+- Nunca **engula** erro: registre com a pilha e decida tratar ou deixar subir.
+- Mensagem boa diz **o que falhou, com qual dado e o que fazer** — sem detalhe interno para o usuário.

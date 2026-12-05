@@ -1,0 +1,335 @@
+<Aquecimento perguntas={[
+  { p: "Qual a diferença entre stub, fake e espião?", r: "Stub devolve resposta pronta; fake é implementação simples que funciona; espião anota o que aconteceu." },
+  { p: "Qual o segredo para testar código que depende do mundo externo?", r: "Injetar a dependência: receber por parâmetro em vez de criar lá dentro." },
+  { p: "O que significa código difícil de testar?", r: "Aviso de projeto: a função faz coisa demais ou esconde dependência." },
+]} />
+
+Depurar é a habilidade que mais separa quem está começando de quem já tem estrada — e, curiosamente, é a menos ensinada. A diferença não é saber mais comandos: é **trocar o chute pelo método**.
+
+## O prato que saiu errado
+
+<Nota tipo="analogia" titulo="Pensa assim: o molho salgado">
+
+O molho saiu salgado demais. Tem dois jeitos de resolver.
+
+O primeiro: jogar fora, refazer tudo, torcer. Às vezes funciona e você nunca descobre o que houve — então vai acontecer de novo.
+
+O segundo: provar o caldo **antes** do tomate. Salgado? Então o problema é anterior. Provar o caldo puro. Normal? Então foi entre um e outro. Em três provas, você sabe exatamente qual etapa estragou — e aí conserta a etapa, não o prato.
+
+Isso é depuração: **ir cortando o problema pela metade até sobrar uma causa só**. É método, não talento.
+
+</Nota>
+
+## O método, em cinco passos
+
+<Passos itens={[
+  { icone: "👀", titulo: "1. Observar", texto: "o que exatamente acontece? mensagem completa, dados, horário" },
+  { icone: "🔁", titulo: "2. Reproduzir", texto: "fazer o bug acontecer quando você quiser" },
+  { icone: "💡", titulo: "3. Levantar hipótese", texto: "'eu acho que é X, porque Y'" },
+  { icone: "🧪", titulo: "4. Testar a hipótese", texto: "um experimento que prova ou derruba, não os dois" },
+  { icone: "✅", titulo: "5. Concluir e provar", texto: "corrigir e escrever o teste que teria pegado" },
+]} />
+
+O passo que todo mundo pula é o **2**. Sem reprodução confiável, você não sabe se corrigiu: só sabe que não viu acontecer de novo hoje.
+
+## Passo 1 e 2: observar e reproduzir
+
+Antes de mexer em qualquer linha:
+
+| Pergunta | Por que importa |
+| --- | --- |
+| Qual é a **mensagem completa**? | a última linha tem o tipo e o texto do erro |
+| Qual a **entrada exata** que causou? | mesmo dado, mesmo bug |
+| **Sempre** acontece, ou às vezes? | "às vezes" aponta para tempo, ordem, concorrência ou cache |
+| Funcionava antes? **Quando** parou? | se parou, alguma mudança causou (e o Git sabe qual) |
+| Acontece **só** em produção? | então é ambiente: versão, variável, dado ou fuso |
+
+E a primeira meta: **transformar o bug num caso mínimo**. Vá cortando — menos dados, menos passos, menos código — até que qualquer corte a mais faça o bug sumir. O que sobrar é o bug, nu.
+
+Normalmente o caso mínimo **já é a resposta**: quando você consegue reproduzir com três linhas, a causa fica óbvia.
+
+## Passo 3 e 4: hipótese e experimento
+
+Aqui está a diferença entre método e chute:
+
+| Chute | Método |
+| --- | --- |
+| "deixa eu mudar isso e ver" | "se a causa for X, então ao mudar Y o resultado deve ser Z" |
+| muda três coisas ao mesmo tempo | muda **uma** coisa por experimento |
+| não anota nada | anota o que testou e o que descobriu |
+| recomeça do zero quando se perde | tem uma lista do que já foi descartado |
+
+A frase que organiza tudo: **"eu acho que é X, porque Y; e se for, então Z vai acontecer."** Se Z não acontece, a hipótese caiu — e isso é progresso, não fracasso.
+
+## Imprimir direito
+
+`print` não é feio: é rápido e sempre funciona. Mas tem jeito certo:
+
+```python
+# ruim
+print(x)
+print("aqui")
+print("aqui2")
+
+# bom
+print(f"[calcular_total] itens={itens!r} tipo={type(itens)}")
+print(f"[calcular_total] subtotal={subtotal} frete={frete}")
+```
+
+Três regras: **identifique** de onde veio (o nome da função), **mostre o valor e o tipo** (`!r` e `type` pegam o "era texto e eu achava que era número"), e imprima **antes e depois** da linha suspeita, para saber de que lado está o problema.
+
+<Nota tipo="cuidado" titulo="E apague depois">
+
+`print` esquecido no código é o rastro clássico de depuração às pressas — e em produção vira log sujo, lento e às vezes com dado pessoal. Antes do commit: procure por eles (`grep -rn "print(" .`) e troque por log de verdade, com nível (`debug`, `info`, `error`), quando a informação tiver valor permanente.
+
+</Nota>
+
+## O depurador
+
+O depurador congela o programa e deixa você olhar tudo. Vale muito a pena aprender: cinco minutos para configurar, e você economiza horas para sempre.
+
+| Recurso | O que faz |
+| --- | --- |
+| **Ponto de parada** | o programa para naquela linha |
+| **Passo sobre** (*step over*) | executa a linha e para na próxima |
+| **Passo dentro** (*step into*) | entra na função chamada |
+| **Pilha de chamadas** | mostra quem chamou quem até ali |
+| **Observar** (*watch*) | acompanha o valor de uma variável |
+| **Ponto de parada condicional** | só para quando `item.id == 42` |
+
+O último é o truque que poucos conhecem: em vez de apertar "continuar" trezentas vezes até chegar no item problemático, você diz a condição e o depurador para exatamente lá.
+
+| Linguagem | Como começar |
+| --- | --- |
+| Python | `breakpoint()` no código, ou o botão de depurar do VS Code |
+| JavaScript | `debugger;` no código, com o DevTools aberto; ou o depurador do VS Code |
+| Java | botão de depurar da IDE (IntelliJ, VS Code) |
+| Go | `dlv debug`, ou o depurador do VS Code |
+
+## A bissecção: achar o commit culpado
+
+Funcionava semana passada e hoje não funciona mais. Em vez de ler 60 commits, deixe o Git fazer busca binária:
+
+```terminal
+$ git bisect start
+$ git bisect bad                 # o commit atual está quebrado
+$ git bisect good a1b2c3d        # esse commit antigo funcionava
+# o Git te coloca no meio do caminho; você testa e responde:
+$ git bisect good                # ou: git bisect bad
+# ... repete umas 5 ou 6 vezes ...
+# "a1b2c3d is the first bad commit"
+$ git bisect reset
+```
+
+Com 64 commits suspeitos, são **6 testes** até achar o culpado. É o mesmo princípio da busca binária da trilha de algoritmos, aplicado à história do projeto — e, quando o teste é automatizável, dá até para rodar sozinho com `git bisect run`.
+
+<Nota tipo="dica" titulo="Funciona na minha máquina: a lista dos suspeitos">
+
+Quando o bug só aparece em outro lugar, é quase sempre um destes seis:
+
+| Suspeito | Como conferir |
+| --- | --- |
+| **Versão** diferente (linguagem, biblioteca) | `node -v`, `python --version`, travar versões no projeto |
+| **Variável de ambiente** ausente ou diferente | comparar o `.env` com o do servidor |
+| **Dados** diferentes | produção tem o registro estranho que o seu banco não tem |
+| **Fuso horário** | o servidor costuma estar em UTC, o seu computador não |
+| **Maiúsculas no nome de arquivo** | Linux diferencia `Usuario.js` de `usuario.js`; Windows e Mac, não |
+| **Cache** (navegador, CDN, build) | testar em aba anônima, limpar o cache do build |
+
+</Nota>
+
+## Um caso real, do começo ao fim
+
+> "O relatório de produtos está sumindo com os dez primeiros itens."
+
+```python
+def pagina(itens, numero, tamanho=10):
+    inicio = numero * tamanho
+    return itens[inicio:inicio + tamanho]
+```
+
+**Observar**: a página 1 não mostra os produtos que estão no começo da lista.
+**Reproduzir**: caso mínimo em três linhas.
+
+```python
+>>> pagina([1,2,3,4,5,6,7,8,9,10,11,12], 1, tamanho=10)
+[11, 12]
+```
+
+**Hipótese**: "eu acho que é a conta do início, porque a página 1 está pulando dez itens; se for, então a página 0 deve mostrar os dez primeiros".
+
+**Experimento**:
+
+```python
+>>> pagina([1,2,3,4,5,6,7,8,9,10,11,12], 0, tamanho=10)
+[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+```
+
+Confirmado: a função conta páginas a partir de **zero**, e a tela chama a partir de **um**. Um erro de um a mais (*off-by-one*), o bug mais comum da computação.
+
+**Concluir e provar**: decidir a regra (a página começa em 1), corrigir e **escrever o teste**.
+
+```python
+def pagina(itens, numero, tamanho=10):
+    if numero < 1:
+        raise ValueError("a página começa em 1")
+    inicio = (numero - 1) * tamanho
+    return itens[inicio:inicio + tamanho]
+```
+
+```python
+def test_primeira_pagina_traz_os_primeiros_itens():
+    assert pagina(list(range(1, 13)), 1, tamanho=10) == list(range(1, 11))
+
+def test_ultima_pagina_traz_o_resto():
+    assert pagina(list(range(1, 13)), 2, tamanho=10) == [11, 12]
+
+def test_pagina_zero_e_recusada():
+    with pytest.raises(ValueError):
+        pagina([1, 2, 3], 0)
+```
+
+<Nota tipo="cuidado" titulo="A correção sem entendimento é a pior de todas">
+
+Mexer até parar de dar erro é tentador e perigoso: você pode ter escondido o sintoma e deixado a causa viva, ou criado um bug novo que aparece em outro lugar.
+
+O critério de encerramento: **você consegue explicar por que quebrava e por que agora não quebra mais.** Se não consegue, continue investigando.
+
+E a regra de ouro do fim: **todo bug corrigido vira um teste**. Sem isso, ele volta — e volta sempre no pior dia.
+
+</Nota>
+
+<Nota tipo="ia" titulo="O que entregar para a IA">
+
+Pedir "conserta isso" com o código inteiro colado é o pior uso possível: ela não tem o contexto e vai chutar.
+
+O que funciona: entregar o **caso mínimo**, a **mensagem completa** e a sua **hipótese** — *"com esta entrada, esperava X e veio Y; acho que é a conta do início da página; o que mais poderia causar isso?"*. Aí ela trabalha como um colega que pensa junto.
+
+E lembre: depuração é a habilidade que a entrevista técnica mais cutuca, porque é a que mais mostra raciocínio. Terceirizar ela inteira é abrir mão do que te torna contratável.
+
+</Nota>
+
+<Explique pergunta="Por que reproduzir o bug de forma confiável é mais importante do que começar a corrigi-lo?">
+
+Porque sem reprodução você não tem como saber se a correção funcionou: o bug pode simplesmente não ter aparecido hoje. Reproduzir dá três coisas de uma vez: a certeza do que está acontecendo, um jeito rápido de testar cada hipótese sem esperar o cliente reclamar, e o ponto de partida do teste automatizado que vai impedir a volta. Além disso, o próprio esforço de reduzir o caso ao mínimo costuma revelar a causa — quando o bug cabe em três linhas, ele quase sempre fica óbvio.
+
+</Explique>
+
+<Tarefa titulo="Depure com método, e prove">
+
+**Parte 1: o caso dado**
+
+Este código deveria devolver os três produtos mais vendidos, do maior para o menor, mas está errado:
+
+```python
+def mais_vendidos(vendas, quantidade=3):
+    totais = {}
+    for venda in vendas:
+        totais[venda["produto"]] = venda["unidades"]
+    ordenado = sorted(totais.items(), key=lambda par: par[0], reverse=True)
+    return ordenado[:quantidade]
+```
+
+```python
+vendas = [
+    {"produto": "café", "unidades": 10},
+    {"produto": "pão", "unidades": 4},
+    {"produto": "café", "unidades": 7},
+    {"produto": "bolo", "unidades": 9},
+]
+```
+
+1. **Observe e reproduza**: rode e anote a saída. O que você esperava?
+2. **Levante duas hipóteses** no formato "acho que é X, porque Y".
+3. **Teste uma por vez**, anotando o experimento e o resultado.
+4. **Corrija** e explique, em duas linhas, por que quebrava.
+5. **Escreva três testes**, incluindo um caso de borda (lista vazia, empate ou menos produtos que a quantidade pedida).
+
+**Parte 2: a bissecção**
+
+6. Num repositório seu com pelo menos 10 commits, escolha um commit antigo que funcionava e use `git bisect` para encontrar quando algo mudou (se não tiver bug, "quebre" um teste de propósito num commit do meio, num branch de treino).
+7. Anote quantos passos foram necessários e compare com o número de commits.
+
+<Dica>
+
+Na parte 1, repare em **duas** coisas erradas e não apenas uma: o que acontece com o produto que aparece duas vezes, e por qual campo a lista está sendo ordenada. A saída do item 1 entrega as duas.
+
+</Dica>
+
+<Resposta>
+
+**Saída observada:** `[('pão', 4), ('café', 7), ('bolo', 9)]` — ordenado por nome, e com o café valendo 7 em vez de 17.
+
+Os dois bugs:
+
+| Bug | Linha | Por que |
+| --- | --- | --- |
+| Soma perdida | `totais[...] = venda["unidades"]` | **substitui** em vez de somar: a segunda venda de café apaga a primeira |
+| Ordem errada | `key=lambda par: par[0]` | ordena pelo **nome** (posição 0), não pelas unidades (posição 1) |
+
+Corrigido:
+
+```python
+def mais_vendidos(vendas, quantidade=3):
+    totais = {}
+    for venda in vendas:
+        totais[venda["produto"]] = totais.get(venda["produto"], 0) + venda["unidades"]
+    ordenado = sorted(totais.items(), key=lambda par: par[1], reverse=True)
+    return ordenado[:quantidade]
+```
+
+```python
+def test_soma_vendas_do_mesmo_produto():
+    assert mais_vendidos(VENDAS, 1) == [("café", 17)]
+
+def test_ordena_do_maior_para_o_menor():
+    assert mais_vendidos(VENDAS) == [("café", 17), ("bolo", 9), ("pão", 4)]
+
+def test_lista_vazia_devolve_lista_vazia():
+    assert mais_vendidos([]) == []
+```
+
+Repare que o primeiro bug **só aparece com dado repetido**: com uma venda por produto, o código errado passa. É o retrato do que a aula 3 dizia — o bug mora no caso que ninguém testou.
+
+</Resposta>
+
+</Tarefa>
+
+<Quiz
+  pergunta="Qual é o primeiro passo ao receber um bug?"
+  opcoes={[
+    "Procurar a linha suspeita e mudar",
+    "Conseguir reproduzir o problema quando você quiser",
+    "Reescrever a função do zero",
+  ]}
+  correta={1}
+  explicacao="Sem reprodução confiável você não sabe se corrigiu — só sabe que não viu acontecer hoje."
+/>
+
+<Quiz
+  pergunta="Com 64 commits suspeitos, quantos testes o `git bisect` costuma precisar?"
+  opcoes={["64", "32", "6"]}
+  correta={2}
+  explicacao="Ele faz busca binária na história: cada passo corta o intervalo pela metade (2^6 = 64)."
+/>
+
+<Cartoes itens={[
+  { frente: "Os cinco passos da depuração", verso: "Observar, reproduzir, levantar hipótese, testar a hipótese, concluir e provar com teste." },
+  { frente: "Qual passo todo mundo pula?", verso: "Reproduzir. Sem reprodução, você não sabe se corrigiu." },
+  { frente: "O que é o caso mínimo?", verso: "Cortar dados e passos até que qualquer corte a mais faça o bug sumir. Normalmente ele já revela a causa." },
+  { frente: "Chute x método", verso: "Método muda uma coisa por experimento, com hipótese escrita e registro do que já foi descartado." },
+  { frente: "Como imprimir direito?", verso: "Identifique a origem, mostre valor e tipo, e imprima antes e depois da linha suspeita. E apague depois." },
+  { frente: "O truque do depurador", verso: "Ponto de parada condicional: parar só quando item.id == 42, em vez de continuar trezentas vezes." },
+  { frente: "git bisect", verso: "Busca binária na história: com 64 commits, 6 testes acham o culpado." },
+  { frente: "Quando o bug está corrigido?", verso: "Quando você explica por que quebrava e por que não quebra mais — e escreveu o teste." },
+]} />
+
+## Resumindo
+
+- Depurar é **método**: observar, reproduzir, hipótese, experimento, prova.
+- **Reproduzir primeiro.** Depois, reduza ao **caso mínimo**, que costuma entregar a causa.
+- Uma mudança por experimento, com a hipótese escrita.
+- `print` com identificação, valor e tipo; depurador com **ponto de parada condicional**.
+- **`git bisect`** acha o commit culpado em passos logarítmicos.
+- "Funciona na minha máquina" é versão, variável, dado, fuso, maiúscula ou cache.
+- **Todo bug corrigido vira um teste.**
