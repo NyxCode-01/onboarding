@@ -1,0 +1,221 @@
+<Aquecimento perguntas={[
+  { p: "O que significa 'actual' num teste?", r: "'De fato, real'. 'expected 5, actual 3' quer dizer: esperava 5, veio 3." },
+  { p: "O que fazer com algo marcado como 'deprecated'?", r: "Parar de usar e migrar: ainda funciona, mas vai ser removido." },
+  { p: "Como anotar vocabulário novo?", r: "A frase inteira onde ele apareceu, não a palavra com a tradução." },
+]} />
+
+Agora a habilidade principal da trilha. Ler documentação em inglês não é ler um livro: é **procurar uma informação específica numa estrutura previsível**. Quando você conhece a estrutura, você para de ler e começa a caçar — e caçar exige muito menos inglês.
+
+## Todo cardápio tem a mesma ordem
+
+<Nota tipo="analogia" titulo="Pensa assim: o cardápio em grego">
+
+Você entra num restaurante na Grécia e recebe um cardápio em grego. Pânico? Não, porque todo cardápio do mundo tem a mesma estrutura: entradas, pratos, bebidas, sobremesas, preço à direita.
+
+Você acha a seção pelo lugar na página, descobre o preço pelo número, identifica o prato pela foto e precisa entender **cinco palavras**, não o cardápio todo.
+
+Documentação técnica é mais previsível que cardápio. Toda página de referência tem as mesmas seções, na mesma ordem, e metade da informação está no código do exemplo — que não está em idioma nenhum.
+
+</Nota>
+
+## A estrutura que se repete em toda documentação
+
+| Seção (nomes comuns) | O que tem ali | Você precisa dela quando |
+| --- | --- | --- |
+| **Overview / Description** | o que essa coisa faz, em 1 a 3 frases | está conhecendo |
+| **Syntax / Signature** | a forma de chamar, com os parâmetros | precisa da ordem dos argumentos |
+| **Parameters / Arguments** | cada parâmetro, tipo e se é obrigatório | não sabe o que passar |
+| **Return value / Returns** | o que volta, e o que volta quando falha | o resultado veio estranho |
+| **Examples / Usage** | código funcionando | é quase sempre por aqui que você começa |
+| **Notes / Warning / Caveats** | as pegadinhas | **é onde mora o seu bug** |
+| **See also / Related** | o que usar junto, ou a alternativa | escolheu a função errada |
+
+<Nota tipo="dica" titulo="A ordem de leitura que economiza tempo">
+
+Não leia de cima para baixo. Leia nesta ordem:
+
+1. **Exemplo** (o código).
+2. **Assinatura** (a forma de chamar).
+3. **Parâmetros**, só os que você vai usar.
+4. **Notas e avisos**.
+5. A descrição completa, **se ainda tiver dúvida**.
+
+A maior parte das visitas à documentação termina no passo 1. O código do exemplo é a parte mais fácil de entender e a mais densa em informação.
+
+</Nota>
+
+## As três passadas
+
+Para uma página maior (um guia, não uma referência):
+
+<Passos itens={[
+  { icone: "👀", titulo: "1. Varredura", texto: "só os títulos, o negrito e os blocos de código. 30 segundos" },
+  { icone: "🎯", titulo: "2. Caça", texto: "encontre a parte que responde a sua pergunta e leia só ela" },
+  { icone: "⚠️", titulo: "3. Avisos", texto: "volte e leia as caixas de Note, Warning e Caveats" },
+]} />
+
+A terceira passada é a que diferencia profissional de amador. As caixas de aviso existem porque **alguém já se queimou ali** — e normalmente é exatamente o problema que você vai ter daqui a duas horas.
+
+## Praticando numa frase de documentação
+
+Leia esta frase, no estilo de qualquer referência:
+
+```texto
+Returns a new array containing the elements that pass the test implemented
+by the provided function. If no element passes, an empty array is returned.
+Note that this method does not modify the original array.
+```
+
+Você não precisa traduzir palavra por palavra. Precisa responder três perguntas:
+
+| Pergunta | Onde está a resposta | Resposta |
+| --- | --- | --- |
+| O que volta? | `Returns a new array` | um array novo |
+| Volta o quê, exatamente? | `the elements that pass the test` | os elementos que passam no teste |
+| Qual a pegadinha? | `does not modify the original array` | não altera o array original |
+
+Três informações, e você já sabe usar o método. Repare que você não precisou saber o que é `implemented`, `provided` ou `containing` — elas são enfeite gramatical.
+
+<Nota tipo="dica" titulo="As cinco palavras que carregam o sentido">
+
+Em frase de documentação, o significado quase sempre está em: **o verbo principal** (returns, throws, accepts, modifies), **o substantivo depois dele** (array, error, string), **a negação** (does not, cannot, never), **a condição** (if, unless, when) e **o aviso** (note, warning, make sure).
+
+Treine achar essas cinco e ignorar o resto. É leitura técnica de verdade: seletiva, não completa.
+
+</Nota>
+
+## Vocabulário de notas de versão
+
+Toda biblioteca publica o que mudou. Esse texto segue um padrão fixo:
+
+| Termo | Significa | Nível de atenção |
+| --- | --- | --- |
+| **Added** | funcionalidade nova | baixo |
+| **Changed** | comportamento mudou | médio |
+| **Fixed** | bug corrigido | baixo |
+| **Removed** | sumiu de vez | alto |
+| **Deprecated** | vai sumir: migre | alto |
+| **Breaking change** | vai quebrar o seu código | **máximo** |
+| **Migration guide** | o passo a passo para se adaptar | leia junto com o anterior |
+| **Security fix** | falha de segurança corrigida | atualize logo |
+| **Known issues** | problemas que eles já sabem que existem | leia antes de reportar |
+
+Quando você atualiza uma biblioteca e tudo quebra, 90% das vezes a resposta estava em **breaking change** mais **migration guide**.
+
+## Vocabulário de discussão em repositório
+
+Quando você busca o seu erro, cai muito em discussões de projeto. O jargão:
+
+| Expressão | Quer dizer |
+| --- | --- |
+| *Steps to reproduce* | como fazer o bug acontecer |
+| *Expected behavior / Actual behavior* | o que deveria acontecer / o que acontece |
+| *I'm running into the same issue* | estou com o mesmo problema |
+| *Any update on this?* | alguma novidade? |
+| *Workaround* | solução temporária até arrumarem |
+| *Won't fix* | decidiram não corrigir |
+| *Closed as stale* | fechado por falta de movimento, não por resolvido |
+| *PR welcome* | se quiser corrigir, manda o Pull Request |
+| *Duplicate of #123* | já tem essa discussão em outro lugar |
+| *Reverted* | desfizeram a mudança |
+
+<Nota tipo="cuidado" titulo="Cuidado com a resposta mais votada de 2016">
+
+Ao caçar solução em inglês, olhe **a data** e **a versão**. Resposta muito votada costuma ser antiga, e a biblioteca mudou. Procure o comentário mais recente de alguém dizendo *"this no longer works, use X instead"* — e desconfie de solução que não diz qual versão usa.
+
+</Nota>
+
+<Nota tipo="ia" titulo="O jeito certo de usar tradução aqui">
+
+- **Palavra solta travou?** Traduza só ela, ou use dicionário em inglês, que dá exemplos de uso.
+- **Parágrafo inteiro não fecha?** Pergunte: *"explain this paragraph in simple English"*. Você lê a explicação ainda em inglês, mais fácil, e continua treinando.
+- **Traduzir a página inteira para português?** Só como último recurso, e volte depois ao original.
+
+O hábito de ler primeiro em inglês é o que faz o número da sua autoavaliação subir. Tradução imediata é confortável e mantém você no mesmo lugar.
+
+</Nota>
+
+<Explique pergunta="Por que ler o exemplo de código ANTES da descrição acelera tanto a leitura de documentação?">
+
+Porque o código do exemplo não está em idioma nenhum: ele mostra a ordem dos argumentos, os tipos envolvidos e o formato da resposta de um jeito que você já sabe ler. Depois de ver o exemplo, a descrição em inglês deixa de ser informação nova e passa a ser confirmação — e confirmar é muito mais fácil do que descobrir. Além disso, boa parte das visitas à documentação é só para lembrar como se chama o método ou em que ordem vão os parâmetros, e o exemplo responde isso sozinho.
+
+</Explique>
+
+<Tarefa titulo="Três páginas, três passadas">
+
+1. Escolha **três páginas** de documentação oficial em inglês de algo que você usa (MDN, documentação do Python, do Flutter, do React, do PostgreSQL).
+2. Em cada uma, aplique as três passadas e preencha:
+
+| | Página 1 | Página 2 | Página 3 |
+| --- | --- | --- | --- |
+| O que essa coisa faz (1 linha) | | | |
+| O que ela retorna | | | |
+| Um parâmetro e para que serve | | | |
+| **Uma pegadinha** da caixa de aviso | | | |
+| Quantos minutos levou | | | |
+| Quantas palavras você traduziu | | | |
+
+3. Agora leia as **notas de versão** da última versão de uma biblioteca que você usa. Procure as palavras da tabela e responda: tem *breaking change*? Tem algo *deprecated*?
+4. Procure no GitHub uma **issue aberta** de um projeto que você usa e identifique: qual é o problema, qual é o comportamento esperado e se alguém já postou um *workaround*.
+
+<Dica>
+
+A linha mais importante da tabela é a da **pegadinha**. Se você não achou nenhuma caixa de aviso na página, procure os parágrafos que começam com *Note that*, *Be aware*, *Keep in mind* ou *However* — a pegadinha está num deles.
+
+</Dica>
+
+<Resposta>
+
+Exemplo preenchido, para a página de um método de ordenação de lista:
+
+| Campo | Resposta |
+| --- | --- |
+| O que faz | Ordena os elementos da lista |
+| O que retorna | A própria lista, já ordenada |
+| Um parâmetro | A função de comparação, que diz qual vem antes |
+| **Pegadinha** | *"sorts in place"*: altera a lista original, não devolve uma cópia |
+| Tempo | 4 minutos |
+| Palavras traduzidas | 2 (*in place* e *stable*) |
+
+Olhe o valor da linha da pegadinha: "altera a lista original" é exatamente o tipo de detalhe que gera um bug difícil de achar. Foram 4 minutos e 2 palavras traduzidas para evitar uma tarde perdida.
+
+</Resposta>
+
+</Tarefa>
+
+<Quiz
+  pergunta="Qual é a melhor ordem para ler uma página de referência?"
+  opcoes={[
+    "Do começo ao fim, traduzindo o que não entender",
+    "Exemplo de código, assinatura, parâmetros que vai usar, avisos",
+    "Só a descrição inicial",
+  ]}
+  correta={1}
+  explicacao="O exemplo é a parte mais fácil e mais densa em informação. A descrição completa só se a dúvida continuar."
+/>
+
+<Quiz
+  pergunta="Nas notas de versão, qual termo exige atenção máxima?"
+  opcoes={["Added", "Fixed", "Breaking change"]}
+  correta={2}
+  explicacao="É o aviso de que a atualização vai quebrar o seu código. Leia junto com o guia de migração."
+/>
+
+<Cartoes itens={[
+  { frente: "As seções de toda documentação", verso: "Descrição, assinatura, parâmetros, retorno, exemplos, notas/avisos e relacionados." },
+  { frente: "A ordem de leitura que economiza tempo", verso: "Exemplo, assinatura, parâmetros usados, avisos e só então a descrição completa." },
+  { frente: "As três passadas", verso: "Varredura dos títulos, caça da parte que responde, e leitura das caixas de aviso." },
+  { frente: "As cinco palavras que carregam o sentido", verso: "Verbo principal, substantivo seguinte, negação, condição e o aviso (note, warning)." },
+  { frente: "Termos de notas de versão com atenção alta", verso: "Removed, deprecated, breaking change e security fix." },
+  { frente: "'Closed as stale' significa?", verso: "A discussão foi fechada por falta de movimento, não porque o problema foi resolvido." },
+  { frente: "Como caçar solução antiga sem cair em cilada?", verso: "Olhe data e versão, e procure o comentário recente dizendo 'this no longer works'." },
+]} />
+
+## Resumindo
+
+- Documentação é **estrutura previsível**: você caça informação, não lê texto corrido.
+- Comece pelo **exemplo de código**: ele não está em idioma nenhum.
+- Faça as **três passadas**: varredura, caça e avisos. A terceira é a que evita bug.
+- Em cada frase, procure **verbo, substantivo, negação, condição e aviso**. O resto é enfeite.
+- Em notas de versão, **breaking change** e **deprecated** são as palavras de atenção máxima.
+- Traduza **palavra**, não página — e prefira pedir explicação em inglês simples.

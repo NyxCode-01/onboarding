@@ -27,7 +27,11 @@ export type TrilhaId =
   | "devops"
   | "ui-ux"
   | "qa"
-  | "ciberseguranca";
+  | "ciberseguranca"
+  | "ia-engenharia"
+  | "ingles"
+  | "linkedin"
+  | "carreira";
 
 export type Aula = {
   /** Parte final da URL: /c/ponteiros */
@@ -51,7 +55,8 @@ export type Trilha = {
     | "paradigmas"
     | "ferramentas"
     | "cozinha"
-    | "profissoes";
+    | "profissoes"
+    | "viagem";
   /** O item do cardápio: bebida (linguagens e bases) ou sobremesa/pão (profissões) */
   bebida: string;
   emoji: string;
@@ -145,6 +150,12 @@ export const GRUPOS: { id: Trilha["grupo"]; pasta: string; titulo: string; texto
     pasta: "profissoes/",
     titulo: "Profissões",
     texto: "Cada área da tecnologia e onde ela fica no produto.",
+  },
+  {
+    id: "viagem",
+    pasta: "carreira/",
+    titulo: "Para viagem",
+    texto: "O que você leva daqui para o mercado: a vitrine, o idioma e o plano.",
   },
 ];
 
@@ -1122,7 +1133,7 @@ export const TRILHAS: Trilha[] = [
       },
     ],
     sobre:
-      "A IA escreve código rápido, mas não prova o que faz. Esta trilha ensina a usar a IA como os profissionais usam hoje: pedir com clareza, revisar e testar o que ela gera, reconhecer alucinações e código inseguro, e organizar o trabalho com SDD, o fluxo em que a especificação vem antes do código.",
+      "A IA escreve código rápido, mas não prova o que faz. Esta trilha ensina a usar a IA como os profissionais usam hoje: pedir com clareza, revisar e testar o que ela gera, reconhecer alucinações e código inseguro, e organizar o trabalho com SDD, o fluxo em que a especificação vem antes do código. As três últimas aulas são o nível avançado: engenharia de contexto, agentes com MCP e uma tarefa completa, do pedido ao Pull Request.",
     aprender: [
       "Como uma IA de texto funciona e por que ela erra com confiança",
       "Pedir bem: o pedido como especificação, com exemplos de entrada e saída",
@@ -1130,6 +1141,9 @@ export const TRILHAS: Trilha[] = [
       "Alucinações, pacotes inventados, código inseguro e quando não usar IA",
       "SDD: PRD, Tech Spec, Tasks e execução com evidência",
       "O ciclo de trabalho com IA nas empresas",
+      "Engenharia de contexto: escolher o que a IA vê, e o que deixar de fora",
+      "Agentes, ferramentas e MCP, com os limites que você precisa impor",
+      "Uma tarefa de verdade do começo ao fim, com revisão e Pull Request",
     ],
     aulas: [
       {
@@ -1173,6 +1187,27 @@ export const TRILHAS: Trilha[] = [
         titulo: "IA no dia a dia profissional",
         resumo: "Chat, autocompletar, agentes e o ciclo de trabalho de verdade.",
         minutos: 22,
+      },
+      {
+        slug: "engenharia-de-contexto",
+        arquivo: "07-engenharia-de-contexto",
+        titulo: "Engenharia de contexto: o que a IA vê",
+        resumo: "A bancada tem tamanho: escolher o que sobe nela é o trabalho avançado.",
+        minutos: 25,
+      },
+      {
+        slug: "agentes-ferramentas-e-mcp",
+        arquivo: "08-agentes-ferramentas-e-mcp",
+        titulo: "Agentes, ferramentas e MCP",
+        resumo: "O ciclo do agente, as ferramentas que ele pede e os limites que você impõe.",
+        minutos: 25,
+      },
+      {
+        slug: "do-pedido-ao-pull-request",
+        arquivo: "09-do-pedido-ao-pull-request",
+        titulo: "Uma tarefa de verdade, do pedido ao Pull Request",
+        resumo: "Tudo junto num exemplo completo: spec, contexto, execução, revisão e PR.",
+        minutos: 30,
       },
     ],
   },
@@ -1759,6 +1794,336 @@ export const TRILHAS: Trilha[] = [
         titulo: "Roadmap do nosso jeito",
         resumo: "Da base aos CTFs, sem pressa.",
         minutos: 10,
+      },
+    ],
+  },
+  {
+    id: "ia-engenharia",
+    nome: "Engenharia de IA",
+    pasta: "profissoes/engenharia-de-ia",
+    grupo: "profissoes",
+    bebida: "Bolo de pote",
+    emoji: "🍰",
+    frase: "Camada sobre camada: o modelo é só a última colherada.",
+    sobre:
+      "A profissão mais nova da padaria. Engenharia de IA não é treinar modelos do zero: é construir produtos em cima de modelos que já existem, cuidando do que vai no contexto, das ferramentas que a IA pode usar, dos testes que provam que a resposta está boa e da conta no fim do mês. É engenharia de software comum com três ingredientes a mais: contexto, avaliação e um sistema que às vezes erra.",
+    aprender: [
+      "O que a área faz de verdade, sem o hype dos títulos",
+      "RAG, contexto, ferramentas, agentes e MCP em palavras simples",
+      "Avaliação (evals): como provar que a resposta melhorou",
+      "Um roadmap que começa em Python, API e banco de dados",
+    ],
+    peso: 3,
+    linguagens: ["python", "typescript", "sql"],
+    noChat:
+      "No chat da Unidunedev, é a área que decide o que o modelo vê de cada sala, quais ferramentas ele pode chamar e como medir se a resposta ajudou a pessoa.",
+    documentacao: [
+      {
+        titulo: "Model Context Protocol",
+        url: "https://modelcontextprotocol.io/",
+        texto: "O protocolo aberto que conecta uma IA a ferramentas e dados, com exemplos.",
+      },
+      {
+        titulo: "Hugging Face: cursos",
+        url: "https://huggingface.co/learn",
+        texto: "Cursos gratuitos de LLM, agentes e aprendizado de máquina, com código.",
+      },
+      {
+        titulo: "Google: Machine Learning Crash Course",
+        url: "https://developers.google.com/machine-learning/crash-course",
+        texto: "A base de aprendizado de máquina explicada do zero, de graça.",
+      },
+    ],
+    aulas: [
+      {
+        slug: "o-que-faz",
+        arquivo: "01-o-que-faz",
+        titulo: "O que faz quem trabalha com engenharia de IA",
+        resumo: "A profissão por trás dos títulos novos, e o que ela não é.",
+        minutos: 15,
+      },
+      {
+        slug: "ferramentas",
+        arquivo: "02-ferramentas",
+        titulo: "Ferramentas e linguagens",
+        resumo: "Python, APIs de modelo, banco vetorial, fila e painel de custo.",
+        minutos: 15,
+      },
+      {
+        slug: "conceitos",
+        arquivo: "03-conceitos",
+        titulo: "Conceitos da área",
+        resumo: "Token, contexto, RAG, ferramentas, agente, eval e alucinação.",
+        minutos: 20,
+      },
+      {
+        slug: "roadmap",
+        arquivo: "04-roadmap",
+        titulo: "Roadmap do nosso jeito",
+        resumo: "Dos fundamentos ao primeiro produto com IA, sem pular etapa.",
+        minutos: 15,
+      },
+    ],
+  },
+  {
+    id: "carreira",
+    nome: "Carreira e graduação",
+    pasta: "carreira/carreira-e-graduacao",
+    grupo: "viagem",
+    bebida: "Virar chef",
+    emoji: "👨‍🍳",
+    frase: "Quem só segue receita é mão de obra. Quem entende a receita é engenheiro.",
+    sobre:
+      "O mercado mudou de verdade nos últimos anos, e quem está começando sente primeiro. Esta trilha conta o que mudou com números, responde de frente se vale fazer graduação, mostra por que entender o problema vale mais do que digitar código, apresenta as profissões que a IA criou e termina com um plano para o primeiro emprego e o processo seletivo de hoje. Sem promessa de seis meses até a vaga dos sonhos, e sem o drama de que acabou.",
+    aprender: [
+      "O que mudou no mercado de 2022 para cá, com dados",
+      "Graduação, tecnólogo, curso livre e autodidata: o que cada um resolve",
+      "Por que fundamentos valem mais quando a IA escreve o código",
+      "As profissões novas que apareceram com a IA",
+      "Um plano de seis meses para o primeiro emprego",
+      "Como são as entrevistas hoje, incluindo o uso de IA nelas",
+    ],
+    pratica: {
+      titulo: "Monte o seu plano",
+      texto:
+        "No repositório estudos tem o roteiro do plano de seis meses e o mapa de carreira para preencher e discutir com a galera da comunidade.",
+      url: `${ESTUDOS_REPO_URL}/tree/main/carreira/carreira-e-graduacao`,
+      rotulo: "Montar o plano",
+    },
+    documentacao: [
+      {
+        titulo: "Brasscom: dados do mercado de TIC",
+        url: "https://brasscom.org.br/",
+        texto: "A associação que publica os números de vagas e formação de tecnologia no Brasil.",
+      },
+      {
+        titulo: "Stack Overflow Developer Survey",
+        url: "https://survey.stackoverflow.co/",
+        texto: "A pesquisa anual com dezenas de milhares de devs: ferramentas, salários e IA.",
+      },
+      {
+        titulo: "WEF: Future of Jobs Report",
+        url: "https://www.weforum.org/publications/the-future-of-jobs-report-2025/",
+        texto: "O relatório do Fórum Econômico Mundial sobre quais habilidades somem e aparecem.",
+      },
+    ],
+    aulas: [
+      {
+        slug: "o-que-mudou-no-mercado",
+        arquivo: "01-o-que-mudou-no-mercado",
+        titulo: "O que mudou no mercado",
+        resumo: "Os números de verdade: menos porta de entrada, mais exigência e mais demanda.",
+        minutos: 22,
+      },
+      {
+        slug: "graduacao-vale-a-pena",
+        arquivo: "02-graduacao-vale-a-pena",
+        titulo: "Graduação vale a pena?",
+        resumo: "Bacharelado, tecnólogo, curso livre e autodidata: o que cada caminho resolve.",
+        minutos: 25,
+      },
+      {
+        slug: "ser-engenheiro-de-software",
+        arquivo: "03-ser-engenheiro-de-software",
+        titulo: "Ser engenheiro, não digitador de código",
+        resumo: "A IA é a mão de obra. Quem entende o problema continua sendo você.",
+        minutos: 25,
+      },
+      {
+        slug: "as-profissoes-que-a-ia-criou",
+        arquivo: "04-as-profissoes-que-a-ia-criou",
+        titulo: "As profissões que a IA criou",
+        resumo: "AI engineer, context engineer, evals, MLOps: o que é real e o que é nome novo.",
+        minutos: 22,
+      },
+      {
+        slug: "do-zero-ao-primeiro-emprego",
+        arquivo: "05-do-zero-ao-primeiro-emprego",
+        titulo: "Do zero ao primeiro emprego",
+        resumo: "Um plano de seis meses, as portas de entrada e o que conta como experiência.",
+        minutos: 25,
+      },
+      {
+        slug: "o-processo-seletivo-hoje",
+        arquivo: "06-o-processo-seletivo-hoje",
+        titulo: "O processo seletivo hoje",
+        resumo: "Triagem, teste técnico, pareado, comportamental e IA nas entrevistas.",
+        minutos: 25,
+      },
+    ],
+  },
+  {
+    id: "linkedin",
+    nome: "LinkedIn e portfólio",
+    pasta: "carreira/linkedin-e-portfolio",
+    grupo: "viagem",
+    bebida: "A vitrine da fachada",
+    emoji: "🪟",
+    frase: "Ninguém entra no restaurante que não dá para ver da rua.",
+    sobre:
+      "Você pode ser ótimo e ser invisível. Recrutador não navega: ele busca por palavra-chave e decide em segundos. Esta trilha monta a sua vitrine da fachada: o título que aparece na busca, o Sobre que dá vontade de continuar lendo, as competências que o filtro usa, o GitHub que prova o que você diz, o currículo de uma página e a primeira mensagem que não parece copiada.",
+    aprender: [
+      "Como a busca do recrutador funciona e quais campos pesam mais",
+      "Título, Sobre, experiência e competências, com exemplos de antes e depois",
+      "Destaques, recomendações, certificados e URL limpa",
+      "O GitHub como portfólio: README, projetos e commits que contam história",
+      "Currículo de uma página que passa pela triagem",
+      "A mensagem de abordagem e o que nunca enviar",
+    ],
+    pratica: {
+      titulo: "Peça uma revisão da sua vitrine",
+      texto:
+        "O repositório estudos tem o checklist de 15 itens e o roteiro para pedir review do seu perfil para a galera da comunidade, sem IA e sem vergonha.",
+      url: `${ESTUDOS_REPO_URL}/tree/main/carreira/linkedin-e-portfolio`,
+      rotulo: "Abrir o checklist",
+    },
+    documentacao: [
+      {
+        titulo: "Central de ajuda do LinkedIn",
+        url: "https://www.linkedin.com/help/linkedin",
+        texto: "A documentação oficial: perfil, Open to Work, competências e privacidade.",
+      },
+      {
+        titulo: "GitHub: perfil e README",
+        url: "https://docs.github.com/pt/account-and-profile",
+        texto: "Como personalizar o seu perfil do GitHub, incluindo o README que aparece no topo.",
+      },
+      {
+        titulo: "GitHub Pages",
+        url: "https://pages.github.com/",
+        texto: "Publique o seu portfólio de graça, com o seu endereço no github.io.",
+      },
+    ],
+    aulas: [
+      {
+        slug: "como-um-recrutador-te-acha",
+        arquivo: "01-como-um-recrutador-te-acha",
+        titulo: "Como um recrutador te acha",
+        resumo:
+          "A busca por palavra-chave, os seis segundos e por que perfil completo aparece mais.",
+        minutos: 20,
+      },
+      {
+        slug: "o-titulo-da-vitrine",
+        arquivo: "02-o-titulo-da-vitrine",
+        titulo: "O título da vitrine",
+        resumo: "O campo que pesa mais, com a fórmula e exemplos de antes e depois.",
+        minutos: 22,
+      },
+      {
+        slug: "o-sobre-e-a-experiencia",
+        arquivo: "03-o-sobre-e-a-experiencia",
+        titulo: "O Sobre e a experiência",
+        resumo: "Primeiras linhas, prova no lugar de adjetivo e o que escrever sem ter emprego.",
+        minutos: 25,
+      },
+      {
+        slug: "competencias-destaques-e-prova",
+        arquivo: "04-competencias-destaques-e-prova",
+        titulo: "Competências, destaques e prova",
+        resumo: "As cinco do topo, recomendações, certificados, URL limpa e Open to Work.",
+        minutos: 22,
+      },
+      {
+        slug: "o-github-como-portfolio",
+        arquivo: "05-o-github-como-portfolio",
+        titulo: "O GitHub como portfólio",
+        resumo: "README que explica, três projetos que provam e o perfil que recebe a visita.",
+        minutos: 25,
+      },
+      {
+        slug: "curriculo-e-a-primeira-mensagem",
+        arquivo: "06-curriculo-e-a-primeira-mensagem",
+        titulo: "Currículo e a primeira mensagem",
+        resumo: "Uma página, verbo e número, e a abordagem que não parece copiada.",
+        minutos: 25,
+      },
+    ],
+  },
+  {
+    id: "ingles",
+    nome: "Inglês para devs",
+    pasta: "carreira/ingles-para-devs",
+    grupo: "viagem",
+    bebida: "O cardápio bilíngue",
+    emoji: "🇺🇸",
+    frase: "Metade do trabalho está em inglês. E dá para começar sabendo pouco.",
+    sobre:
+      "Esta trilha não é curso de idioma: é inglês de sobrevivência para quem programa. O objetivo é você conseguir ler a documentação oficial, entender a mensagem de erro, escrever um commit e um pull request, participar de uma reunião e não travar numa entrevista. Começa pelo vocabulário que o seu próprio código já te ensinou, e termina com um plano de 15 minutos por dia.",
+    aprender: [
+      "Por que o inglês é o atalho que destrava o resto da carreira",
+      "As palavras que você já sabe sem perceber, porque estão no código",
+      "Ler documentação em inglês sem traduzir a página inteira",
+      "Entender uma mensagem de erro e procurar a solução em inglês",
+      "Escrever commit, pull request, issue e code review",
+      "Reunião, daily e entrevista: frases prontas para não travar",
+    ],
+    pratica: {
+      titulo: "Treine com o que já é seu",
+      texto:
+        "Os desafios de inglês do repositório usam documentação de verdade e o seu próprio código: ler, resumir, escrever o PR em inglês e revisar o de outra pessoa.",
+      url: `${ESTUDOS_REPO_URL}/tree/main/carreira/ingles-para-devs`,
+      rotulo: "Ver os desafios de inglês",
+    },
+    documentacao: [
+      {
+        titulo: "MDN Web Docs (em inglês)",
+        url: "https://developer.mozilla.org/en-US/",
+        texto: "A documentação da web: a melhor para treinar leitura técnica de verdade.",
+      },
+      {
+        titulo: "Cambridge Dictionary",
+        url: "https://dictionary.cambridge.org/",
+        texto: "Dicionário com pronúncia e exemplos, melhor do que tradutor para palavra solta.",
+      },
+      {
+        titulo: "BBC Learning English",
+        url: "https://www.bbc.co.uk/learningenglish",
+        texto: "Material gratuito de escuta e gramática, com episódios curtos.",
+      },
+    ],
+    aulas: [
+      {
+        slug: "por-que-o-ingles-destrava-tudo",
+        arquivo: "01-por-que-o-ingles-destrava-tudo",
+        titulo: "Por que o inglês destrava tudo",
+        resumo: "O que você deixa de ver sem inglês, e o nível que já resolve a maior parte.",
+        minutos: 18,
+      },
+      {
+        slug: "as-palavras-que-o-codigo-ensinou",
+        arquivo: "02-as-palavras-que-o-codigo-ensinou",
+        titulo: "As palavras que o código te ensinou",
+        resumo: "return, length, push, commit: você já tem um vocabulário técnico.",
+        minutos: 22,
+      },
+      {
+        slug: "ler-documentacao-sem-traduzir",
+        arquivo: "03-ler-documentacao-sem-traduzir",
+        titulo: "Ler documentação sem traduzir",
+        resumo: "A estrutura de toda doc, leitura por varredura e as 30 palavras-cola.",
+        minutos: 25,
+      },
+      {
+        slug: "entender-o-erro-em-ingles",
+        arquivo: "04-entender-o-erro-em-ingles",
+        titulo: "Entender o erro em inglês",
+        resumo: "A anatomia da mensagem de erro e como procurar a solução certa.",
+        minutos: 22,
+      },
+      {
+        slug: "escrever-commit-pr-e-issue",
+        arquivo: "05-escrever-commit-pr-e-issue",
+        titulo: "Escrever commit, PR e issue",
+        resumo: "Imperativo, frases prontas de code review e o inglês simples que basta.",
+        minutos: 25,
+      },
+      {
+        slug: "reuniao-e-entrevista",
+        arquivo: "06-reuniao-e-entrevista",
+        titulo: "Reunião e entrevista em inglês",
+        resumo: "Daily, pedir para repetir sem vergonha e contar um projeto em dois minutos.",
+        minutos: 25,
       },
     ],
   },

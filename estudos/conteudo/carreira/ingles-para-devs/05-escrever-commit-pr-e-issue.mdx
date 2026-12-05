@@ -1,0 +1,279 @@
+<Aquecimento perguntas={[
+  { p: "Quais são as quatro partes de uma mensagem de erro?", r: "Tipo, mensagem, local (arquivo e linha) e o rastro de quem chamou quem." },
+  { p: "Qual a diferença entre 401 e 403?", r: "401 é credencial ausente ou expirada; 403 é permissão: o servidor sabe quem você é e nega." },
+  { p: "Como montar a busca boa de um erro?", r: "Copiar a mensagem, tirar o que é seu, somar linguagem e versão, e usar aspas." },
+]} />
+
+Escrever em inglês assusta menos do que parece, porque o inglês que o nosso trabalho pede é **curto e repetitivo**. Commit tem uma linha. Comentário de revisão tem duas frases. Descrição de PR tem um modelo. Você aprende os moldes uma vez e usa para sempre.
+
+## A comanda da cozinha
+
+<Nota tipo="analogia" titulo="Pensa assim: a comanda, não a carta">
+
+Numa cozinha, ninguém escreve carta: escreve comanda. *"2x filé mal passado, sem cebola, mesa 7"*. Telegráfico, padronizado, sem floreio — e funciona em qualquer cozinha do mundo.
+
+Commit, PR e comentário de revisão são comandas. Quem tenta escrever bonito, com frase longa e vocabulário difícil, escreve pior. O inglês do trabalho técnico é **simples de propósito**: frase curta, voz ativa, verbo na frente.
+
+Isso é ótima notícia para quem está começando: o inglês que você precisa aqui é o mais fácil que existe.
+
+</Nota>
+
+## Commit: o verbo no imperativo
+
+A convenção do mundo é escrever o commit como **uma ordem**, respondendo "o que esse commit faz quando é aplicado?".
+
+| Errado | Certo |
+| --- | --- |
+| `added login validation` | `add login validation` |
+| `fixing the total bug` | `fix total calculation with canceled items` |
+| `changes` | `rename userData to currentUser` |
+| `updates in the file` | `remove unused imports from cart service` |
+
+E o padrão de prefixo que a maior parte dos times usa:
+
+| Prefixo | Para quê | Exemplo |
+| --- | --- | --- |
+| `feat` | funcionalidade nova | `feat: add CSV export to orders page` |
+| `fix` | correção de bug | `fix: prevent negative discount on checkout` |
+| `docs` | documentação | `docs: explain how to run with Docker` |
+| `refactor` | muda a forma, não o comportamento | `refactor: extract price calculation to helper` |
+| `test` | testes | `test: cover empty cart case` |
+| `chore` | tarefa de manutenção | `chore: bump axios to 1.7.9` |
+| `style` | formatação, sem lógica | `style: format with prettier` |
+| `perf` | desempenho | `perf: cache product list for 5 minutes` |
+
+### Os vinte verbos que resolvem todos os seus commits
+
+| Verbo | Quando usar | Verbo | Quando usar |
+| --- | --- | --- | --- |
+| **add** | algo novo | **remove** | tirar algo |
+| **fix** | corrigir bug | **update** | atualizar algo existente |
+| **rename** | trocar nome | **move** | mudar de lugar |
+| **extract** | separar em outra função/arquivo | **refactor** | reorganizar sem mudar comportamento |
+| **handle** | tratar caso ou erro | **prevent** | impedir algo de acontecer |
+| **improve** | melhorar | **simplify** | simplificar |
+| **replace** | trocar A por B | **revert** | desfazer |
+| **bump** | subir versão de dependência | **document** | documentar |
+| **validate** | validar entrada | **support** | passar a aceitar algo |
+| **ignore** | ignorar (arquivo, caso) | **restore** | trazer de volta |
+
+<Nota tipo="dica" titulo="O molde do commit">
+
+> `<prefixo>: <verbo no imperativo> <o que> <complemento curto>`
+
+Até 50 caracteres na primeira linha. Se precisar explicar **por que**, deixe uma linha em branco e escreva o motivo no corpo — e o corpo é onde você explica a decisão, não o que o código faz (isso o diff já mostra).
+
+</Nota>
+
+## Descrição de Pull Request
+
+O modelo que funciona em qualquer time:
+
+```texto
+## What
+Adds CSV export to the orders page.
+
+## Why
+The finance team was copying 300 rows by hand every month (issue #142).
+
+## How
+- New endpoint `GET /orders/export` that streams the file
+- Reuses the existing date filter
+- Export is limited to 10k rows to avoid timeouts
+
+## How to test
+1. Run the project and log in as admin
+2. Open /orders, pick a date range and click "Export CSV"
+3. Open the file: it should have 8 columns and no empty lines
+
+## Notes
+Dates are exported in ISO format. Let me know if finance prefers dd/mm/yyyy.
+```
+
+Cinco blocos: **o que**, **por que**, **como**, **como testar** e **observações**. O bloco "how to test" é o que faz quem revisa gostar de você, porque economiza o tempo dela.
+
+## Abrir uma issue
+
+Para bug, mesma lógica do pedido de ajuda da aula anterior:
+
+```texto
+## Description
+The total shows one cent less when a canceled item is in the cart.
+
+## Steps to reproduce
+1. Add two items of 0.10 and 0.20
+2. Cancel the second one
+3. Open the cart total
+
+## Expected
+Total should be 0.10
+
+## Actual
+Total shows 0.09
+
+## Environment
+Chrome 141, app version 2.3.1, staging
+```
+
+Para sugestão, três blocos bastam: **Problem** (o que está ruim hoje), **Proposal** (o que você sugere) e **Alternatives** (o que mais você considerou).
+
+## Comentar em code review sem soar grosseiro
+
+Aqui tem uma diferença cultural importante. Em inglês técnico, crítica direta sem amortecedor soa agressiva — e tradução literal do português costuma sair seca demais:
+
+| Tradução literal (soa mal) | Como se escreve |
+| --- | --- |
+| "This is wrong." | "I think this might break when the list is empty — what do you think?" |
+| "You should use X." | "Could we use X here? It would avoid the extra loop." |
+| "Why did you do this?" | "What's the reason for this approach? I might be missing some context." |
+| "Bad name." | "Small suggestion: `activeUsers` would make this clearer." |
+
+E os **rótulos** que todo time entende, para deixar claro o peso do comentário:
+
+| Rótulo | Significa |
+| --- | --- |
+| `nit:` | detalhe pequeno, pode ignorar (*nitpick*) |
+| `suggestion:` | sugestão, não é obrigatório |
+| `question:` | só quero entender |
+| `blocking:` | isso precisa mudar antes de aprovar |
+| `praise:` | elogio de verdade, e vale escrever |
+
+### Respondendo à revisão
+
+| Situação | O que escrever |
+| --- | --- |
+| Concordou e arrumou | *"Good catch! Fixed in the last commit."* |
+| Já resolveu | *"Done, thanks!"* |
+| Discorda | *"I'd rather keep it, because the other way adds a query per row. Does that make sense?"* |
+| Não entendeu | *"Not sure I follow — could you give an example?"* |
+| Vai fazer depois | *"Makes sense. I'll open a follow-up issue for that so this PR stays small."* |
+
+<Nota tipo="dica" titulo="As siglas do chat do time">
+
+| Sigla | Quer dizer |
+| --- | --- |
+| **LGTM** | *looks good to me* — aprovado |
+| **PTAL** | *please take a look* — dá uma olhada |
+| **WIP** | *work in progress* — ainda não terminei |
+| **TL;DR** | *too long; didn't read* — o resumo |
+| **FYI** | *for your information* — só para você saber |
+| **IMO / IMHO** | na minha opinião |
+| **EOD / EOW** | fim do dia / fim da semana |
+| **ASAP** | o quanto antes |
+| **AFAIK** | pelo que eu sei |
+| **heads up** | um aviso antecipado |
+| **blocked** | travado, esperando algo |
+| **bandwidth** | tempo e energia disponível |
+
+</Nota>
+
+<Nota tipo="cuidado" titulo="Inglês simples é inglês melhor">
+
+A tentação é escrever complicado para parecer competente. O efeito é o contrário: time internacional é cheio de gente que também não tem inglês como primeira língua, e texto simples é o que todos entendem.
+
+- Frase curta. Uma ideia por frase.
+- Voz ativa: *"I changed the query"*, não *"the query was changed"*.
+- Sem pedir desculpa por três linhas. *"Sorry for my bad English"* não é necessário.
+- Sem gíria e sem piada que depende de cultura.
+
+</Nota>
+
+<Nota tipo="ia" titulo="Revisor de inglês, não escritor">
+
+Escreva você primeiro, mesmo errado. Depois peça: *"fix the grammar and keep it short, and tell me what you changed and why"*.
+
+A segunda parte do pedido é a que ensina. Se você só pega o texto pronto, no ano que vem você ainda vai precisar pedir.
+
+</Nota>
+
+<Explique pergunta="Por que o commit é escrito no imperativo ('add login validation') e não no passado ('added login validation')?">
+
+Porque a mensagem descreve o que o commit **faz** quando é aplicado ao código, não o que você fez ontem. É a mesma lógica de uma instrução: lido na lista do histórico, cada commit completa a frase "se aplicado, este commit vai...". Isso mantém o histórico uniforme, legível como uma sequência de ações e compatível com as mensagens que as próprias ferramentas de Git geram (como *revert* e *merge*).
+
+</Explique>
+
+<Tarefa titulo="Escreva em inglês hoje">
+
+Tudo isso em um projeto seu, de verdade:
+
+1. **Cinco commits em inglês**, com prefixo e verbo no imperativo, até 50 caracteres na primeira linha. Se o seu projeto já tem commits em português, não reescreva o passado: comece agora.
+2. **Uma descrição de PR** com os cinco blocos (what, why, how, how to test, notes). Pode ser um PR de verdade no repositório `estudos` da comunidade.
+3. **Uma issue** em inglês, com os cinco blocos de bug, de um problema real que você viu num projeto.
+4. **Três comentários de code review** em inglês, cada um com um rótulo diferente (`nit:`, `question:`, `suggestion:`). Use um PR de alguém da comunidade — e comente de verdade, com educação.
+5. **Reescreva estes três comentários** para não soarem grosseiros:
+   - "This code is bad."
+   - "You forgot the empty case."
+   - "Why are you using a loop here?"
+
+<Dica>
+
+No item 1, o teste do imperativo: coloque *"If applied, this commit will..."* na frente da sua mensagem. Se a frase fizer sentido em inglês, o verbo está certo. *"If applied, this commit will add login validation"* funciona; *"will added"* não.
+
+</Dica>
+
+<Resposta>
+
+Item 5, uma versão possível:
+
+| Original | Reescrito |
+| --- | --- |
+| "This code is bad." | "I think this part could be simpler — what if we extract the price calculation into its own function?" |
+| "You forgot the empty case." | "question: what happens here when the list is empty? I think it would throw." |
+| "Why are you using a loop here?" | "Could we use `filter` here instead of the loop? It would make the intent clearer, but I may be missing a reason for it." |
+
+O padrão das três: amortecedor ("I think", "could we", "I may be missing"), a crítica concreta no meio e uma pergunta aberta no fim. Isso não é frescura — é o que mantém a revisão sendo sobre código e não sobre pessoa.
+
+E os cinco commits, para comparar:
+
+```texto
+feat: add CSV export to orders page
+fix: prevent negative total with canceled items
+refactor: extract price calculation to helper
+test: cover empty cart case
+docs: explain how to run with Docker
+```
+
+</Resposta>
+
+</Tarefa>
+
+<Quiz
+  pergunta="Qual mensagem de commit está no padrão?"
+  opcoes={[
+    "fixed the bug in the cart",
+    "fix: prevent negative total with canceled items",
+    "alterações no carrinho e no total",
+  ]}
+  correta={1}
+  explicacao="Prefixo, verbo no imperativo, o que faz e complemento curto. O teste: 'if applied, this commit will prevent...'."
+/>
+
+<Quiz
+  pergunta="Em code review, o que significa o rótulo 'nit:'?"
+  opcoes={[
+    "Isso precisa mudar antes de aprovar",
+    "É um detalhe pequeno, pode ignorar",
+    "Não entendi o código",
+  ]}
+  correta={1}
+  explicacao="Vem de 'nitpick'. Serve para você comentar um detalhe sem travar o PR de alguém."
+/>
+
+<Cartoes itens={[
+  { frente: "O molde do commit", verso: "prefixo: verbo no imperativo + o que + complemento curto, até 50 caracteres." },
+  { frente: "O teste do imperativo", verso: "Colocar 'If applied, this commit will...' na frente: se a frase funciona, o verbo está certo." },
+  { frente: "Os prefixos mais usados", verso: "feat, fix, docs, refactor, test, chore, style e perf." },
+  { frente: "Os cinco blocos de um PR", verso: "What, Why, How, How to test e Notes. O 'how to test' é o que quem revisa mais agradece." },
+  { frente: "Os rótulos de code review", verso: "nit (detalhe), suggestion (sugestão), question (dúvida), blocking (precisa mudar) e praise (elogio)." },
+  { frente: "Como criticar sem soar grosseiro", verso: "Amortecedor + crítica concreta + pergunta aberta: 'I think this might break when... what do you think?'" },
+  { frente: "LGTM, PTAL, WIP", verso: "Aprovado; dá uma olhada; ainda estou trabalhando nisso." },
+]} />
+
+## Resumindo
+
+- O inglês do trabalho é **comanda**, não carta: frase curta, voz ativa, verbo na frente.
+- Commit no **imperativo**, com prefixo e até 50 caracteres: `fix: prevent negative total`.
+- Vinte verbos resolvem todos os seus commits: add, remove, fix, update, rename, extract...
+- PR em cinco blocos, e o **how to test** é o que te faz querido por quem revisa.
+- Em revisão, use **rótulos** (nit, question, suggestion) e amorteça a crítica.
+- **Inglês simples é inglês melhor.** Escreva você, e use a IA para corrigir explicando o motivo.

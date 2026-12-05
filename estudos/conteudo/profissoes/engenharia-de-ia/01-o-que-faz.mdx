@@ -1,0 +1,83 @@
+Engenharia de IA é a profissão mais nova da padaria, e também a mais mal explicada. Quase tudo que se fala dela na internet mistura três coisas diferentes: **pesquisar** modelos, **treinar** modelos e **construir produtos** com modelos. Esta última é a que tem vaga, e é dela que a trilha trata.
+
+<Nota tipo="analogia" titulo="O bolo de pote">
+Bolo de pote é camada sobre camada: bolo, brigadeiro, bolo, creme, e a colherada de cima. Quem olha de fora vê só o topo.
+
+Sistema de IA é igual: embaixo tem banco de dados, API, fila, cache, autenticação, log e teste — e **o modelo é a última camada**. Quando a resposta vem errada, o problema quase nunca está na colherada de cima: está numa camada de baixo, que é engenharia comum.
+</Nota>
+
+## O que a área faz, e o que não faz
+
+| Faz | Não faz (ou faz raramente) |
+| --- | --- |
+| Construir produto usando modelo que já existe | Treinar modelo gigante do zero |
+| Decidir o que o modelo recebe de informação | Pesquisar nova arquitetura de rede neural |
+| Dar ferramentas para o modelo usar (buscar, calcular, salvar) | Matemática de ponta e publicação científica |
+| Medir se a resposta está boa, com teste | Adivinhar qualidade "no olhômetro" |
+| Cuidar de custo, latência e falha | Esperar que o modelo resolva sozinho |
+
+Treinar modelo do zero é trabalho de laboratório de pesquisa, com equipe grande e computador caro. A grande maioria das vagas é a coluna da esquerda: **engenharia de software em cima de um modelo**.
+
+## Onde fica no mapa do produto
+
+<Camadas destaque="back-end" />
+
+Mora principalmente no back-end: o modelo é chamado de lá, com os dados que vêm do banco, e a resposta volta para a tela como qualquer outro JSON. Quem já estudou a trilha do pão francês reconhece o caminho inteiro — tem só uma parada a mais no meio.
+
+## O dia a dia
+
+- **Ler e tratar dados**: onde está a informação, como ela é dividida, o que pode e o que não pode entrar.
+- **Montar a chamada ao modelo**: o que vai no pedido, com que instruções, dentro de qual limite de tamanho.
+- **Dar ferramentas ao modelo**: funções que ele pode chamar para buscar no banco, consultar uma API ou executar uma conta.
+- **Criar e rodar avaliações**: um conjunto de casos com resposta esperada, para saber se a mudança melhorou ou piorou.
+- **Cuidar do que falha**: resposta fora do formato, serviço fora do ar, demora, limite de uso estourado.
+- **Olhar a conta**: cada chamada custa por token. Sistema mal feito queima orçamento rápido.
+- **Conversar com produto e com quem usa**: descobrir o que é "resposta boa" naquele contexto.
+
+<Nota tipo="curiosidade" titulo="O trabalho é mais parecido com QA do que as pessoas esperam">
+Em sistema comum, o teste é binário: funciona ou não funciona. Em sistema com IA, a mesma pergunta pode gerar respostas diferentes, e várias delas estão certas.
+
+Por isso boa parte do trabalho é **definir critério** e medir em cima de amostra, como o pão de queijo da padaria faz: isto é aceitável, aquilo não é, e aqui está a conta que prova.
+</Nota>
+
+## Os quatro sabores da vaga
+
+Os títulos variam muito (a trilha de **Carreira e graduação** tem a lista completa), mas o trabalho sempre cai em um destes quatro:
+
+<Passos itens={[
+  { icone: "🧱", titulo: "Construir o produto", texto: "ligar o modelo à aplicação: AI Engineer, Applied AI, LLM Engineer" },
+  { icone: "🗂️", titulo: "Montar o contexto", texto: "decidir o que o modelo vê: Context Engineer, Knowledge Engineer" },
+  { icone: "📏", titulo: "Provar a qualidade", texto: "testes e métricas: AI Evals, AI Quality, Red Teamer" },
+  { icone: "🔧", titulo: "Manter no ar", texto: "deploy, monitoramento e custo: MLOps, LLMOps, AI Platform" },
+]} />
+
+## No chat da Unidunedev
+
+No nosso próximo projeto, essa área decide coisas bem concretas: quais mensagens anteriores da sala entram no contexto (e quais não cabem), se o assistente pode consultar o histórico de outra sala (não pode: é regra de privacidade), quais ferramentas ele tem permissão de chamar, e como a gente mede se a resposta ajudou a pessoa ou só encheu a tela.
+
+Nenhuma dessas decisões é sobre o modelo. Todas são sobre **engenharia**.
+
+<Nota tipo="cuidado" titulo="O atalho que não existe">
+É tentador achar que essa é a área para entrar sem saber programar, porque "é só conversar com a IA". É o contrário: é uma das áreas mais exigentes, porque você precisa de engenharia de software **mais** estatística **mais** paciência para medir coisa subjetiva.
+
+Praticamente toda vaga pede experiência. O caminho real: entre por uma porta clássica (back-end, dados, QA), use IA no dia a dia desde já, e especialize depois.
+</Nota>
+
+<Quiz
+  pergunta="O que a maioria das vagas de engenharia de IA faz?"
+  opcoes={[
+    "Treina modelos novos do zero",
+    "Constrói produtos usando modelos que já existem",
+    "Pesquisa novas arquiteturas de rede neural",
+  ]}
+  correta={1}
+  explicacao="Treinar do zero é trabalho de laboratório de pesquisa. O mercado contrata para construir e manter produto em cima de modelo existente."
+/>
+
+## Resumindo
+
+- É **engenharia de software** em cima de um modelo que já existe, não pesquisa.
+- O modelo é a **última camada** do bolo de pote: embaixo tem banco, API, fila, log e teste.
+- O dia a dia é dados, contexto, ferramentas, avaliação, falha e **custo**.
+- Quatro sabores de vaga: construir, montar contexto, provar qualidade e manter no ar.
+- Não é atalho para quem não sabe programar: é especialização em cima da base.

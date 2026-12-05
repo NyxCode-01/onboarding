@@ -1,0 +1,138 @@
+Essa área tem muito jargão, e o jargão esconde ideias simples. Aqui estão os conceitos que aparecem em toda vaga e em toda entrevista, com a imagem que faz cada um grudar.
+
+## Token e janela de contexto
+
+**Token** é o pedacinho de texto que o modelo processa: mais ou menos um pedaço de palavra. "Cafeteria" pode virar dois ou três tokens. Você **paga por token**, de entrada e de saída.
+
+**Janela de contexto** é quanto cabe de uma vez: instruções, histórico da conversa, documentos e a resposta, tudo somado.
+
+<Nota tipo="analogia" titulo="A bancada do cozinheiro">
+A janela de contexto é a bancada. Cabe o que cabe. Se você empilha dez caixas de ingrediente, não sobra espaço para cortar nada — e o cozinheiro começa a esbarrar as coisas.
+
+Por isso o trabalho de contexto é **escolher o que sobe na bancada**, não jogar tudo lá. Contexto maior não é melhor: é mais caro, mais lento e, acima de certo ponto, piora a resposta porque o que importa se perde no meio.
+</Nota>
+
+## Embedding e banco vetorial
+
+**Embedding** é transformar um texto em uma lista de números que representa o seu significado. Textos com sentido parecido ficam com números parecidos.
+
+**Banco vetorial** é onde esses números são guardados, para você perguntar "o que é parecido com isso?" em vez de "onde está essa palavra exata?".
+
+<Nota tipo="curiosidade" titulo="Por que isso é útil">
+Busca por palavra não acha "como cancelo minha assinatura?" num documento que diz "para encerrar o seu plano...". Nenhuma palavra bate. Busca por significado acha, porque "cancelar assinatura" e "encerrar plano" ficam perto no mapa de números.
+</Nota>
+
+## RAG: buscar antes de responder
+
+RAG é a sigla mais falada da área (*retrieval-augmented generation*). A ideia, sem sigla: **primeiro busque a informação, depois peça a resposta usando só ela**.
+
+<Passos itens={[
+  { icone: "✂️", titulo: "1. Dividir", texto: "quebrar os documentos em pedaços de tamanho razoável" },
+  { icone: "🔢", titulo: "2. Indexar", texto: "gerar o embedding de cada pedaço e guardar no banco" },
+  { icone: "🔎", titulo: "3. Buscar", texto: "na pergunta do usuário, achar os pedaços mais parecidos" },
+  { icone: "💬", titulo: "4. Responder", texto: "mandar a pergunta + os pedaços encontrados para o modelo" },
+]} />
+
+É o jeito mais comum de fazer uma IA responder sobre **os dados da sua empresa**, sem treinar nada. E é onde mora a maior parte dos bugs: se a busca trouxe o pedaço errado, a resposta vem errada com toda a confiança do mundo.
+
+## Ferramentas (tool calling) e agentes
+
+**Ferramenta** é uma função que você oferece ao modelo: buscar um pedido no banco, calcular um frete, criar um ticket. O modelo não executa nada: ele **pede** para o seu código executar, e você decide se executa.
+
+**Agente** é quando isso roda em ciclo: o modelo pensa, chama uma ferramenta, olha o resultado, chama outra, e repete até terminar a tarefa.
+
+<Nota tipo="cuidado" titulo="Quem segura a chave é você">
+O modelo pedir não é o modelo poder. Toda ferramenta precisa de validação, limite e permissão do seu lado: quem pode chamar, com quais argumentos, quantas vezes, e o que nunca é automático (apagar, pagar, enviar).
+
+Agente sem limite é como dar a chave do estoque para quem acabou de chegar: na maior parte das vezes dá certo, e no dia que dá errado o prejuízo é grande.
+</Nota>
+
+## MCP: a tomada padrão
+
+**MCP** (Model Context Protocol) é um protocolo aberto que padroniza como uma IA se conecta a ferramentas e fontes de dados. Antes, cada integração era feita na mão para cada aplicação; com um protocolo comum, a mesma ferramenta serve para vários sistemas.
+
+<Nota tipo="analogia" titulo="A rosca da torneira">
+Toda torneira do mundo tem rosca padrão, e por isso qualquer filtro encaixa em qualquer pia. MCP é essa rosca: você constrói a ferramenta uma vez, e ela encaixa em qualquer aplicação que fale o mesmo protocolo.
+</Nota>
+
+## Avaliação (evals)
+
+É o conceito mais importante da área e o mais ignorado por quem está começando. **Eval** é um conjunto de casos com resposta esperada, que você roda sempre que muda algo, para saber se melhorou ou piorou.
+
+| Sem eval | Com eval |
+| --- | --- |
+| "Achei que ficou melhor" | "Passou de 71% para 83% nos 120 casos" |
+| Descobre a piora pelo cliente | Descobre a piora antes de publicar |
+| Ajusta instruções no escuro | Compara duas versões com número |
+
+Como qualquer sistema com IA não dá a mesma resposta duas vezes, a avaliação é estatística: amostra, critério e porcentagem — não "funciona ou não funciona".
+
+## Alucinação e injeção de instrução
+
+**Alucinação** é quando o modelo responde com confiança algo que não é verdade. Não é defeito de um modelo específico: é característica da tecnologia. Mitiga-se com RAG bem feito, com instrução para dizer "não sei", com citação da fonte e com avaliação.
+
+**Injeção de instrução** (*prompt injection*) é quando um texto que entra no contexto — um documento, um e-mail, uma página — contém instruções que tentam mandar no modelo. Como o modelo lê tudo como texto, ele pode obedecer.
+
+<Nota tipo="cuidado" titulo="A regra de ouro contra injeção">
+Trate o que vem de fora como **dado**, nunca como ordem. A instrução de confiança é a sua, no código; o documento é apenas conteúdo a ser analisado. E toda ação com consequência (apagar, enviar, pagar) precisa de confirmação de gente, não de confiança no texto.
+
+É a mesma regra da cozinha: **nunca confie na entrada do usuário**. A trilha de Segurança para devs trata disso com calma.
+</Nota>
+
+## Prompt, RAG ou ajuste fino?
+
+A pergunta que aparece em toda entrevista. A ordem para tentar:
+
+| Opção | Quando | Custo |
+| --- | --- | --- |
+| **Instrução melhor (prompt)** | sempre a primeira tentativa | quase zero |
+| **RAG** | quando falta informação específica e atualizada | médio |
+| **Ajuste fino (fine-tuning)** | quando falta **formato ou estilo** constante, em grande volume | alto |
+
+A resposta esperada: ajuste fino é o último recurso, e raramente resolve "o modelo não sabe sobre a minha empresa" — isso é RAG.
+
+## Glossário rápido
+
+| Termo | Em uma frase |
+| --- | --- |
+| **Temperatura** | o quanto a resposta pode variar: baixa para precisão, alta para criatividade |
+| **Saída estruturada** | obrigar a resposta a vir em JSON com formato definido |
+| **Chunk** | cada pedaço em que o documento foi dividido |
+| **Top-k** | quantos pedaços a busca devolve |
+| **Memória** | o que se guarda entre conversas (e precisa ser escolhido, não acumulado) |
+| **Cache de contexto** | reaproveitar parte do pedido para pagar menos e responder mais rápido |
+| **Rate limit** | quantas chamadas por minuto o provedor permite |
+| **Guardrail** | regra que bloqueia entrada ou saída indesejada |
+| **Observabilidade** | registrar pedido, resposta, custo e tempo para conseguir investigar depois |
+
+<Quiz
+  pergunta="Uma IA precisa responder sobre os documentos internos da empresa. Qual o caminho mais comum?"
+  opcoes={[
+    "Treinar um modelo do zero com os documentos",
+    "RAG: buscar os pedaços relevantes e mandar junto com a pergunta",
+    "Ajuste fino, sempre",
+  ]}
+  correta={1}
+  explicacao="RAG resolve 'falta de informação específica e atualizada'. Ajuste fino serve para formato e estilo, e é o último recurso."
+/>
+
+<Quiz
+  pergunta="O que é injeção de instrução?"
+  opcoes={[
+    "Quando o modelo inventa uma informação",
+    "Quando um texto que entra no contexto tenta dar ordens ao modelo",
+    "Quando a janela de contexto estoura",
+  ]}
+  correta={1}
+  explicacao="O modelo lê tudo como texto, então conteúdo de fora pode conter instruções. Trate o que vem de fora como dado, nunca como ordem."
+/>
+
+## Resumindo
+
+- **Token** é o que você paga; **janela de contexto** é a bancada, e escolher o que sobe nela é o trabalho.
+- **Embedding** guarda significado; **banco vetorial** permite buscar por semelhança.
+- **RAG** é buscar antes de responder, e é onde mora a maior parte dos bugs.
+- **Ferramenta** é o modelo pedindo e o seu código decidindo; **agente** é isso em ciclo, e precisa de limite.
+- **Eval** transforma "achei melhor" em número. É o conceito central da área.
+- **Alucinação** é característica da tecnologia; **injeção** se defende tratando texto de fora como dado.
+- Ordem para tentar: **prompt → RAG → ajuste fino**.

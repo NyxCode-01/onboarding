@@ -1,0 +1,231 @@
+<Aquecimento perguntas={[
+  { p: "Qual a analogia da maionese?", r: "Decorar a receita faz maionese; entender a emulsão conserta a maionese desandada. A IA automatizou a receita, não o 'por quê'." },
+  { p: "Por que estar matriculado abre uma porta que não existe para quem não estuda?", r: "Porque estágio é vinculado por lei a uma matrícula em curso regular, e virou uma das portas de entrada mais acessíveis." },
+  { p: "Qual combinação o mercado está premiando?", r: "Base teórica somada a prática e portfólio, ao mesmo tempo, não um depois do outro." },
+]} />
+
+Esta é a aula mais importante da trilha. Não é sobre ferramenta, nem sobre vaga: é sobre **que tipo de profissional você está se tornando**. Porque existe uma diferença enorme entre escrever código e fazer engenharia de software, e essa diferença é o que decide quem vai estar empregado daqui a dez anos.
+
+## A brigada de cozinha mais rápida do mundo
+
+<Nota tipo="analogia" titulo="Pensa assim: cinquenta cozinheiros e nenhum chef">
+
+Imagine que te deram de graça uma brigada de cinquenta cozinheiros. Eles cozinham qualquer coisa, em segundos, na hora que você pedir. Nunca cansam e nunca reclamam.
+
+Só tem um detalhe: eles **nunca saem da cozinha**. Nunca viram o salão, nunca conversaram com um cliente, não sabem que a mesa 4 tem uma criança alérgica a amendoim, não sabem que o fornecedor de camarão atrasou, não sabem que o restaurante está com a margem apertada neste mês. Eles executam o pedido exatamente como foi dito.
+
+Quem decide o cardápio? Quem prova o prato antes de sair? Quem pergunta sobre alergia? Quem responde ao cliente quando o prato volta?
+
+**Esse é o chef. E é a vaga que está sobrando no mercado.** A IA te deu a brigada. O que falta é alguém que saiba comandar a cozinha, e isso não vem com a brigada.
+
+</Nota>
+
+## O ciclo que ninguém delega
+
+Engenharia de software não é a etapa de escrever código: é o ciclo inteiro em volta dela. Olhe onde a IA ajuda, e onde a conta é sua:
+
+| Etapa | O que é | A IA ajuda? | De quem é a responsabilidade |
+| --- | --- | --- | --- |
+| **Entender o problema** | Descobrir o que a pessoa precisa, não o que ela pediu | pouco | sua |
+| **Definir restrições** | Prazo, volume de dados, dinheiro, lei, dispositivo | pouco | sua |
+| **Escolher o caminho** | Trocar uma coisa boa por outra (trade-off) | ajuda a listar | sua |
+| **Projetar** | Como as partes se encaixam e onde o dado mora | ajuda bastante | sua |
+| **Escrever o código** | Transformar a decisão em instrução | **faz muito bem** | compartilhada |
+| **Verificar** | Testar, revisar, provar que funciona nos casos ruins | ajuda bastante | sua |
+| **Operar** | Colocar no ar, monitorar, consertar às 3h da manhã | ajuda | sua |
+| **Manter** | Mudar daqui a um ano sem quebrar o resto | ajuda | sua |
+
+Conte quantas linhas têm "sua" na última coluna. Agora veja em qual linha a IA é excelente. É uma de oito.
+
+<Nota tipo="dica" titulo="A frase para levar daqui">
+
+**A IA é a mão de obra. A engenharia continua sendo sua.** Mais importante do que mandar a IA fazer algo é você entender **o que é aquele algo** — porque é você que vai decidir se estava certo, defender em reunião e consertar quando quebrar.
+
+</Nota>
+
+## Quando a IA faz exatamente o que você pediu, e está errado
+
+O erro mais perigoso não é a IA inventar coisa. É ela **acertar o pedido errado**. Três exemplos reais, que acontecem toda semana:
+
+### 1. Dinheiro com número quebrado
+
+Você pede: "faz uma função que soma o valor dos itens do carrinho".
+
+```python-exemplo
+def total(itens):
+    return sum(item["preco"] for item in itens)
+
+carrinho = [{"preco": 0.1}, {"preco": 0.2}]
+print(total(carrinho))
+```
+
+```saida
+0.30000000000000004
+```
+
+O código está certo para o pedido. E está **errado para o problema**: dinheiro não pode ser número de ponto flutuante, porque ele guarda aproximação em binário. Em mil pedidos, a loja fecha o caixa com diferença de centavos e ninguém sabe por quê. Quem sabe disso não é quem digita rápido: é quem estudou representação de números, que é aula de fundamentos.
+
+A correção exige **entender o problema**: dinheiro se guarda em centavos (inteiro) ou em tipo decimal.
+
+### 2. A média que estoura
+
+Você pede: "calcula a média das notas".
+
+```python-exemplo
+def media(notas):
+    return sum(notas) / len(notas)
+
+print(media([]))
+```
+
+```saida
+ZeroDivisionError: division by zero
+```
+
+Funciona em todos os testes que você fez, porque você sempre testou com notas. Na segunda-feira, um aluno novo sem nota nenhuma abre o boletim e o sistema cai. A IA não errou: **você não disse o que fazer com lista vazia**, porque não pensou no caso vazio. Pensar nos casos de borda é trabalho de engenheiro (e de QA, o pão de queijo da padaria).
+
+### 3. A consulta dentro do laço
+
+Você pede: "mostra cada pedido com o nome do cliente".
+
+```python-exemplo
+for pedido in buscar_pedidos():
+    cliente = buscar_cliente(pedido["cliente_id"])  # uma consulta por pedido
+    print(pedido["id"], cliente["nome"])
+```
+
+Com 10 pedidos, roda em 20 milissegundos e passa na revisão. Com 50 mil pedidos, são 50 mil consultas e o banco cai na Black Friday. Isso tem nome (problema N+1), tem solução conhecida (um `JOIN` ou uma busca em lote) e só é visível para quem entende como um banco de dados trabalha — a despensa, na cozinha do Café.
+
+<Nota tipo="cuidado" titulo="O padrão dos três erros">
+
+Em nenhum dos três a IA escreveu código ruim. Em todos os três **o pedido estava incompleto**, porque quem pediu não tinha o modelo mental do problema. Essa é a falha que custa caro, e é a única que a ferramenta não consegue cobrir: ela responde o que você pergunta, e você só pergunta o que você sabe que existe.
+
+</Nota>
+
+## O que "entender aquele algo" significa, na prática
+
+Antes de pedir código para qualquer um (IA, colega ou você mesmo), um engenheiro responde isto:
+
+<Passos itens={[
+  { icone: "🎯", titulo: "Qual é o problema real?", texto: "não a solução que a pessoa sugeriu" },
+  { icone: "📥", titulo: "Que dados entram?", texto: "de onde vêm, e se posso confiar neles" },
+  { icone: "🧨", titulo: "Casos de borda?", texto: "vazio, zero, negativo, repetido, gigante, letra onde era número" },
+  { icone: "📈", titulo: "Qual o volume?", texto: "10 registros ou 10 milhões muda tudo" },
+  { icone: "💥", titulo: "E quando falhar?", texto: "o que o usuário vê, e o que fica registrado" },
+  { icone: "🔒", titulo: "Tem dado de pessoa?", texto: "LGPD, permissão, quem pode ver o quê" },
+  { icone: "🔧", titulo: "Quem mantém?", texto: "alguém entende isso em um ano, sem você?" },
+]} />
+
+Note que **nenhuma** dessas perguntas é sobre linguagem ou framework. São sobre o problema. É por isso que a base vale mais que a stack: a stack muda a cada três anos, essas sete perguntas não mudam há cinquenta.
+
+## O teste do porquê
+
+Um critério simples e cruel para saber se você entendeu o que entregou:
+
+> Você consegue explicar, linha por linha, **por que** cada parte está ali, e o que acontece se você tirar?
+
+Se a resposta for não, você não tem código: você tem dívida. Vai funcionar hoje e te paralisar no dia que quebrar. Em entrevista, é exatamente o que a pessoa técnica vai procurar: ela pega uma linha do seu projeto e pergunta "por que assim, e não de outro jeito?".
+
+<Nota tipo="cuidado" titulo="A dependência que atrofia">
+
+Aceitar sugestão sem entender é confortável e cobra depois. Quem só aperta Tab não constrói o modelo mental do problema, e sem modelo mental não existe depuração: você fica trocando coisa no escuro e pedindo "agora conserta isso" até cansar.
+
+A regra que a gente usa nos desafios do repositório é essa: **primeiro sozinho, depois com IA**. Tente, erre, descubra onde travou. Depois chame a ferramenta e compare. Aí você aprendeu duas coisas em vez de nenhuma.
+
+</Nota>
+
+<Nota tipo="ia" titulo="Como um engenheiro usa IA">
+
+Não é usar menos: é usar de outro jeito.
+
+- **Peça explicação, não só código**: "explique por que você escolheu esse tipo aqui".
+- **Peça alternativas**: "me dê duas abordagens e o custo de cada uma".
+- **Peça o contra-argumento**: "quais casos de borda isso não cobre?".
+- **Revise linha por linha** e apague o que você não entendeu.
+- **Teste os casos ruins** você mesmo: vazio, zero, enorme, inválido.
+- **Dê o contexto**: regra de negócio, volume, restrições. A maior parte das respostas ruins vem de pedido pobre.
+
+A trilha **Programando com IA**, na mesa posta, é inteirinha sobre isso, e as três últimas aulas dela são o nível avançado.
+
+</Nota>
+
+<Explique pergunta="Por que 'a IA escreve o código' não significa 'a engenharia terminou'? Use o ciclo de oito etapas na resposta.">
+
+Porque escrever código é uma das oito etapas do ciclo. Entender o problema, definir restrições, escolher o trade-off, projetar, verificar, operar e manter continuam sendo trabalho humano, e é nelas que estão os erros caros. Os três exemplos mostram isso: o código estava correto para o pedido, e errado para o problema — float em dinheiro, lista vazia e consulta dentro do laço. Quem não tem o modelo mental não faz o pedido certo, porque não sabe que o problema existe.
+
+</Explique>
+
+<Tarefa titulo="Revisão de engenharia no seu próprio código">
+
+Pegue um pedaço de código que a IA escreveu para você (qualquer um, de qualquer projeto ou exercício). Se não tiver, peça agora: "escreva uma função que calcula o preço final de um pedido com desconto e frete".
+
+Faça a revisão de engenharia:
+
+1. **Perguntas que faltaram**: das sete perguntas dos passos, quais a IA não tinha como responder porque você não contou? Escreva pelo menos três.
+2. **Um caso de borda que ela não cobriu**: encontre um, escreva a entrada e o que acontece. Teste de verdade, rodando.
+3. **Reescreva uma parte com a sua mão**, sem ajuda, explicando em comentário por que você mudou.
+4. **O teste do porquê**: escolha três linhas e explique por que cada uma está ali. Se travar em alguma, estude essa parte hoje.
+
+<Dica>
+
+Para o item 2, tente sempre esta sequência: vazio, zero, negativo, texto onde era número, valor gigante, e o mesmo item repetido. Em código de dinheiro, teste `0.1 + 0.2`. Em código de data, teste o dia 31 e fevereiro. Em código de lista, teste a lista com um só item.
+
+</Dica>
+
+<Resposta>
+
+Para o exemplo do preço final, uma boa revisão encontraria coisas assim:
+
+| Item | O que aparece |
+| --- | --- |
+| Perguntas que faltaram | O desconto é percentual ou valor fixo? Incide antes ou depois do frete? Pode ficar negativo? Dinheiro em centavos ou decimal? Cupom tem limite? |
+| Caso de borda | Desconto de 120% em um pedido de R$ 50: muitas versões devolvem total negativo, e a loja paga o cliente |
+| Reescrita | Trocar `float` por inteiro em centavos, ou `Decimal`, e limitar o desconto com um teto |
+| Teste do porquê | Se você não consegue explicar por que o arredondamento está naquela linha, é ali que mora o bug de centavo |
+
+Perceba o padrão: todos os achados vêm de **entender o domínio**, nenhum vem de saber a sintaxe.
+
+</Resposta>
+
+</Tarefa>
+
+<Quiz
+  pergunta="Qual dos erros abaixo a IA tem MENOS chance de evitar sozinha?"
+  opcoes={[
+    "Esquecer um ponto e vírgula",
+    "Escrever um laço com a sintaxe errada",
+    "Resolver o problema errado, porque o pedido estava incompleto",
+  ]}
+  correta={2}
+  explicacao="Sintaxe é o que ela faz melhor. Entender qual problema realmente precisa ser resolvido depende de contexto que só você tem."
+/>
+
+<Quiz
+  pergunta="O que é o 'teste do porquê'?"
+  opcoes={[
+    "Rodar o código e ver se não dá erro",
+    "Conseguir explicar por que cada parte está ali e o que acontece se tirar",
+    "Pedir para a IA revisar o próprio código",
+  ]}
+  correta={1}
+  explicacao="Código que você não consegue explicar é dívida: funciona hoje e te paralisa no dia que quebrar. É também o que a entrevista técnica vai cutucar."
+/>
+
+<Cartoes itens={[
+  { frente: "A frase central da trilha", verso: "A IA é a mão de obra; a engenharia continua sendo sua. Entender o 'algo' vale mais do que pedir o 'algo'." },
+  { frente: "O ciclo da engenharia", verso: "Entender, restringir, escolher, projetar, escrever, verificar, operar e manter. A IA é excelente em uma dessas oito." },
+  { frente: "Qual é o erro mais perigoso da IA?", verso: "Não é inventar coisa: é acertar o pedido errado, quando quem pediu não tinha o modelo mental do problema." },
+  { frente: "Três erros clássicos de pedido incompleto", verso: "Dinheiro em float, média de lista vazia e consulta dentro do laço (problema N+1)." },
+  { frente: "As sete perguntas antes de pedir código", verso: "Problema real, dados de entrada, casos de borda, volume, o que fazer na falha, dado pessoal e quem mantém." },
+  { frente: "O teste do porquê", verso: "Explicar por que cada linha está ali e o que acontece se tirar. Se não consegue, não é código: é dívida." },
+  { frente: "A regra de estudo com IA", verso: "Primeiro sozinho, depois com IA: tente e erre antes, para aprender duas coisas em vez de nenhuma." },
+]} />
+
+## Resumindo
+
+- A IA te deu uma **brigada de cozinha**, não um chef. A vaga que sobra no mercado é a de quem comanda.
+- Escrever código é **uma** das oito etapas da engenharia; as outras sete continuam suas.
+- O erro caro não é a IA alucinar: é ela **acertar o pedido errado** feito por quem não entende o problema.
+- Antes de pedir código, responda as sete perguntas: problema, dados, borda, volume, falha, dado pessoal e manutenção.
+- Use o **teste do porquê** em tudo que você entrega. E nos estudos: primeiro sozinho, depois com IA.
+- Não existe fugir da IA. Existe ser quem a dirige, e isso se chama fundamento.

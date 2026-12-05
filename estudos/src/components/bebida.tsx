@@ -1,7 +1,16 @@
 import type { TrilhaId } from "../catalogo";
 import { Comida, type ComidaId } from "./comida";
 
-const COMIDAS: string[] = ["produto", "front-end", "back-end", "mobile", "devops", "ui-ux", "qa"];
+const COMIDAS: string[] = [
+  "produto",
+  "front-end",
+  "back-end",
+  "mobile",
+  "devops",
+  "ui-ux",
+  "qa",
+  "ia-engenharia",
+];
 
 /** Vapor subindo: três (ou dois) fiozinhos animados. */
 function Vapor({ xs, y, cor }: { xs: number[]; y: number; cor: string }) {
@@ -450,6 +459,81 @@ export function Bebida({ trilha, tamanho = 120 }: { trilha: TrilhaId; tamanho?: 
           </text>
         </g>
       )}
+
+      {/* Virar chef: quem entende a receita, e não só segue. */}
+      {trilha === "carreira" && (
+        <g>
+          <ellipse cx="60" cy="104" rx="30" ry="5" fill="#000" opacity="0.1" />
+          <g className="com-respira">
+            <path
+              d="M30 58c-9 0-15-7-15-15 0-9 8-15 16-13 3-10 11-16 20-16s17 6 20 15c9-2 17 4 17 13 0 9-7 16-16 16z"
+              fill="#fffaf3"
+            />
+          </g>
+          <rect x="30" y="54" width="60" height="26" rx="4" fill="#fffaf3" />
+          <rect x="29" y="78" width="62" height="18" rx="5" fill="#e9dcc9" />
+          <path d="M36 84h48M36 90h48" stroke="#cbb79b" strokeWidth="2.6" strokeLinecap="round" />
+          <Rotulo x={60} y={74} texto="CHEF" cor="#b07a3e" />
+        </g>
+      )}
+
+      {/* A vitrine da fachada: quem passa na rua precisa ver o que tem dentro. */}
+      {trilha === "linkedin" && (
+        <g>
+          <path d="M12 30h96l-7-15H19z" fill="#a8432e" />
+          <path
+            d="M31 15l-4 15M49 15l-4 15M67 15l-4 15M85 15l-4 15"
+            stroke="#f3e6d3"
+            strokeWidth="5"
+          />
+          <rect x="14" y="30" width="92" height="68" rx="5" fill="#8a5a3b" />
+          <rect x="21" y="37" width="78" height="52" fill="#cfe8ff" fillOpacity="0.45" />
+          <rect x="21" y="37" width="78" height="52" fill="none" stroke="#6b4226" strokeWidth="2" />
+          <path d="M26 42l16 44" stroke="#fffaf3" strokeWidth="5" strokeOpacity=".5" />
+          <rect x="33" y="62" width="30" height="22" rx="3" fill="#e8b04a" />
+          <rect x="31" y="57" width="34" height="7" rx="3" fill="#fffaf3" />
+          <circle cx="48" cy="53" r="3.4" fill="#a8432e" />
+          <g className="beb-bolha">
+            <rect x="70" y="60" width="26" height="13" rx="3" fill="#7aa35a" />
+            <text
+              x="83"
+              y="69.5"
+              textAnchor="middle"
+              fontFamily="JetBrains Mono, monospace"
+              fontWeight="700"
+              fontSize="8"
+              fill="#fffaf3"
+            >
+              OPEN
+            </text>
+          </g>
+          <rect x="16" y="94" width="88" height="9" rx="3" fill="#6b4226" />
+        </g>
+      )}
+
+      {/* O cardápio bilíngue: a mesma casa, em duas línguas. */}
+      {trilha === "ingles" && (
+        <g>
+          <ellipse cx="60" cy="104" rx="34" ry="5" fill="#000" opacity="0.1" />
+          <path d="M57 24L17 33v63l40-9z" fill="#fffaf3" />
+          <path d="M63 24l40 9v63l-40-9z" fill="#f6ead6" />
+          <rect x="56" y="24" width="8" height="72" rx="2" fill="#8a5a3b" />
+          <rect x="24" y="40" width="15" height="10" rx="2" fill="#7aa35a" />
+          <rect x="81" y="42" width="15" height="10" rx="2" fill="#5c8dd6" />
+          <path
+            d="M24 58h24M24 66h20M24 74h24M24 82h15"
+            stroke="#c9b08a"
+            strokeWidth="3"
+            strokeLinecap="round"
+          />
+          <path
+            d="M72 60h24M72 68h20M72 76h24M72 84h15"
+            stroke="#9fb6d4"
+            strokeWidth="3"
+            strokeLinecap="round"
+          />
+        </g>
+      )}
     </svg>
   );
 }
@@ -489,6 +573,21 @@ const ITENS: Record<TrilhaId, string[]> = {
   mobile: ["tap", "iOS", "APK", "▢", "swipe", "🔔", "tap", "▢", "Android", "▢"],
   "back-end": ["GET", "POST", "200", "/api", "{json}", "SQL", "404", "JWT", "PUT", "201"],
   devops: ["$", "git push", "✓", "deploy", "☁", "docker", "$", "ci", "✓", "☁"],
+  "ia-engenharia": ["RAG", "token", "eval", "{json}", "✦", "vetor", "ctx", "MCP", "0.83", "✦"],
+  carreira: ["plano", "6 meses", "base", "júnior", "→", "CV", "vaga", "✓", "estágio", "→"],
+  linkedin: ["in/", "React", "⭐", "PR", "README", "vaga", "👀", "git", "{ }", "✓"],
+  ingles: [
+    "return",
+    "push",
+    "expected",
+    "actual",
+    "fetch",
+    "note that",
+    "merge",
+    "null",
+    "fix:",
+    "however",
+  ],
 };
 
 /** Detalhes que flutuam no fundo do topo de cada trilha. */

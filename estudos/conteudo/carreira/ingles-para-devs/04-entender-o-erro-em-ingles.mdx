@@ -1,0 +1,241 @@
+<Aquecimento perguntas={[
+  { p: "Qual é a melhor ordem para ler uma página de referência?", r: "Exemplo de código, assinatura, parâmetros que você vai usar e as caixas de aviso." },
+  { p: "Quais são as três passadas?", r: "Varredura dos títulos, caça da parte que responde e leitura dos avisos." },
+  { p: "Qual termo das notas de versão exige atenção máxima?", r: "Breaking change: a atualização vai quebrar o seu código." },
+]} />
+
+Mensagem de erro é o texto em inglês que você vai ler mais vezes na vida. A boa notícia: ela usa **vinte palavras** que se repetem para sempre. Depois desta aula, você vai parar de olhar o erro como um bloco vermelho assustador e começar a lê-lo como um recado bem específico.
+
+## O garçom que devolveu o prato
+
+<Nota tipo="analogia" titulo="Pensa assim: o recado da cozinha">
+
+O prato volta do salão com um papel: *"mesa 4 — sem camarão — alergia"*. Não é bronca, não é mistério: é informação, e ela diz exatamente o que fazer.
+
+Mensagem de erro é esse papel. Ela tem sempre as mesmas partes: **o que** deu errado, **onde** deu errado e **o caminho** que levou até ali. Quem aprende a ler o papel resolve em dois minutos; quem fica olhando o vermelho e pedindo "conserta isso" para a IA passa a tarde no escuro.
+
+</Nota>
+
+## A anatomia de um erro
+
+```texto
+Traceback (most recent call last):
+  File "app.py", line 42, in calcular_total
+    return soma / len(itens)
+ZeroDivisionError: division by zero
+```
+
+Quatro partes, sempre:
+
+| Parte | No exemplo | O que te diz |
+| --- | --- | --- |
+| **Tipo do erro** | `ZeroDivisionError` | a categoria do problema |
+| **Mensagem** | `division by zero` | o que exatamente aconteceu |
+| **Local** | `File "app.py", line 42` | onde olhar |
+| **Caminho** (stack trace) | `in calcular_total` | quem chamou quem até chegar aqui |
+
+<Nota tipo="dica" titulo="Leia o fim primeiro">
+
+Em muitas linguagens, o rastro é longo e a **última linha** é a que diz o que aconteceu. Então:
+
+1. Leia a **última linha**: tipo e mensagem.
+2. Procure no rastro a **primeira linha que é do SEU arquivo** (ignore as linhas de dentro da biblioteca).
+3. Vá para aquela linha do seu código.
+
+Erro em biblioteca quase sempre é o seu código passando algo errado para ela. Começar pelo seu arquivo economiza horas.
+
+</Nota>
+
+## As vinte palavras que aparecem em todo erro
+
+| Palavra | Significa | Costuma indicar |
+| --- | --- | --- |
+| **cannot / can't** | não consigo | a operação não foi possível |
+| **not defined** | não definido | nome que não existe (erro de digitação ou falta de import) |
+| **undefined / null / nil / None** | sem valor | você usou algo que estava vazio |
+| **unexpected** | inesperado | problema de sintaxe: falta chave, vírgula, parêntese |
+| **missing** | faltando | argumento, campo ou arquivo que não veio |
+| **invalid** | inválido | veio no formato errado |
+| **required** | obrigatório | esqueceu de passar algo |
+| **failed** | falhou | tentou e não conseguiu (veja a causa ao lado) |
+| **denied** | negado | permissão |
+| **forbidden** | proibido | permissão, mas o servidor te reconheceu |
+| **unauthorized** | não autenticado | faltou ou expirou a credencial |
+| **refused** | recusado | nada escutando naquele endereço/porta |
+| **timeout / timed out** | tempo esgotado | demorou mais do que o limite |
+| **exceeded** | excedeu | passou de um limite (tamanho, taxa, memória) |
+| **out of range** | fora do intervalo | índice que não existe na lista |
+| **already in use** | já está em uso | porta ou nome ocupado |
+| **not found** | não encontrado | arquivo, rota ou módulo inexistente |
+| **unsupported** | não suportado | a versão ou o formato não serve |
+| **conflict** | conflito | duas coisas disputando o mesmo lugar |
+| **overflow / out of memory** | estourou | passou do que cabe |
+
+## Os erros que você vai ver mil vezes
+
+| Mensagem | Tradução prática | Primeira coisa a conferir |
+| --- | --- | --- |
+| `Cannot read properties of undefined (reading 'nome')` | você pediu `.nome` de algo que está vazio | o objeto chegou? a lista veio vazia? |
+| `TypeError: x is not a function` | você chamou como função algo que não é | erro de digitação, ou importou errado |
+| `NameError: name 'x' is not defined` | esse nome não existe aqui | digitação, escopo ou import faltando |
+| `IndentationError: unexpected indent` | indentação torta (Python) | misturou espaço e tabulação |
+| `NullPointerException` | usou objeto nulo (Java) | o que deveria ter sido criado e não foi |
+| `Segmentation fault` | acessou memória que não é sua (C) | ponteiro, índice fora do array |
+| `Module not found` | o pacote não está instalado ou o caminho está errado | instalou? o nome do arquivo está certo? |
+| `SyntaxError: unexpected token` | a estrutura está errada | chave, parêntese ou vírgula faltando antes |
+| `ECONNREFUSED` | ninguém atendeu naquele endereço | o servidor/banco está rodando? a porta é essa? |
+| `Port 3000 already in use` | a porta está ocupada | tem outro processo seu rodando |
+| `Permission denied` | o sistema não deixou | permissão de arquivo, ou pasta protegida |
+| `401 Unauthorized` | faltou credencial válida | o token expirou? mandou o cabeçalho? |
+| `403 Forbidden` | está autenticado, mas não pode | permissão do usuário |
+| `404 Not Found` | o endereço não existe | a URL, a rota, uma barra sobrando |
+| `500 Internal Server Error` | quebrou do lado do servidor | o log do servidor, não o do navegador |
+
+<Nota tipo="cuidado" titulo="401 e 403 não são a mesma coisa">
+
+Esses dois confundem muita gente e resolvem problemas diferentes:
+
+- **401 Unauthorized**: "eu não sei quem você é" — faltou login, token ausente ou expirado.
+- **403 Forbidden**: "eu sei quem você é, e você não pode" — é permissão.
+
+Trocar um pelo outro faz você passar uma hora mexendo em login quando o problema era regra de acesso.
+
+</Nota>
+
+## A receita da busca em inglês
+
+Buscar o erro é uma habilidade com técnica própria:
+
+<Passos itens={[
+  { icone: "📋", titulo: "1. Copie a mensagem", texto: "a última linha: tipo e texto do erro" },
+  { icone: "✂️", titulo: "2. Tire o que é seu", texto: "nome de variável, caminho de pasta, id, número de linha" },
+  { icone: "🏷️", titulo: "3. Some o contexto", texto: "linguagem, biblioteca e versão" },
+  { icone: "❝", titulo: "4. Use aspas", texto: "aspas na mensagem força a busca exata" },
+]} />
+
+Exemplo. Você recebeu:
+
+```texto
+TypeError: Cannot read properties of undefined (reading 'preco')
+at calcularTotal (/home/joao/projetos/loja/src/carrinho.js:18:25)
+```
+
+A busca ruim: `erro no meu código javascript carrinho preco undefined`
+
+A busca boa: `"Cannot read properties of undefined" javascript array map`
+
+Removeu `preco`, `carrinho.js`, o caminho da sua pasta e o número da linha — que são **seus** e não aparecem em nenhuma outra máquina do planeta. Sobrou a parte genérica, que outras dez mil pessoas já pesquisaram.
+
+## Pedir ajuda em inglês, em quatro linhas
+
+Se for perguntar em repositório ou fórum, este formato tem muito mais resposta:
+
+```texto
+**What I'm trying to do:** upload a CSV file and save the rows in PostgreSQL.
+
+**What happens:** the request fails with `ECONNREFUSED 127.0.0.1:5432`.
+
+**What I've tried:** checked that Postgres is running (`docker ps` shows it),
+and the same credentials work in DBeaver.
+
+**Environment:** Node 22, pg 8.13, Docker on Ubuntu 24.04.
+```
+
+Quatro blocos: objetivo, o que acontece, o que você já tentou e o ambiente. Inglês simples, frases curtas, sem pedir desculpa por três linhas. O "o que eu já tentei" é o que faz a pessoa querer responder.
+
+<Nota tipo="ia" titulo="Use o erro como aula de inglês">
+
+Pegue a mensagem de erro e pergunte: *"explain this error message word by word, in simple English"*. Você aprende a palavra, a estrutura da frase e o conceito, de uma vez — e com uma frase que vai voltar a aparecer na sua vida dezenas de vezes.
+
+Só não pule a parte de **entender**: pedir "conserta isso" sem ler o erro é como jogar o papel do garçom no lixo e adivinhar o prato.
+
+</Nota>
+
+<Explique pergunta="Por que remover o nome das suas variáveis e o caminho das suas pastas melhora tanto a busca pelo erro?">
+
+Porque essas partes são únicas da sua máquina e do seu projeto: ninguém no mundo tem `/home/joao/projetos/loja` nem a sua variável `preco`, então a busca não encontra nada ou encontra coisa irrelevante. O que outras pessoas têm em comum com você é a parte genérica da mensagem, gerada pela linguagem ou pela biblioteca. Deixando só ela, com aspas, e somando linguagem e versão, você cai exatamente nas discussões de quem já passou pelo mesmo problema.
+
+</Explique>
+
+<Tarefa titulo="Provoque três erros de propósito">
+
+A melhor forma de ficar bom em erro é causar erro com calma, em vez de encontrar às pressas.
+
+1. Em um arquivo de teste, provoque **três erros diferentes** de propósito. Sugestões: acessar um campo de um objeto vazio; chamar uma função com o nome errado; dividir por zero; acessar o índice 10 de uma lista de 3; importar um pacote que não existe.
+2. Para cada um, preencha:
+
+| | Erro 1 | Erro 2 | Erro 3 |
+| --- | --- | --- | --- |
+| Tipo do erro | | | |
+| Mensagem (em inglês) | | | |
+| O que ela diz, em português | | | |
+| Linha do **seu** arquivo | | | |
+| Palavra nova que você aprendeu | | | |
+
+3. Escolha **um** dos três e monte a busca boa em inglês, aplicando os quatro passos. Anote a consulta e se o primeiro resultado resolvia.
+4. Escreva, em inglês, o pedido de ajuda de quatro blocos para esse erro. Não precisa enviar: é treino de escrita.
+
+<Dica>
+
+Faça o item 1 numa pasta separada, tipo `erros/`, e deixe o arquivo lá. Quando você encontrar um erro de verdade no meio de um projeto, você vai lembrar que já viu aquele tipo com calma — e a calma é metade da depuração.
+
+</Dica>
+
+<Resposta>
+
+Exemplo preenchido, em JavaScript:
+
+| Campo | Erro 1 | Erro 2 | Erro 3 |
+| --- | --- | --- | --- |
+| Tipo | TypeError | ReferenceError | Error (módulo) |
+| Mensagem | `Cannot read properties of undefined (reading 'preco')` | `calcularTotais is not defined` | `Cannot find module 'axios'` |
+| Em português | pedi `.preco` de algo vazio | esse nome não existe aqui | o pacote não está instalado |
+| Linha | carrinho.js:18 | pedido.js:7 | api.js:1 |
+| Palavra nova | *properties* | *defined* | *module* |
+
+Busca boa para o primeiro: `"Cannot read properties of undefined" javascript array` com aspas na mensagem. Note que o nome `preco` ficou fora — ele é só seu.
+
+</Resposta>
+
+</Tarefa>
+
+<Quiz
+  pergunta="Num rastro de erro longo, por onde você começa?"
+  opcoes={[
+    "Pela primeira linha do rastro",
+    "Pela última linha (tipo e mensagem) e depois pela primeira linha do SEU arquivo",
+    "Pelo meio, onde aparece o nome da biblioteca",
+  ]}
+  correta={1}
+  explicacao="A última linha diz o que aconteceu; a primeira linha do seu arquivo diz onde você causou. Erro dentro da biblioteca quase sempre é entrada errada que você passou."
+/>
+
+<Quiz
+  pergunta="Você recebeu 403 Forbidden. O que investigar primeiro?"
+  opcoes={[
+    "O login e o token, que devem estar expirados",
+    "A permissão daquele usuário para aquele recurso",
+    "Se o servidor está rodando",
+  ]}
+  correta={1}
+  explicacao="403 significa 'sei quem você é e você não pode': é permissão. Token ausente ou expirado dá 401."
+/>
+
+<Cartoes itens={[
+  { frente: "As quatro partes de um erro", verso: "Tipo, mensagem, local (arquivo e linha) e o rastro de quem chamou quem." },
+  { frente: "Por onde ler um rastro longo?", verso: "Última linha primeiro; depois a primeira linha que é do seu próprio arquivo." },
+  { frente: "undefined, null, None num erro", verso: "Você usou algo que estava sem valor: confira se o dado realmente chegou." },
+  { frente: "401 x 403", verso: "401 = não sei quem você é (credencial); 403 = sei, e você não pode (permissão)." },
+  { frente: "ECONNREFUSED significa?", verso: "Ninguém atendeu naquele endereço e porta: o serviço está rodando mesmo?" },
+  { frente: "A receita da busca em inglês", verso: "Copie a mensagem, tire o que é seu (variável, caminho, linha), some linguagem e versão, e use aspas." },
+  { frente: "Os quatro blocos do pedido de ajuda", verso: "O que estou tentando fazer, o que acontece, o que já tentei e o ambiente." },
+]} />
+
+## Resumindo
+
+- Erro tem **quatro partes**: tipo, mensagem, local e rastro. É recado, não bronca.
+- Leia a **última linha** primeiro, depois a primeira linha do **seu** arquivo.
+- Vinte palavras cobrem quase todo erro: cannot, not defined, undefined, missing, invalid, denied, refused, timeout, exceeded, not found.
+- **401** é credencial; **403** é permissão. Confundir custa uma hora.
+- Na busca: tire o que é seu, **use aspas** e some linguagem e versão.
+- Para pedir ajuda: objetivo, o que acontece, **o que já tentei** e o ambiente.

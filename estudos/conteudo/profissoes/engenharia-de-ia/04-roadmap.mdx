@@ -1,0 +1,123 @@
+Esta é a trilha mais pesada da padaria, e por um motivo honesto: ela começa **depois** de uma base de engenharia de software. A boa notícia é que a base é a mesma que o back-end precisa, então nada do caminho é desperdiçado — mesmo que você acabe escolhendo outra área.
+
+<Roadmap etapas={[
+  {
+    titulo: "Base de programação",
+    tempo: "2 a 4 meses",
+    itens: [
+      "Fundamentos e lógica aqui do site",
+      "Python a fundo: funções, coleções, erros, arquivos, módulos",
+      "Git e GitHub de verdade",
+    ],
+    linguagens: ["python"],
+  },
+  {
+    titulo: "Como um software funciona",
+    tempo: "1 a 2 meses",
+    itens: [
+      "Trilha do pão francês: cliente, servidor, HTTP, rotas e JSON",
+      "Consumir uma API externa e tratar o erro dela",
+      "Banco de dados e SQL (a despensa da cozinha)",
+    ],
+    linguagens: ["sql"],
+  },
+  {
+    titulo: "Sua primeira API",
+    tempo: "2 meses",
+    itens: [
+      "FastAPI (ou Flask) com um CRUD completo",
+      "Validação de entrada, tratamento de erro e log",
+      "Docker para subir banco e API no seu computador",
+    ],
+  },
+  {
+    titulo: "Primeiro contato com modelo",
+    tempo: "1 mês",
+    itens: [
+      "Chamar um modelo por HTTP, na mão, sem framework",
+      "Tempo limite, nova tentativa e validação do formato da resposta",
+      "Pedir saída estruturada (JSON) e tratar quando vier errado",
+      "Medir custo, latência e taxa de falha das suas chamadas",
+    ],
+  },
+  {
+    titulo: "RAG do começo ao fim",
+    tempo: "2 meses",
+    itens: [
+      "Dividir documentos em pedaços e gerar embeddings",
+      "Guardar em pgvector, dentro de um PostgreSQL comum",
+      "Buscar por semelhança e montar o contexto da resposta",
+      "Comparar: pedaço grande x pequeno, 3 x 10 resultados",
+    ],
+  },
+  {
+    titulo: "Avaliação e ferramentas",
+    tempo: "2 meses",
+    itens: [
+      "Montar um conjunto de 50 casos com resposta esperada",
+      "Rodar a avaliação a cada mudança e registrar a porcentagem",
+      "Dar ferramentas ao modelo, com validação e limite do seu lado",
+      "Conhecer o MCP e construir uma ferramenta simples",
+    ],
+  },
+  {
+    titulo: "Nível profissional",
+    tempo: "contínuo",
+    itens: [
+      "Observabilidade: registrar pedido, resposta, custo e tempo",
+      "Cache, fila e limite de uso para segurar custo e latência",
+      "Segurança: injeção de instrução, dado pessoal e permissão",
+      "Construir a parte de IA do chat da Unidunedev 🍰",
+    ],
+  },
+]} />
+
+<Nota tipo="dica" titulo="Projetos para o portfólio, em ordem de dificuldade">
+1. **Classificador com saída estruturada**: recebe um texto (um chamado de suporte, por exemplo) e devolve JSON com categoria, urgência e resumo. Com validação de formato e tratamento de erro.
+2. **RAG sobre documentos seus**: responde perguntas sobre um material que você escolheu (as regras de um jogo, as apostilas da faculdade), **citando o trecho** que usou.
+3. **Avaliação do projeto 2**: 50 perguntas com resposta esperada, uma tabela comparando duas configurações e a conclusão de qual ficou melhor, com número.
+4. **Uma ferramenta via MCP**: algo pequeno e real, que a IA possa chamar para consultar dado seu.
+
+O projeto 3 é o que mais impressiona, e é o que quase ninguém faz.
+</Nota>
+
+## O que costuma aparecer nas vagas
+
+- **Python** forte, mais API, banco e Docker (quase sempre a maior parte dos requisitos).
+- Chamada a modelos e **saída estruturada**.
+- **RAG**: divisão de documento, embedding, banco vetorial e busca.
+- **Avaliação**: conjunto de testes, métrica, comparação entre versões.
+- Noções de **custo e latência** em produção.
+- Nuvem, fila, cache e observabilidade.
+- Experiência de 3 a 5 anos em engenharia de software, na maioria das vagas.
+
+<Nota tipo="cuidado" titulo="O erro de rota mais comum">
+Começar por curso de "prompt" e framework de agente, pulando API, banco e teste. O resultado é uma demonstração que funciona no vídeo e desmonta no primeiro caso real — e uma entrevista onde a primeira pergunta de engenharia derruba tudo.
+
+A ordem importa: **base primeiro**. Nenhuma etapa deste roadmap é opcional, e as quatro primeiras não têm nada de IA.
+</Nota>
+
+<Nota tipo="ia" titulo="Enquanto você estuda, use IA do jeito profissional">
+Não espere a vaga para começar: no seu trabalho e nos seus projetos de hoje, trate IA como colega que escreve rápido e não assume responsabilidade. Peça alternativas, peça o contra-argumento, revise linha por linha e teste os casos ruins.
+
+Isso já é parte do trabalho da área — e é exatamente o que a aula "Ser engenheiro, não digitador de código", na trilha de carreira, destrincha.
+</Nota>
+
+<Quiz
+  pergunta="Qual é o maior erro de rota de quem quer entrar em engenharia de IA?"
+  opcoes={[
+    "Estudar Python antes de framework",
+    "Pular API, banco e teste para começar por prompt e agente",
+    "Aprender SQL",
+  ]}
+  correta={1}
+  explicacao="A maior parte dos requisitos da vaga é engenharia comum. Sem essa base, a demonstração não vira produto e a entrevista não anda."
+/>
+
+## Resumindo
+
+- Base de **Python, API, banco e Docker** vem antes de qualquer coisa de IA.
+- Depois: chamada a modelo na mão, **saída estruturada**, RAG completo e **avaliação**.
+- Os três números do dia a dia: **custo, latência e taxa de falha**.
+- O projeto que mais destaca portfólio é o de **avaliação com números**.
+- A maioria das vagas pede experiência: entre por uma porta clássica e especialize depois.

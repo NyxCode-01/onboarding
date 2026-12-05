@@ -1,0 +1,249 @@
+<Aquecimento perguntas={[
+  { p: "Como escolher as cinco competências do topo?", r: "Das palavras que mais repetiram nas 10 vagas, cortando tudo que você não defende em entrevista." },
+  { p: "O que vale mais: validação de um clique ou recomendação escrita?", r: "A recomendação escrita: tem caso concreto e custou tempo de quem escreveu." },
+  { p: "O que entra nos destaques?", r: "GitHub, projeto publicado com link funcionando, uma publicação sua e o currículo em PDF." },
+]} />
+
+O LinkedIn convence o recrutador. O GitHub convence **a pessoa técnica** — e é ela que dá o parecer final. Esta aula mostra o que ela olha de verdade (não é o que a internet diz), e como deixar o seu pronto para essa visita.
+
+## A cozinha com parede de vidro
+
+<Nota tipo="analogia" titulo="Pensa assim: a cozinha que todos veem">
+
+Muito restaurante bom hoje tem cozinha aberta: parede de vidro, o cliente vê tudo. Isso muda o comportamento da brigada, porque agora a organização da bancada faz parte do prato.
+
+Seu GitHub é essa cozinha com vidro. Quem entende de cozinha não olha só o prato pronto: olha se a bancada está limpa, se as coisas têm lugar, se tem faca suja ao lado do alimento. Dá para ver pelo vidro **como** você trabalha, não só o que você entregou.
+
+A boa notícia: cozinha organizada não exige talento, exige cuidado. É tudo coisa que você arruma hoje.
+
+</Nota>
+
+## O que a pessoa técnica realmente olha
+
+Em ordem, e com o tempo que ela gasta:
+
+| O que ela olha | Tempo | O que procura |
+| --- | --- | --- |
+| **O README do projeto fixado** | 30 a 60 s | Entendi o que isso faz em 3 linhas? |
+| **O projeto roda?** | 1 a 2 min | Tem como rodar, ou falta metade da instrução? |
+| **Organização das pastas** | 30 s | Está tudo num arquivo só, ou separado com algum critério? |
+| **Um ou dois arquivos de código** | 2 a 3 min | Nome de variável, função pequena, nada repetido à exaustão |
+| **Histórico de commits** | 30 s | Mensagens que contam uma história, ou 40 "update"? |
+| **Se tem teste** | 15 s | Qualquer teste já diferencia em perfil júnior |
+
+<Nota tipo="cuidado" titulo="O gráfico verde não é critério">
+
+Existe uma lenda de que recrutador olha o gráfico de contribuições e que você precisa de "commit todo dia". Quem contrata olha **o que** você construiu, não a cor do quadradinho. Ninguém é aprovado por 365 dias de commit de uma linha, e muita gente excelente tem o gráfico cheio de buracos porque trabalha em repositório privado.
+
+Gaste a sua energia em um projeto que funciona com um README decente. Vale dez vezes mais que um ano de ofensiva.
+
+</Nota>
+
+## O seu perfil: a entrada da cozinha
+
+Três coisas no perfil, nessa ordem de importância:
+
+1. **README do perfil.** Crie um repositório com **exatamente o seu nome de usuário** e um `README.md` dentro: o conteúdo aparece no topo do seu perfil. É o seu cartão.
+2. **Repositórios fixados.** Dá para fixar até seis. Fixe de **três a quatro**, os melhores. Projeto de tutorial, lista de exercícios e `teste.py` ficam fora.
+3. **Bio, foto e links.** Uma linha dizendo o que você faz, foto (a mesma do LinkedIn, para te reconhecerem) e o link do LinkedIn e do portfólio.
+
+### Um README de perfil que funciona
+
+```texto
+## Oi, eu sou o João 👋
+
+Desenvolvedor back-end em formação, trabalhando com Java, Spring Boot e PostgreSQL.
+Estudante de ADS e membro da comunidade Unidunedev.
+
+**O que eu construí**
+- 🧾 [API de pedidos](link) — usada na loja da família, 300 pedidos/mês
+- 📊 [Relatórios em SQL](link) — consultas que viraram o fechamento do mês
+- 🤝 [Desafios da comunidade](link) — 12 resolvidos, todos revisados em PR
+
+**Estudando agora:** testes automatizados e inglês técnico.
+**Procurando:** primeira vaga ou estágio em back-end, remoto ou em Recife.
+
+[LinkedIn](link) · [E-mail](mailto:...)
+```
+
+Curto, com link, com número, e diz o que você procura. Não precisa de ícone animado nem de contador de visitas.
+
+## A anatomia de um README de projeto
+
+Esse é o documento mais importante do seu portfólio. Modelo que você pode copiar:
+
+```texto
+# Controle de estoque
+
+Sistema web que a loja do meu tio usa para registrar entrada e saída de produtos.
+Antes era uma planilha compartilhada por 4 pessoas, que vivia desatualizada.
+
+![tela principal](docs/tela.png)
+
+## O que resolve
+- Registro de entrada e saída com histórico por produto
+- Aviso quando o estoque fica abaixo do mínimo
+- Fechamento do mês em 1 clique (era 2 horas de planilha)
+
+## Como rodar
+
+    git clone https://github.com/usuario/estoque
+    cd estoque
+    pip install -r requirements.txt
+    python app.py
+
+Abre em http://localhost:5000 com um banco de exemplo já populado.
+
+## Decisões técnicas
+- **Flask e SQLite**: a loja roda num computador só; não valia subir servidor
+- **Valores em centavos (inteiro)**: evita erro de arredondamento em dinheiro
+- **Sem framework de front**: 3 telas, HTML e CSS simples bastam
+
+## O que eu faria diferente
+Separaria o acesso ao banco em um módulo próprio. Hoje está misturado com
+as rotas, e isso já dificultou um teste.
+
+## Status
+Em uso desde março de 2026. Próximo passo: exportar relatório em PDF.
+```
+
+<Nota tipo="dica" titulo="As duas seções que ninguém escreve e todo mundo valoriza">
+
+**"Decisões técnicas"** e **"o que eu faria diferente"**. A primeira mostra que você escolheu em vez de copiar; a segunda mostra autocrítica, que é a coisa mais difícil de encontrar em perfil júnior. Em entrevista, essas duas seções costumam virar a conversa inteira — e é uma conversa que você já preparou.
+
+</Nota>
+
+## Commits que contam uma história
+
+Compare dois históricos do mesmo projeto:
+
+```texto
+Ruim                          Bom
+----                          ---
+update                        feat: cadastro de produto com validação
+update 2                      fix: total do mês contava item cancelado
+asdf                          refactor: separa consulta do banco da rota
+final                         test: cobre caso de estoque negativo
+final agora vai               docs: explica como rodar com banco de exemplo
+```
+
+Três regras que resolvem 90%:
+
+1. **Commit pequeno**, uma mudança por vez.
+2. **Mensagem no imperativo**, dizendo o que mudou e não "o que eu fiz hoje".
+3. **Nunca commitar segredo**: senha, chave de API, arquivo `.env`. Crie um `.gitignore` antes do primeiro commit, e se vazar, a chave está queimada — troque ela, não basta apagar o arquivo.
+
+A trilha de **Git e GitHub** (o prato e os talheres) tem isso com calma, e a cozinha tem a trilha de **Segurança para devs** com a aula de segredos no código.
+
+## Os três projetos para fixar
+
+Já vimos na trilha de carreira, e aqui é a aplicação prática:
+
+<Passos itens={[
+  { icone: "🏠", titulo: "O útil", texto: "resolve um problema real e tem usuário de verdade" },
+  { icone: "🎯", titulo: "O da área", texto: "mostra a stack da profissão que você escolheu" },
+  { icone: "🤝", titulo: "O coletivo", texto: "feito com gente, ou PR aceito no projeto de outra pessoa" },
+]} />
+
+E o que **não** fixar: clone de tutorial igual ao de mais dez mil pessoas, pasta de exercícios de curso, repositório vazio criado "para depois", e o famoso `projeto-final-faculdade` sem README.
+
+<Nota tipo="dica" titulo="Publique, não só versione">
+
+Código no GitHub prova que você escreveu. **Link que abre** prova que funciona — e é muito mais convincente para quem não é técnico. Para site estático, o próprio GitHub publica de graça (GitHub Pages). Para projeto com back-end, existem planos gratuitos de hospedagem que servem para portfólio.
+
+Depois coloque esse link em três lugares: no topo do README, na descrição do repositório e nos destaques do LinkedIn.
+
+</Nota>
+
+<Nota tipo="ia" titulo="IA no portfólio: a regra é a mesma">
+
+Usar IA para construir o seu projeto é normal e esperado. Duas regras:
+
+- **Não publique o que você não explica.** Em entrevista, a pessoa vai abrir o seu repositório e perguntar por que você fez assim. É literalmente o teste do porquê.
+- **As decisões do README precisam ser suas.** Se você não sabe dizer por que escolheu SQLite em vez de PostgreSQL, essa seção não existe de verdade. Entenda, decida, e aí escreva.
+
+</Nota>
+
+<Explique pergunta="Por que a seção 'o que eu faria diferente' ajuda mais do que atrapalha, se ela está admitindo um defeito do projeto?">
+
+Porque quem contrata júnior sabe que o projeto tem defeito; o que ela não sabe é se você **percebe** o defeito. Admitir o problema com precisão ("o acesso ao banco está misturado com as rotas, e isso dificultou um teste") prova que você entende arquitetura, reconhece dívida técnica e consegue falar do seu trabalho sem defensividade. Projeto perfeito ninguém acredita; autocrítica técnica é raro e vale muito.
+
+</Explique>
+
+<Tarefa titulo="Deixe a cozinha visitável">
+
+1. **README do perfil**: crie o repositório com o seu nome de usuário e publique o seu cartão, seguindo o modelo (com link, número e o que você procura).
+2. **Fixe três projetos**. Se você não tem três, fixe os que tem e escreva aqui quais serão os próximos — com prazo.
+3. **Reescreva o README do seu melhor projeto** com todas as seções do modelo, incluindo **decisões técnicas** e **o que eu faria diferente**. Coloque pelo menos um print.
+4. **Teste a instrução de instalação** num lugar limpo: outra pasta, outro computador, ou peça para alguém da comunidade seguir o seu README. É quase garantido que falta um passo.
+5. **Publique um projeto** com link que abre, e coloque o link no README, na descrição do repositório e nos destaques do LinkedIn.
+6. **Olhe o seu histórico de commits** e, para o próximo projeto, aplique as três regras. Já era: não reescreva o passado.
+
+<Dica>
+
+No item 4 está o maior ganho desta aula. Quase todo README de júnior tem um passo faltando (uma variável de ambiente, criar o banco, instalar uma dependência). A pessoa técnica que não consegue rodar em três minutos fecha a aba — e você nunca descobre que perdeu ali.
+
+</Dica>
+
+<Resposta>
+
+Um checklist rápido para conferir o seu repositório antes de chamar de pronto:
+
+| Item | Está? |
+| --- | --- |
+| README explica o problema nas 3 primeiras linhas | |
+| Tem print ou gif da tela | |
+| Instrução de rodar testada do zero | |
+| Seção de decisões técnicas com pelo menos 3 itens | |
+| Seção "o que eu faria diferente" honesta | |
+| `.gitignore` presente e nenhum segredo no histórico | |
+| Descrição do repositório preenchida (aquele campo à direita) | |
+| Link do projeto publicado, se aplicável | |
+| Nomes de arquivo e de variável em um idioma só | |
+| Pelo menos um teste, mesmo simples | |
+
+Dez itens. Um repositório com os dez aparece melhor que a maioria dos perfis júnior do Brasil.
+
+</Resposta>
+
+</Tarefa>
+
+<Quiz
+  pergunta="O que a pessoa técnica olha primeiro no seu GitHub?"
+  opcoes={[
+    "O gráfico verde de contribuições",
+    "O README do projeto fixado e se o projeto roda",
+    "A quantidade de repositórios",
+  ]}
+  correta={1}
+  explicacao="Ela precisa entender o que o projeto faz em segundos e conseguir rodar. O gráfico de contribuições não é critério de contratação."
+/>
+
+<Quiz
+  pergunta="Qual seção do README é rara e mais valorizada em perfil júnior?"
+  opcoes={[
+    "A lista de tecnologias com todos os ícones",
+    "'O que eu faria diferente', com autocrítica técnica",
+    "A licença do projeto",
+  ]}
+  correta={1}
+  explicacao="Ela prova que você percebe a dívida técnica do próprio código e consegue falar disso sem defensividade."
+/>
+
+<Cartoes itens={[
+  { frente: "O que a pessoa técnica olha no GitHub?", verso: "README do projeto fixado, se roda, organização das pastas, um ou dois arquivos de código, commits e se tem teste." },
+  { frente: "O gráfico verde importa?", verso: "Não é critério de contratação. Um projeto que funciona com README decente vale muito mais." },
+  { frente: "Como ter um cartão no topo do perfil?", verso: "Criar um repositório com exatamente o seu nome de usuário e um README.md dentro." },
+  { frente: "As seções do README de projeto", verso: "Problema, print, o que resolve, como rodar, decisões técnicas, o que faria diferente e status." },
+  { frente: "As três regras de commit", verso: "Pequeno, mensagem no imperativo dizendo o que mudou, e nunca commitar segredo (.gitignore antes do primeiro commit)." },
+  { frente: "Versionar x publicar", verso: "Código prova que você escreveu; link que abre prova que funciona. Publique e linke em três lugares." },
+]} />
+
+## Resumindo
+
+- O GitHub é a **cozinha com vidro**: mostra como você trabalha, não só o que entregou.
+- O que importa: **README**, projeto que **roda**, organização, código legível, commits e algum teste.
+- O **gráfico verde não é critério**. Um projeto bom vale mais que um ano de ofensiva.
+- Crie o **README do perfil** (repositório com o seu nome de usuário) e fixe de três a quatro projetos.
+- No README do projeto, escreva **decisões técnicas** e **o que eu faria diferente**: é o que ninguém escreve.
+- **Teste a instrução de rodar** do zero e **publique** com link que abre.

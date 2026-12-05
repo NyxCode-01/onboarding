@@ -1,0 +1,188 @@
+<Aquecimento perguntas={[
+  { p: "Quais são os três jeitos de usar IA para programar?", r: "Conversa (chat), autocompletar no editor e agente, que executa tarefas com várias etapas." },
+  { p: "Para que serve o arquivo de instruções do projeto?", r: "Para dar à IA, de uma vez, as convenções e o jeito de rodar o projeto, sem repetir isso em cada pedido." },
+  { p: "Qual é a regra antes de entregar código que a IA escreveu?", r: "Revisar linha por linha e só entregar o que você consegue explicar." },
+]} />
+
+Esta é a aula que separa quem usa IA de quem **dirige** IA. Quando a resposta vem ruim, a reação comum é trocar de modelo ou reescrever o pedido com mais adjetivos. Quase sempre o problema é outro: **o que a IA estava vendo na hora**. Organizar isso de propósito tem nome no mercado — engenharia de contexto — e virou até cargo.
+
+## A bancada tem tamanho
+
+<Nota tipo="analogia" titulo="Pensa assim: a bancada da cozinha">
+
+O cozinheiro tem uma bancada. Cabe o que cabe.
+
+Se você empilha na bancada todos os ingredientes da despensa "por garantia", acontecem três coisas: não sobra espaço para trabalhar, ele perde tempo procurando o que importa no meio da bagunça, e a chance de ele pegar o pote errado aumenta.
+
+A **janela de contexto** é essa bancada: tudo o que a IA considera na hora de responder — a sua instrução, o histórico da conversa, os arquivos que você mandou, o resultado das ferramentas. Ela tem limite, custa por token e, acima de certo ponto, encher mais **piora** a resposta.
+
+Engenharia de contexto é a arte de escolher o que sobe na bancada, e em que ordem.
+
+</Nota>
+
+## O que está na bancada agora
+
+Numa sessão de trabalho com IA, o contexto costuma ser formado por:
+
+| O que | Exemplo | Quem controla |
+| --- | --- | --- |
+| **Instruções do sistema** | "você é um assistente de programação que..." | a ferramenta |
+| **Instruções do projeto** | o arquivo de convenções do repositório | **você** |
+| **O seu pedido** | "adicione validação no cadastro" | **você** |
+| **Arquivos anexados ou abertos** | os três arquivos que você mencionou | **você** |
+| **Histórico da conversa** | tudo que já foi dito nesta sessão | **você** (recomeçando ou resumindo) |
+| **Resultado de ferramentas** | a saída do teste, o conteúdo de um arquivo lido | em parte |
+
+Repare quantas linhas têm "você". É aí que está o ganho.
+
+## Por que contexto demais atrapalha
+
+Três efeitos práticos, todos observáveis no seu dia:
+
+<Passos itens={[
+  { icone: "🫗", titulo: "Diluição", texto: "a informação crucial some no meio de 40 arquivos irrelevantes" },
+  { icone: "🧓", titulo: "Histórico velho", texto: "a decisão que você descartou há 20 mensagens continua influenciando" },
+  { icone: "💸", titulo: "Conta e lentidão", texto: "você paga por token e espera mais por resposta" },
+]} />
+
+O segundo é o mais traiçoeiro. Conversa longa acumula tentativas abandonadas, caminhos errados e código que você já jogou fora — e tudo isso continua na bancada, competindo com o que importa. É por isso que, depois de uma hora de idas e vindas, a IA parece "burra": ela está lendo meia hora de lixo que você mesmo colocou lá.
+
+<Nota tipo="dica" titulo="A reinicialização limpa">
+
+Quando a conversa começa a girar em falso, não insista: **recomece com um resumo**.
+
+> "Vamos começar de novo. Contexto: arquivo `carrinho.js`, função `calcularTotal`. Decidimos guardar dinheiro em centavos inteiros e rejeitar desconto acima de 100%. O que falta: tratar item cancelado. Aqui está o arquivo atual."
+
+Três linhas de resumo escrito por você valem mais que cinquenta mensagens de histórico. E o tempo que você gasta escrevendo o resumo é o mesmo em que você organiza o problema na sua cabeça — o que normalmente já resolve metade.
+
+</Nota>
+
+## Montando contexto de propósito: os cinco ingredientes
+
+Para uma tarefa real, um contexto bem montado tem:
+
+| Ingrediente | O que é | Por que |
+| --- | --- | --- |
+| **Objetivo** | o que precisa existir no fim, e para quem | evita resolver o problema errado |
+| **Restrições** | versões, biblioteca permitida, padrão do time, prazo | evita solução que não serve |
+| **Exemplo do código real** | um arquivo parecido já pronto no projeto | o jeito mais rápido de ensinar o seu padrão |
+| **Formato da resposta** | "só o diff", "um arquivo por vez", "primeiro o plano" | te dá resposta que você consegue revisar |
+| **Critério de pronto** | "passa nos testes X e Y, trata lista vazia" | dá como verificar sem opinião |
+
+O terceiro ingrediente é o mais subestimado. **Mostrar um exemplo** do seu próprio projeto ensina em dez linhas o que você não conseguiria descrever em três parágrafos: nomenclatura, estilo de erro, organização de pasta, forma de testar.
+
+## O arquivo de instruções, no nível avançado
+
+A aula 6 apresentou o arquivo de convenções do projeto. Agora o uso maduro dele:
+
+- **Escreva o que se repete, não tudo.** Se você corrigiu a IA duas vezes sobre a mesma coisa, aquilo é linha de arquivo de instruções.
+- **Comandos exatos**, não descrições: `npm run test:unit`, não "rode os testes".
+- **Proibições explícitas**: "nunca altere arquivos em `migrations/` já aplicadas", "não instale dependência nova sem perguntar".
+- **Aponte, não copie**: "o padrão de serviço está em `src/services/pedido.js`" gasta uma linha e vale um capítulo.
+- **Mantenha curto.** Arquivo de instruções gigante é contexto gasto em todo pedido. Revise e corte o que virou obsoleto.
+
+<Nota tipo="cuidado" titulo="Contexto também é vazamento">
+
+Tudo que você coloca no contexto, você está enviando para fora. Então:
+
+- Sem segredo: chave de API, senha, arquivo `.env`, token.
+- Sem dado pessoal de cliente real. Para testar, invente dados.
+- Respeite a política da empresa sobre qual ferramenta pode receber código do projeto.
+
+Esse é o risco 3 da aula 4 desta trilha, e ele piora quando você passa a mandar **pastas inteiras** em vez de trechos.
+
+</Nota>
+
+## Memória entre conversas
+
+Algumas ferramentas guardam informação entre sessões. Isso ajuda e cobra atenção:
+
+- **Guarde o que é estável**: stack do projeto, suas preferências de estilo, decisões arquiteturais.
+- **Não guarde o que muda toda semana**: status de tarefa, número de versão, o bug de hoje.
+- **Revise**: memória errada é pior que memória vazia, porque influencia sem você perceber.
+
+<Explique pergunta="Por que uma conversa de uma hora com a IA costuma dar respostas piores que uma conversa nova, mesmo com você explicando tudo direitinho?">
+
+Porque o histórico inteiro continua na bancada. As tentativas que você abandonou, o código que você descartou e as decisões que mudaram no meio do caminho continuam sendo lidos como contexto válido, competindo com a sua instrução atual e diluindo a parte que importa. Além disso, o contexto cresceu muito, o que aumenta custo e tempo de resposta. Recomeçar com um resumo escrito por você elimina o lixo e deixa na bancada só o que ainda vale.
+
+</Explique>
+
+<Tarefa titulo="Compare dois contextos para a mesma tarefa">
+
+Escolha uma tarefa pequena de um projeto seu de verdade (ex.: adicionar validação em um formulário).
+
+1. **Rodada A — contexto pobre**: peça só com uma frase. "Adicione validação no formulário de cadastro." Guarde a resposta.
+2. **Rodada B — contexto montado**: numa conversa **nova**, monte os cinco ingredientes:
+   - objetivo e para quem;
+   - restrições (versões, biblioteca que o projeto já usa, padrão do time);
+   - um arquivo de exemplo do próprio projeto, com um padrão parecido;
+   - formato da resposta ("primeiro o plano em 5 passos, sem código");
+   - critério de pronto.
+3. **Compare** as duas respostas numa tabela: acertou o padrão do projeto? Inventou biblioteca? Tratou caso de borda? Deu trabalho de revisar?
+4. **Extraia duas linhas** para o arquivo de instruções do projeto, a partir do que você teve que corrigir na rodada A.
+5. **Faça a reinicialização limpa**: pegue uma conversa sua que está girando em falso, escreva o resumo de três linhas e comece de novo. Anote se melhorou.
+
+<Dica>
+
+No item 2, resista a mandar o projeto inteiro. Mande **um** arquivo de exemplo bem escolhido. O exercício é sobre escolher, não sobre enviar muito — e é exatamente essa a habilidade que o mercado está chamando de engenharia de contexto.
+
+</Dica>
+
+<Resposta>
+
+O resultado típico da comparação:
+
+| Critério | Rodada A (frase solta) | Rodada B (contexto montado) |
+| --- | --- | --- |
+| Seguiu o padrão do projeto | não: inventou outro estilo | sim: copiou o padrão do exemplo |
+| Biblioteca | sugeriu uma que o projeto não usa | usou a que já estava lá |
+| Casos de borda | só o caminho feliz | tratou vazio e tamanho máximo |
+| Trabalho de revisão | alto: refazer quase tudo | baixo: ajustes pequenos |
+| Tokens gastos | menos no pedido, muito mais no vai e vem | mais no pedido, menos no total |
+
+A última linha é a lição econômica: **contexto bem montado é mais barato**, porque corta o vai e vem. Pedido pobre parece econômico e custa caro em idas e voltas, no seu tempo e na conta.
+
+</Resposta>
+
+</Tarefa>
+
+<Quiz
+  pergunta="A resposta da IA está ruim. Qual é a primeira hipótese a investigar?"
+  opcoes={[
+    "O modelo está fraco, troque de modelo",
+    "O contexto: o que ela está vendo, e o que está faltando ou sobrando",
+    "Falta adjetivo no pedido ('faça um código excelente')",
+  ]}
+  correta={1}
+  explicacao="Na prática, a maior parte das respostas ruins vem de contexto pobre, poluído ou desatualizado — não do modelo."
+/>
+
+<Quiz
+  pergunta="Por que mandar 40 arquivos 'por garantia' piora o resultado?"
+  opcoes={[
+    "Porque a IA fica com preguiça",
+    "Porque dilui a informação importante, aumenta custo e latência",
+    "Porque a IA não consegue ler arquivos",
+  ]}
+  correta={1}
+  explicacao="A bancada tem tamanho: encher com o que não importa faz o que importa se perder no meio, e você paga por token."
+/>
+
+<Cartoes itens={[
+  { frente: "O que é a janela de contexto?", verso: "Tudo que a IA considera para responder: instruções, histórico, arquivos e resultado de ferramentas. Tem limite e custa por token." },
+  { frente: "Contexto maior é melhor?", verso: "Não: dilui o que importa, aumenta custo e latência. O trabalho é escolher o que sobe na bancada." },
+  { frente: "Por que conversa longa piora?", verso: "O histórico acumula tentativas abandonadas e decisões descartadas, que continuam influenciando a resposta." },
+  { frente: "A reinicialização limpa", verso: "Começar conversa nova com um resumo de três linhas escrito por você, em vez de insistir no histórico." },
+  { frente: "Os cinco ingredientes do contexto", verso: "Objetivo, restrições, exemplo de código real do projeto, formato da resposta e critério de pronto." },
+  { frente: "O ingrediente mais subestimado", verso: "Um exemplo do seu próprio código: ensina padrão, nomenclatura e estilo em dez linhas." },
+  { frente: "Contexto e vazamento", verso: "O que entra no contexto sai da sua máquina: sem segredo, sem dado pessoal real, respeitando a política da empresa." },
+]} />
+
+## Resumindo
+
+- Resposta ruim quase sempre é **contexto ruim**, não modelo ruim.
+- A janela de contexto é uma **bancada**: tem tamanho, custa por token e enche de lixo com facilidade.
+- Conversa longa **apodrece**: recomece com um resumo de três linhas escrito por você.
+- Monte contexto com cinco ingredientes: objetivo, restrições, **exemplo real**, formato e critério de pronto.
+- O arquivo de instruções do projeto guarda o que se repete, com comandos exatos e proibições.
+- Contexto bem montado **sai mais barato**, porque corta o vai e vem.

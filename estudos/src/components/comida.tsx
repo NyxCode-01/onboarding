@@ -1,6 +1,7 @@
 // Sobremesas e pães das trilhas de profissões (mesmo esquema das bebidas: SVG + animação em CSS).
 
-export type ComidaId = "produto" | "front-end" | "back-end" | "mobile" | "devops" | "ui-ux" | "qa";
+export type ComidaId =
+  "produto" | "front-end" | "back-end" | "mobile" | "devops" | "ui-ux" | "qa" | "ia-engenharia";
 
 function Vapor({ xs, y, cor }: { xs: number[]; y: number; cor: string }) {
   return (
@@ -252,6 +253,38 @@ export function Comida({ trilha, tamanho = 120 }: { trilha: ComidaId; tamanho?: 
           <circle className="beb-bolha" cx="96" cy="96" r="2" fill="#c9b08a" />
           <circle className="beb-bolha beb-b2" cx="102" cy="98" r="1.6" fill="#c9b08a" />
           <circle className="beb-bolha beb-b3" cx="99" cy="92" r="1.4" fill="#c9b08a" />
+        </g>
+      )}
+
+      {/* Bolo de pote: camada sobre camada, e o modelo é só a colherada de cima. */}
+      {trilha === "ia-engenharia" && (
+        <g>
+          {PRATO}
+          <path d="M34 34 h52 l-5 62a6 6 0 0 1-6 6H45a6 6 0 0 1-6-6z" fill="#cfe8ff" opacity=".3" />
+          <g>
+            <path d="M41 82h38l-1 14a4 4 0 0 1-4 4H46a4 4 0 0 1-4-4z" fill="#8a5a3b" />
+            <rect x="40" y="70" width="40" height="13" fill="#f0d9a8" />
+            <rect x="39" y="58" width="42" height="13" fill="#6b4226" />
+            <rect x="38" y="46" width="44" height="13" fill="#f6e3c5" />
+            <rect x="37" y="36" width="46" height="11" fill="#e8b04a" />
+          </g>
+          <path
+            d="M34 34 h52 l-5 62a6 6 0 0 1-6 6H45a6 6 0 0 1-6-6z"
+            fill="none"
+            stroke="#f3e6d3"
+            strokeWidth="3"
+          />
+          <rect x="31" y="29" width="58" height="7" rx="3.5" fill="#f3e6d3" />
+          <g className="com-respira">
+            <ellipse cx="60" cy="28" rx="17" ry="7" fill="#e8b04a" />
+            <circle cx="60" cy="24" r="4.5" fill="#7dd3fc" />
+            <path
+              d="M60 19.5v-5M55.5 21.5l-3.5-3.5M64.5 21.5l3.5-3.5"
+              stroke="#7dd3fc"
+              strokeWidth="2.6"
+              strokeLinecap="round"
+            />
+          </g>
         </g>
       )}
     </svg>

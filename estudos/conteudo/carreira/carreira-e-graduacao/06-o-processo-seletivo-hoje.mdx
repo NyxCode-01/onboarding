@@ -1,0 +1,202 @@
+<Aquecimento perguntas={[
+  { p: "Onde o 'mise en place' acontece hoje?", r: "Antes da contratação: nos seus projetos, nos desafios e no código de outras pessoas." },
+  { p: "Quais são os três projetos que valem mais que dez?", r: "O útil (problema real com usuário), o da área (mostra a stack) e o coletivo (feito com outras pessoas)." },
+  { p: "Qual porta de entrada é a mais subestimada?", r: "A transição interna, dentro da empresa onde a pessoa já trabalha." },
+]} />
+
+Você montou a base, tem projeto e já se candidatou. Agora vem a parte que ninguém treina: o processo em si. Esta aula mostra as etapas, o que cada pessoa do outro lado está realmente avaliando, e como a IA mudou a entrevista técnica para os dois lados da mesa.
+
+## O teste do cozinheiro novo
+
+<Nota tipo="analogia" titulo="Pensa assim: o dia de prova na cozinha">
+
+Em restaurante sério, antes de contratar, a pessoa passa um dia na cozinha. Ninguém pede o prato mais difícil do cardápio: pedem um ovo frito, uma omelete, um caldo simples.
+
+Por quê? Porque num prato simples dá para ver tudo: a pessoa limpa a estação? Prova antes de servir? Pergunta quando não sabe? Se queima o alho, joga fora e começa de novo ou tenta disfarçar?
+
+A entrevista técnica é esse ovo frito. O problema é fácil **de propósito**. Quem avalia não quer o algoritmo mais esperto: quer ver como você pensa, pergunta e se recupera quando erra.
+
+</Nota>
+
+## O caminho completo
+
+<Passos itens={[
+  { icone: "🤖", titulo: "1. Triagem", texto: "sistema e recrutador filtram por palavra-chave" },
+  { icone: "💬", titulo: "2. Conversa inicial", texto: "RH: encaixe, expectativa e salário" },
+  { icone: "💻", titulo: "3. Teste técnico", texto: "em casa ou em plataforma, com prazo" },
+  { icone: "👥", titulo: "4. Entrevista técnica", texto: "programar junto e explicar decisões" },
+  { icone: "🫱", titulo: "5. Comportamental", texto: "como você trabalha com gente" },
+  { icone: "📄", titulo: "6. Proposta", texto: "salário, benefícios e combinados" },
+]} />
+
+Nem todo processo tem as seis. Em empresa pequena, às vezes são duas. Em empresa grande, podem ser sete.
+
+## Etapa 1: a triagem
+
+Boa parte das candidaturas nunca chega a um humano. Quem decide é a busca por palavra-chave, igual à busca do recrutador no LinkedIn — e a trilha da **vitrine** (🪟) é inteirinha sobre isso.
+
+O essencial: use **a palavra exata da vaga**. Se o anúncio diz "React", não escreva só "front-end". Se diz "PostgreSQL", não escreva apenas "banco de dados". Não é trapaça: é falar a língua de quem procura.
+
+## Etapa 2: a conversa com RH
+
+Não é etapa técnica, mas elimina muita gente. Três coisas valem preparo:
+
+**"Fale sobre você"** — tenha dois minutos prontos: o que você fazia, por que entrou em tecnologia, o que você construiu e o que procura agora. Dois minutos, não dez.
+
+**"Qual sua pretensão salarial?"** — pesquise antes a faixa da sua região e nível (pesquisas de salário públicas, grupos da área, a própria comunidade). Dê uma faixa, não um número exato, e deixe claro que é conversável. Dizer "o que vocês oferecerem" normalmente te coloca no piso.
+
+**"Por que essa empresa?"** — leia o site, o produto e o blog por dez minutos. Mencione algo específico. Essa pergunta separa quem disparou cem currículos iguais de quem está ali de propósito.
+
+## Etapa 3: o teste técnico
+
+Dois formatos: **em casa** (um projeto pequeno com prazo de alguns dias) ou **em plataforma** (exercícios cronometrados).
+
+<Nota tipo="ia" titulo="Posso usar IA no teste? A regra de 2026">
+
+**Pergunte.** Essa é a resposta. As empresas se dividem em três grupos hoje:
+
+- **Liberado**: a maioria já assume que você vai usar, porque é o que você faria no trabalho. Mas vão pedir para você **explicar cada decisão** depois.
+- **Liberado com aviso**: pedem que você diga onde usou e o que mudou no que a ferramenta entregou.
+- **Proibido**: menos comum, e normalmente em prova ao vivo.
+
+Em todos os casos, vale a mesma regra: **nunca entregue código que você não consegue explicar linha por linha**. A conversa depois do teste é justamente onde isso aparece, e é o jeito mais rápido de perder uma vaga que já estava ganha. O teste do porquê, da aula 3, é literalmente o que vai acontecer com você nessa etapa.
+
+</Nota>
+
+## Etapa 4: a entrevista técnica
+
+É a etapa que dá mais medo e a mais fácil de treinar. O que a pessoa do outro lado está avaliando, em ordem de importância:
+
+| O que ela avalia | Como isso aparece |
+| --- | --- |
+| Você **entende o problema** antes de codar? | Você pergunta sobre entrada, borda e volume, ou sai digitando? |
+| Você **pensa em voz alta**? | Ela precisa ouvir o raciocínio; silêncio de cinco minutos não diz nada |
+| Você **começa simples**? | Resolver na força bruta e depois melhorar é ótimo. Travar buscando a solução perfeita é ruim |
+| Você **testa**? | Rodar na mão com um exemplo, incluindo lista vazia |
+| Você **reage bem a dica**? | Dica é parte do roteiro, não reprovação |
+| Você **explica o seu projeto**? | Quase sempre perguntam. Saiba contar o porquê das decisões |
+
+Para quem está começando, os temas que mais aparecem: manipular lista e texto, usar dicionário/mapa, noção de complexidade (por que laço dentro de laço é ruim), uma consulta SQL, achar o bug num trecho curto e explicar um projeto seu.
+
+<Nota tipo="dica" titulo="A frase que salva a entrevista">
+
+Se travar: **"deixa eu pensar em voz alta"** e comece a descrever o problema com suas palavras. É muito melhor do que silêncio, e várias vezes a própria descrição destrava a solução.
+
+Se não souber: **"não sei de cabeça, mas eu procuraria assim..."** e descreva como você investigaria. Ninguém espera que você saiba tudo; esperam que você saiba se mover sem saber.
+
+</Nota>
+
+## Etapa 5: a comportamental
+
+Aqui a técnica é contar história com estrutura. O método mais usado é o **STAR**:
+
+| Letra | O que entra | Exemplo em uma frase |
+| --- | --- | --- |
+| **S** — Situação | o contexto | "No projeto da faculdade, faltava uma semana para entregar" |
+| **T** — Tarefa | o seu papel | "Eu era responsável pela integração com o pagamento" |
+| **A** — Ação | o que **você** fez | "Separei o que era essencial, avisei o grupo e reescrevi a parte do cálculo" |
+| **R** — Resultado | o que mudou | "Entregamos no prazo, com o pagamento funcionando em dois cenários" |
+
+Tenha três histórias prontas: uma de **problema difícil que você resolveu**, uma de **erro que você cometeu** (e o que aprendeu) e uma de **conflito ou desacordo** com alguém. A do erro é a que mais gente tenta escapar, e é a que mais revela maturidade.
+
+## A IA dos dois lados da mesa
+
+Mudou para todo mundo:
+
+**Do lado da empresa**: triagem automática, resumo de currículo, às vezes entrevista gravada analisada por ferramenta. Efeito prático: palavra-chave e clareza importam mais, e currículo em layout confuso se perde.
+
+**Do lado do candidato**: muita gente passou a usar IA escondida durante a prova. Resultado: as empresas reagiram. Voltou a crescer a entrevista **ao vivo**, a conversa em cima do código entregue e o pedido de "explique por que você fez assim". O caminho de quem cola ficou mais curto, não mais longo.
+
+<Nota tipo="cuidado" titulo="Bandeiras vermelhas num processo">
+
+Processo seletivo também se avalia. Desconfie de: teste em casa que pede mais de 6 a 8 horas de trabalho (ou que parece tarefa real da empresa), mais de quatro ou cinco etapas para vaga júnior, vaga que não diz a faixa salarial nem quando você pergunta, "somos uma família" no lugar de combinados claros, e silêncio total depois de você investir horas. Você também está escolhendo.
+
+</Nota>
+
+## Perguntas que você deve fazer
+
+No fim sempre perguntam "você tem alguma dúvida?". Ter perguntas boas faz você parecer mais experiente do que o currículo diz:
+
+- Como funciona o **code review** aqui?
+- Como o time **usa IA** no dia a dia, e quais são as regras?
+- Como são os **meus primeiros três meses**?
+- Quem eu vou procurar quando travar?
+- O que vocês estão **tentando resolver** neste semestre?
+
+<Explique pergunta="Por que entregar um teste técnico que você não consegue explicar é pior do que entregar uma solução mais simples feita por você?">
+
+Porque a etapa seguinte é quase sempre uma conversa sobre o código entregue. Uma solução simples que você defende linha por linha mostra que você entende o problema, sabe os limites da sua escolha e consegue evoluir a partir dali — exatamente o que a vaga precisa. Uma solução sofisticada que você não explica derruba a confiança em tudo o que foi dito antes, inclusive no que era verdade.
+
+</Explique>
+
+<Tarefa titulo="Simulação, com gravação">
+
+Essa tarefa é desconfortável e é a mais eficiente da trilha.
+
+1. **Grave dois minutos** respondendo "fale sobre você" — áudio ou vídeo, com o celular. Ouça depois. Passou de dois minutos? Enrolou no começo? Refaça.
+2. **Escreva as três histórias STAR** (problema difícil, erro que você cometeu, conflito), com as quatro letras preenchidas em uma frase cada.
+3. **Pegue um exercício** já resolvido seu e explique em voz alta, gravando, por que cada parte está ali. Se travar em alguma linha, estude ela hoje.
+4. **Marque uma simulação com alguém da comunidade.** Peça para a pessoa te dar um exercício simples e te deixar pensar em voz alta por 20 minutos. Depois peça o retorno mais duro que ela conseguir dar.
+5. **Escreva as suas cinco perguntas** para fazer no fim da entrevista, adaptadas a uma vaga real que você viu.
+
+<Dica>
+
+O item 4 é o que mais muda o resultado. Entrevista técnica é, em grande parte, **habilidade de falar enquanto pensa** — e isso só se treina falando com outra pessoa. Sozinho você ensaia; acompanhado você treina.
+
+</Dica>
+
+<Resposta>
+
+Um exemplo de história STAR bem contada, da pergunta mais temida ("conte um erro seu"):
+
+> **S**: No meu projeto de controle de gastos, que a minha família usa, eu guardava valores com número decimal comum.
+> **T**: Eu era o único responsável pelo cálculo do fechamento do mês.
+> **A**: Minha irmã mostrou que o total fechava um centavo diferente da soma dela. Eu reproduzi o erro, descobri que era arredondamento de ponto flutuante, migrei para centavos em inteiro e escrevi um teste com o caso dela.
+> **R**: O fechamento passou a bater sempre, e desde então eu confiro tipo de dado para dinheiro antes de começar qualquer tela de valor.
+
+Por que funciona: admite o erro sem drama, mostra investigação, mostra correção **com teste** e termina no que mudou no seu comportamento. É isso que a pergunta está procurando.
+
+</Resposta>
+
+</Tarefa>
+
+<Quiz
+  pergunta="Numa entrevista técnica para quem está começando, o que mais pesa?"
+  opcoes={[
+    "Chegar na solução ótima rápido",
+    "Entender o problema, pensar em voz alta e testar",
+    "Saber de cabeça a sintaxe de tudo",
+  ]}
+  correta={1}
+  explicacao="O problema é simples de propósito. Quem avalia quer ver raciocínio, perguntas e recuperação de erro, não memória."
+/>
+
+<Quiz
+  pergunta="A empresa liberou IA no teste técnico. Qual é a regra que continua valendo?"
+  opcoes={[
+    "Usar o máximo possível para entregar mais rápido",
+    "Não entregar nada que você não consiga explicar linha por linha",
+    "Usar e não comentar",
+  ]}
+  correta={1}
+  explicacao="A etapa seguinte é a conversa sobre o código. Código que você não explica derruba a confiança em tudo o mais."
+/>
+
+<Cartoes itens={[
+  { frente: "Por que o problema da entrevista é fácil?", verso: "É o ovo frito: num prato simples dá para ver se você pergunta, prova, limpa a estação e se recupera do erro." },
+  { frente: "As seis etapas típicas", verso: "Triagem, conversa com RH, teste técnico, entrevista técnica, comportamental e proposta." },
+  { frente: "A regra da IA no teste técnico", verso: "Pergunte se é liberado e nunca entregue código que você não explica linha por linha." },
+  { frente: "O que a entrevista técnica avalia de verdade", verso: "Se você entende o problema antes de codar, pensa em voz alta, começa simples, testa e reage bem a dica." },
+  { frente: "O método STAR", verso: "Situação, Tarefa, Ação e Resultado: estrutura para contar história na parte comportamental." },
+  { frente: "As três histórias para ter prontas", verso: "Um problema difícil, um erro seu (e o aprendizado) e um conflito com alguém." },
+  { frente: "Frases que salvam a entrevista", verso: "'Deixa eu pensar em voz alta' e 'não sei de cabeça, mas eu procuraria assim...'." },
+]} />
+
+## Resumindo
+
+- A entrevista técnica é o **ovo frito**: problema simples de propósito, para ver como você pensa.
+- A **triagem** é por palavra-chave: use a palavra exata da vaga (a trilha da vitrine cuida disso).
+- No teste técnico, **pergunte** sobre IA e nunca entregue código que você não explica.
+- Na técnica: entenda antes de codar, **pense em voz alta**, comece simples, teste e aceite dica.
+- Na comportamental, use **STAR** e tenha três histórias prontas, incluindo um erro seu.
+- Você também avalia o processo: teste gigante, excesso de etapas e salário secreto são bandeiras vermelhas.

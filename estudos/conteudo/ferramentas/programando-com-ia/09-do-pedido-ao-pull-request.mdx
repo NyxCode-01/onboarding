@@ -1,0 +1,287 @@
+<Aquecimento perguntas={[
+  { p: "Quem executa as ferramentas no ciclo do agente?", r: "O seu código: o modelo apenas pede. Validação, permissão e limite ficam do seu lado." },
+  { p: "Quando vale usar agente?", r: "Quando a tarefa é mecânica e você consegue verificar o resultado rápido." },
+  { p: "Quais ações nunca são automáticas?", r: "Apagar, alterar produção, enviar mensagem a cliente, pagar, publicar e push na branch principal." },
+]} />
+
+Última aula da trilha, e é a prova prática: uma tarefa real, do pedido confuso até o Pull Request aberto, usando IA do começo ao fim. Nada de novo aqui — é tudo o que você já viu, na ordem e junto.
+
+## A tarefa
+
+O dono da cafeteria manda uma mensagem:
+
+> "Preciso que o cliente consiga cancelar o pedido no app. Tem gente pedindo errado e ligando pra cá."
+
+É assim que tarefa chega na vida real: uma frase. Quem pede código a partir dessa frase recebe código errado, e a culpa não é do modelo.
+
+## Passo 1: entender antes de pedir
+
+As sete perguntas da engenharia (lá na trilha de carreira) viram estas quatro, aqui:
+
+| Pergunta ao dono | Resposta dele |
+| --- | --- |
+| Até quando pode cancelar? | "Até a cozinha começar a fazer. Dá uns 5 minutos" |
+| O que acontece com o pagamento? | "Por enquanto só Pix na entrega, então não tem estorno" |
+| Quem pode cancelar? | "Só quem fez o pedido" |
+| O que a cozinha vê? | "O pedido tem que sumir da tela deles na hora" |
+
+<Nota tipo="cuidado" titulo="O que essas perguntas evitaram">
+
+Sem elas, a IA (ou você) teria escrito: cancelamento sem prazo, sem checar dono, sem avisar a cozinha e provavelmente com estorno que não existe. Quatro perguntas, quatro bugs evitados — e nenhuma linha de código escrita ainda.
+
+</Nota>
+
+## Passo 2: a mini-spec
+
+Três blocos, dez linhas. Isso é SDD do tamanho que a tarefa pede:
+
+```texto
+## Regra
+O cliente pode cancelar o próprio pedido até 5 minutos depois de criado,
+e somente se o status ainda for "recebido".
+
+## Fora do escopo
+Estorno, cancelamento pela cozinha, notificação por e-mail.
+
+## Critérios de aceite
+1. Pedido criado há 2 min, status "recebido" → cancela
+2. Pedido criado há 6 min → recusa com mensagem clara
+3. Pedido com status "em preparo" → recusa, mesmo dentro dos 5 min
+4. Pedido de outro cliente → recusa (403), sem revelar se existe
+5. Cancelar duas vezes → a segunda não muda nada e não dá erro 500
+6. A tela da cozinha deixa de mostrar o pedido cancelado
+```
+
+Os critérios 4 e 5 são os que ninguém escreve, e são os que a IA não adivinha.
+
+## Passo 3: montar o contexto
+
+Os cinco ingredientes da aula 7, aplicados:
+
+| Ingrediente | O que foi dado |
+| --- | --- |
+| **Objetivo** | a mini-spec acima, colada inteira |
+| **Restrições** | "Python 3.12, FastAPI, SQLAlchemy; não instale dependência nova; fuso da loja é America/Recife" |
+| **Exemplo real** | o arquivo `services/pedido_criar.py`, que já tem o padrão de serviço e de erro do projeto |
+| **Formato** | "primeiro o plano em até 5 passos, sem código" |
+| **Pronto quando** | "os 6 critérios de aceite têm teste e `pytest` passa" |
+
+## Passo 4: o plano (e a correção do plano)
+
+O plano que voltou:
+
+```texto
+1. Adicionar coluna "cancelado_em" na tabela pedidos
+2. Criar PedidoCancelarService com a regra dos 5 minutos
+3. Adicionar rota POST /pedidos/{id}/cancelar
+4. Atualizar a tela da cozinha para filtrar cancelados
+5. Escrever os testes
+```
+
+Parece ótimo, e tem um problema de engenharia no passo 1: a tabela já tem um campo `status`. Criar `cancelado_em` **e** usar `status` cria duas fontes de verdade para a mesma informação — o clássico jeito de gerar bug de inconsistência seis meses depois.
+
+A correção, escrita por você:
+
+> "Não crie `cancelado_em`. Use o `status` existente, com o novo valor `cancelado`, e grave a data em `atualizado_em`, que já existe. Siga o padrão de transição de status que está em `pedido_avancar.py`."
+
+<Nota tipo="dica" titulo="Por que aprovar plano é o melhor negócio da aula">
+
+Corrigir uma linha de plano custa trinta segundos. Corrigir a mesma decisão depois de implementada custa uma migração de banco, três arquivos mexidos e a revisão inteira de novo.
+
+É a etapa com melhor retorno de todo o ciclo: **sempre peça o plano antes**.
+
+</Nota>
+
+## Passo 5: executar em pedaços
+
+Uma task por vez, cada uma com commit próprio:
+
+| Task | Commit |
+| --- | --- |
+| Regra de cancelamento no serviço | `feat: add cancel rule to order service` |
+| Rota e permissão | `feat: add POST /orders/{id}/cancel` |
+| Filtro na tela da cozinha | `feat: hide canceled orders from kitchen view` |
+| Testes dos 6 critérios | `test: cover order cancellation rules` |
+
+Commit pequeno não é preciosismo: é o que permite voltar um passo sem perder o resto quando algo dá errado.
+
+## Passo 6: revisar o diff
+
+O código voltou funcionando. E com dois problemas que **passam em todos os testes do caminho feliz**:
+
+```python-exemplo
+# Trecho 1: o serviço
+def cancelar(pedido_id: int, usuario_id: int, agora: datetime) -> Pedido:
+    pedido = repo.buscar(pedido_id)
+    if pedido.usuario_id != usuario_id:
+        raise NaoAutorizado()
+    if (agora - pedido.criado_em).total_seconds() > 300:
+        raise PrazoExpirado()
+    pedido.status = "cancelado"
+    repo.salvar(pedido)
+    return pedido
+```
+
+```python-exemplo
+# Trecho 2: a rota
+@app.post("/pedidos/{pedido_id}/cancelar")
+def cancelar_pedido(pedido_id: int, corpo: CancelarPedido, usuario=Depends(atual)):
+    return servico.cancelar(pedido_id, usuario.id, agora=corpo.agora)
+```
+
+Achou? Dois problemas graves:
+
+| Problema | Por que é grave |
+| --- | --- |
+| **A hora vem do cliente** (`corpo.agora`) | O cliente controla o navegador: basta enviar uma hora antiga para cancelar um pedido de ontem. Hora de regra de negócio nasce **no servidor** |
+| **Não checa o status** | O critério 3 diz que pedido "em preparo" não cancela, e o critério 5 fala de cancelar duas vezes. O código só olha o prazo |
+
+E um terceiro, mais sutil: `criado_em` sem fuso definido compara errado com `agora` se um dos dois vier com fuso e o outro não — bug clássico que aparece de madrugada.
+
+<Nota tipo="cuidado" titulo="Repare na natureza dos três erros">
+
+Nenhum é erro de sintaxe, de biblioteca ou de "a IA não sabe programar". Todos os três são **decisões de engenharia**: confiar em dado de fora, esquecer uma regra de estado e ignorar fuso horário.
+
+É exatamente o padrão da aula 3 da trilha de carreira: a ferramenta escreve o código, e a responsabilidade pelo que o código **significa** continua sua.
+
+</Nota>
+
+A correção pedida, com o motivo explícito:
+
+> "Três mudanças: (1) remova `agora` do corpo da requisição e use a hora do servidor em UTC; (2) recuse se o status não for `recebido`, com mensagem própria, e faça a segunda chamada ser inofensiva; (3) garanta que `criado_em` e a hora atual estejam ambas em UTC com fuso."
+
+## Passo 7: os testes como juiz
+
+Os seis critérios viram seis testes, e dois deles são os que pegam os erros acima:
+
+```python-exemplo
+def test_recusa_pedido_em_preparo(cliente, pedido_em_preparo):
+    r = cliente.post(f"/pedidos/{pedido_em_preparo.id}/cancelar")
+    assert r.status_code == 409
+
+def test_cancelar_duas_vezes_nao_quebra(cliente, pedido_recebido):
+    assert cliente.post(f"/pedidos/{pedido_recebido.id}/cancelar").status_code == 200
+    assert cliente.post(f"/pedidos/{pedido_recebido.id}/cancelar").status_code in (200, 409)
+```
+
+Quem diz que a tarefa terminou é o `pytest` passando, não a IA escrevendo "pronto!".
+
+## Passo 8: o Pull Request
+
+```texto
+## O que
+Permite que o cliente cancele o próprio pedido até 5 minutos depois de criado.
+
+## Por que
+Cliente pedia errado e ligava para a loja (pedido do dono, 02/12).
+
+## Como
+- Nova transição de status para `cancelado`, seguindo o padrão de `pedido_avancar.py`
+- Rota POST /pedidos/{id}/cancelar, com checagem de dono
+- Hora da regra vem do servidor, em UTC
+- Tela da cozinha filtra pedidos cancelados
+
+## Como testar
+1. Criar um pedido e cancelar em seguida → 200, status cancelado
+2. Criar, esperar 6 min (ou ajustar criado_em no banco), cancelar → 400
+3. Avançar para "em preparo" e tentar cancelar → 409
+4. Cancelar com o usuário de outro pedido → 403
+
+## Observações
+Estorno ficou fora do escopo (hoje só Pix na entrega). Usei IA no serviço e nos
+testes; revisei linha por linha e corrigi a origem da hora, que vinha do cliente.
+```
+
+<Nota tipo="dica" titulo="Onde o tempo foi, de verdade">
+
+Nessa tarefa, a divisão aproximada:
+
+| Etapa | Fatia do tempo |
+| --- | --- |
+| Entender e escrever a mini-spec | 25% |
+| Montar contexto e aprovar plano | 15% |
+| A IA escrevendo código | 10% |
+| **Revisar e corrigir** | 35% |
+| Testar e abrir o PR | 15% |
+
+A parte que a IA faz é a menor fatia. O trabalho continua sendo **entender** e **verificar** — e é por isso que quem só sabe pedir fica preso no primeiro problema de verdade.
+
+</Nota>
+
+<Explique pergunta="Dos três erros encontrados na revisão, qual era impossível de a IA evitar sozinha, e por quê?">
+
+O da regra de status. A IA recebeu a instrução de implementar o prazo de 5 minutos, e implementou. A regra "só cancela se o status for `recebido`" estava nos critérios de aceite 3 e 5 — mas essa regra nasce do negócio (a cozinha já começou a fazer), e era preciso aplicá-la junto com o prazo. Já a hora vinda do cliente e o fuso são erros técnicos conhecidos, que uma revisão atenta ou um pedido com mais contexto de segurança poderiam ter evitado. A regra de negócio, não: ela só existe na cabeça de quem conversou com o dono da cafeteria.
+
+</Explique>
+
+<Tarefa titulo="Faça o ciclo completo, com entregáveis">
+
+Pegue uma tarefa real de um projeto seu (ou um desafio do repositório `estudos`) e entregue **os cinco artefatos**:
+
+1. **As perguntas** que você faria a quem pediu, e as respostas (se for projeto seu, responda você mesmo — por escrito).
+2. **A mini-spec**: regra, fora do escopo e no mínimo **6 critérios de aceite**, incluindo um de permissão e um de repetição.
+3. **O contexto** que você montou, com os cinco ingredientes (cole o pedido que você realmente enviou).
+4. **O plano** devolvido pela IA e **a sua correção** no plano. Se o plano veio perfeito, escreva o que você verificou para concluir isso.
+5. **A revisão**: liste os problemas que você achou no diff, separados em "erro técnico" e "regra de negócio que faltou". E o diff final, com teste passando.
+
+No fim, abra o Pull Request com os cinco blocos e **poste o link no grupo da comunidade**. Esse PR é, provavelmente, o melhor item que você pode ter hoje no seu portfólio: ele mostra processo, e não só código.
+
+<Dica>
+
+Se não achar problema nenhum no diff, procure especificamente nestes cinco lugares, que são onde eles se escondem: origem de data e hora, dinheiro e arredondamento, permissão (quem pode fazer), o que acontece na segunda chamada, e o caso da lista vazia.
+
+</Dica>
+
+<Resposta>
+
+Um critério simples para saber se você fez o exercício bem: compare o **tamanho** das suas partes.
+
+- Se a mini-spec e a revisão juntas ocuparam mais espaço que o pedido que você mandou para a IA, você está trabalhando como engenheiro.
+- Se o pedido para a IA foi a parte maior, provavelmente você terceirizou a decisão e vai revisar no escuro.
+
+E um sinal muito bom: ter achado **pelo menos um** problema de regra de negócio que a IA não tinha como adivinhar. Isso significa que você entendeu o problema melhor do que a sua própria instrução dizia — que é o trabalho.
+
+</Resposta>
+
+</Tarefa>
+
+<Quiz
+  pergunta="A rota recebia a hora atual no corpo da requisição ('agora'). Por que isso é grave?"
+  opcoes={[
+    "Porque gasta banda",
+    "Porque o cliente controla o que envia e poderia cancelar um pedido fora do prazo",
+    "Porque datas devem sempre ser texto",
+  ]}
+  correta={1}
+  explicacao="Nunca confie no que vem de fora: hora que vale regra de negócio nasce no servidor."
+/>
+
+<Quiz
+  pergunta="Qual etapa tem o melhor retorno no ciclo com IA?"
+  opcoes={[
+    "Escrever o pedido mais detalhado possível de uma vez",
+    "Pedir e corrigir o plano antes de qualquer código",
+    "Trocar de modelo quando a resposta não agrada",
+  ]}
+  correta={1}
+  explicacao="Corrigir uma linha de plano custa segundos; corrigir a mesma decisão implementada custa migração, três arquivos e revisão inteira."
+/>
+
+<Cartoes itens={[
+  { frente: "Como tarefa chega na vida real?", verso: "Como uma frase. Quem pede código direto a partir dela recebe código errado." },
+  { frente: "Os três blocos da mini-spec", verso: "Regra, fora do escopo e critérios de aceite — incluindo permissão e repetição." },
+  { frente: "A etapa com melhor retorno", verso: "Pedir o plano e corrigir o plano antes de existir código." },
+  { frente: "Os três erros clássicos do diff da IA", verso: "Hora ou dado vindo do cliente, regra de estado esquecida e fuso horário inconsistente." },
+  { frente: "Quem decide que a tarefa terminou?", verso: "O teste passando, não a IA escrevendo 'pronto'." },
+  { frente: "Onde o tempo realmente vai", verso: "Entender (25%) e revisar (35%) somam mais que o dobro do tempo em que a IA escreve (10%)." },
+  { frente: "Os cinco esconderijos de bug no diff", verso: "Data e hora, dinheiro e arredondamento, permissão, segunda chamada e lista vazia." },
+]} />
+
+## Resumindo
+
+- Tarefa real chega como **uma frase**: pergunte antes de pedir código.
+- **Mini-spec** com critérios de aceite, incluindo permissão e repetição.
+- Monte o contexto com os cinco ingredientes e **aprove o plano** antes do código.
+- Execute em pedaços, com **commit pequeno** por etapa.
+- Revise o diff caçando **decisão de engenharia**, não sintaxe: data, dinheiro, permissão, repetição, vazio.
+- Quem diz que terminou é o **teste**. E o PR em cinco blocos conta a história para quem revisa.

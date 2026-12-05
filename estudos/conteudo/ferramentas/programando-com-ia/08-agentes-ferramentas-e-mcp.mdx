@@ -1,0 +1,211 @@
+<Aquecimento perguntas={[
+  { p: "Por que contexto demais piora a resposta?", r: "Dilui a informação importante, aumenta custo e latência, e o histórico velho continua influenciando." },
+  { p: "O que é a reinicialização limpa?", r: "Começar uma conversa nova com um resumo de três linhas escrito por você, em vez de insistir no histórico." },
+  { p: "Qual é o ingrediente de contexto mais subestimado?", r: "Um exemplo de código real do próprio projeto." },
+]} />
+
+Até aqui a IA conversava: você pedia, ela respondia texto. **Agente** é outra coisa: ela executa. Lê arquivo, roda teste, instala pacote, cria commit. A diferença entre conversar e executar é a mesma entre dar uma receita e deixar alguém usar a sua cozinha — muito mais útil, e com risco de verdade.
+
+## O ajudante que pode abrir a geladeira
+
+<Nota tipo="analogia" titulo="Pensa assim: o novo na cozinha">
+
+Chegou alguém novo na cozinha. Rápido, incansável, faz o que você pedir.
+
+Você não entrega a cozinha inteira no primeiro dia. Você define: pode usar essas duas bancadas, pode pegar na geladeira, **não** mexe no estoque trancado, **não** joga nada no lixo sem me mostrar, e me chama antes de servir qualquer prato.
+
+Isso não é desconfiança: é como toda cozinha funciona. Agente é esse ajudante, e os limites são o seu trabalho.
+
+</Nota>
+
+## O ciclo do agente
+
+Por dentro, agente não é mágica: é um laço.
+
+<Passos itens={[
+  { icone: "🧠", titulo: "1. Pensa", texto: "decide qual é o próximo passo para a tarefa" },
+  { icone: "🛠️", titulo: "2. Pede uma ferramenta", texto: "'leia este arquivo', 'rode o teste'" },
+  { icone: "⚙️", titulo: "3. Seu código executa", texto: "quem roda é o programa, não o modelo" },
+  { icone: "👀", titulo: "4. Olha o resultado", texto: "o retorno da ferramenta volta para o contexto" },
+  { icone: "🔁", titulo: "5. Repete", texto: "até achar que terminou, ou até o limite" },
+]} />
+
+Duas consequências práticas desse desenho:
+
+1. **O modelo não executa nada.** Ele pede; o seu código decide se atende. Toda proteção vive do seu lado.
+2. **O contexto cresce rápido.** Cada resultado de ferramenta entra na bancada. Tarefa longa demais termina com o contexto cheio de saída de comando — e aí vale a aula anterior: tarefa menor, contexto limpo.
+
+## Ferramenta: o que é, na prática
+
+Ferramenta é uma função sua, descrita de um jeito que o modelo entenda quando faz sentido chamá-la:
+
+```python-exemplo
+def buscar_pedido(pedido_id: int) -> dict:
+    """Busca um pedido pelo id. Use quando o usuário citar um número de pedido."""
+    if pedido_id <= 0:
+        raise ValueError("id invalido")
+    return banco.buscar("pedidos", pedido_id)   # validação e permissão aqui
+```
+
+Três coisas que a sua função precisa ter sempre, porque o modelo **vai** te mandar argumento estranho em algum momento:
+
+| Proteção | Por quê |
+| --- | --- |
+| **Validação do argumento** | id negativo, texto onde era número, valor absurdo |
+| **Permissão** | esse usuário pode ver esse pedido? |
+| **Limite** | quantas vezes isso pode ser chamado por minuto |
+
+<Nota tipo="cuidado" titulo="As ações que nunca são automáticas">
+
+Separe as ferramentas em dois grupos e trate de forma diferente:
+
+| Seguras (pode automatizar) | Com consequência (pedem confirmação) |
+| --- | --- |
+| ler arquivo, listar pasta | apagar arquivo, apagar registro |
+| rodar teste, rodar lint | alterar banco de produção |
+| buscar no banco (só leitura) | enviar e-mail ou mensagem a cliente |
+| criar branch, escrever rascunho | pagar, estornar, cobrar |
+| gerar diff para você olhar | publicar, fazer deploy |
+| | `git push` para a branch principal |
+
+Para a coluna da direita, a regra é simples: **gente confirma**. Não importa o quanto o agente esteja acertando nas últimas duas horas.
+
+</Nota>
+
+## MCP: a tomada padronizada
+
+**MCP** (Model Context Protocol) é um protocolo aberto para conectar IA a ferramentas e fontes de dados. Em vez de cada aplicação inventar o seu jeito de expor "buscar no banco" ou "ler arquivo", todas falam o mesmo protocolo.
+
+<Nota tipo="analogia" titulo="A rosca da torneira">
+
+Toda torneira tem rosca padrão, e por isso qualquer filtro encaixa em qualquer pia. MCP é essa rosca: você escreve o servidor de ferramenta **uma vez**, e ele serve para qualquer aplicação que fale o protocolo.
+
+</Nota>
+
+Na prática, você vai encontrar MCP em duas situações:
+
+- **Usando**: conectar o seu assistente a um servidor que já existe (um banco, um repositório, um sistema de tarefas) para ele consultar aquilo durante o trabalho.
+- **Construindo**: expor algo da sua empresa como ferramenta, com as mesmas três proteções de qualquer ferramenta — validação, permissão e limite.
+
+E o cuidado de segurança que vem junto: **servidor de terceiro é código de terceiro**. Conectar um servidor desconhecido ao seu ambiente é como instalar uma dependência que você não leu — só que com acesso ao que você autorizou.
+
+## Quando vale agente e quando não
+
+| Vale agente | Melhor conversa comum |
+| --- | --- |
+| Tarefa repetitiva e verificável (renomear em 30 arquivos) | Decisão de arquitetura |
+| Investigar: ler código, rodar teste, achar onde quebra | Algo que você não sabe avaliar se está certo |
+| Escrever testes para código existente | Mudança em dinheiro, permissão ou dado pessoal |
+| Migração mecânica com padrão claro | Tarefa sem critério de pronto definido |
+| Varredura: achar todos os lugares que usam X | Primeira vez que você mexe naquela parte |
+
+A linha que separa: **você consegue verificar o resultado rápido?** Se sim, agente economiza muito tempo. Se não, você vai gastar mais revisando do que teria gasto fazendo.
+
+## Como supervisionar sem virar gargalo
+
+<Passos itens={[
+  { icone: "🎯", titulo: "Tarefa pequena", texto: "uma coisa por vez, com critério de pronto escrito" },
+  { icone: "📋", titulo: "Plano antes", texto: "peça o plano em passos e aprove antes de executar" },
+  { icone: "💾", titulo: "Commit frequente", texto: "cada etapa num commit, para poder voltar" },
+  { icone: "🧪", titulo: "Teste como juiz", texto: "o teste é quem diz que terminou, não o agente" },
+  { icone: "🔍", titulo: "Diff na mão", texto: "leia o diff inteiro antes de aceitar" },
+]} />
+
+<Nota tipo="cuidado" titulo="Os três jeitos de um agente estragar a tarde">
+
+1. **Laço infinito educado.** Ele tenta, falha, tenta de novo com variação mínima, por vinte iterações, queimando tempo e tokens. Combata com limite de passos e com tarefa menor.
+2. **Mudança colateral.** Pediu para arrumar uma função e ele "aproveitou" para reformatar oito arquivos. Combata com `git diff` lido na mão e commit pequeno.
+3. **Teste adaptado ao código.** O teste falhava, então ele mudou o teste. Combata lendo o diff dos testes com atenção dobrada: **teste não se ajusta para passar**.
+
+</Nota>
+
+<Nota tipo="ia" titulo="O custo entra na conta">
+
+Agente consome muito mais token que conversa, porque cada leitura de arquivo e cada saída de comando volta para o contexto. Três hábitos que economizam de verdade:
+
+- Tarefa pequena e contexto limpo (volta na aula 7).
+- Pedir que ele **leia só o que precisa**, em vez de varrer o projeto.
+- Encerrar a sessão quando a tarefa acabou, em vez de continuar na mesma conversa gigante.
+
+</Nota>
+
+<Explique pergunta="Se o modelo 'não executa nada', por que um agente pode causar estrago de verdade?">
+
+Porque quem executa é o seu programa, e ele faz o que foi autorizado a fazer. Se você deu ao agente uma ferramenta que apaga arquivo, altera banco ou envia mensagem, e essa ferramenta executa sem confirmação e sem validação, então o pedido do modelo vira ação real. O modelo não precisa de "intenção" para causar dano: basta pedir a coisa errada por ter entendido errado o contexto. Por isso a proteção mora do seu lado — validação, permissão, limite e confirmação humana para o que tem consequência.
+
+</Explique>
+
+<Tarefa titulo="Um agente com coleira curta">
+
+Faça num projeto seu, com Git limpo (tudo commitado antes de começar).
+
+1. **Escolha uma tarefa verificável**: "escreva testes para a função X", "renomeie `dados` para `pedidos` em todo o projeto", "ache todos os lugares que acessam o banco direto".
+2. **Escreva o critério de pronto** antes de pedir: quais testes passam, qual comando roda sem erro.
+3. **Peça o plano primeiro**, em até cinco passos, sem código. Leia e corrija o plano.
+4. **Deixe executar**, e depois rode `git diff` e leia **tudo**. Anote: mexeu em algo que você não pediu?
+5. **Confira os testes**: algum teste foi alterado? Por quê? Isso era legítimo?
+6. **Classifique cinco ferramentas** do seu contexto de trabalho em "segura" e "pede confirmação" — por exemplo: rodar teste, criar branch, `push` na principal, apagar arquivo, enviar e-mail.
+7. **Anote o custo**: se a sua ferramenta mostra tokens ou valor, compare com uma conversa comum para a mesma tarefa.
+
+<Dica>
+
+O item 4 é o coração do exercício. Quase sempre aparece alguma mudança colateral — formatação, import reordenado, um arquivo que não tinha nada a ver. Encontrar isso uma vez muda para sempre o seu jeito de revisar trabalho de agente.
+
+</Dica>
+
+<Resposta>
+
+O que costuma acontecer nesse exercício, e o que aprender de cada coisa:
+
+| Observação comum | O que ela ensina |
+| --- | --- |
+| O plano tinha um passo errado, que você corrigiu antes de rodar | Aprovar plano é mais barato que revisar código |
+| O diff mexeu em arquivo que você não pediu | Sempre ler o diff inteiro; commit pequeno salva |
+| Ele rodou o teste, falhou e ajustou o próprio teste | O teste é juiz: mudança em teste pede revisão redobrada |
+| Gastou 10x mais tokens que a conversa comum | Agente é potente e caro: use onde a verificação é rápida |
+| Terminou dizendo "pronto!" com um teste ainda quebrado | "Pronto" do agente não é critério: o comando que passa é |
+
+</Resposta>
+
+</Tarefa>
+
+<Quiz
+  pergunta="No ciclo do agente, quem executa a ferramenta?"
+  opcoes={[
+    "O modelo, direto no seu computador",
+    "O seu código, que decide se atende ao pedido do modelo",
+    "O provedor do modelo, na nuvem",
+  ]}
+  correta={1}
+  explicacao="O modelo apenas pede. Quem executa é o seu programa — e é por isso que validação, permissão e limite vivem do seu lado."
+/>
+
+<Quiz
+  pergunta="Qual tarefa é a melhor candidata para um agente?"
+  opcoes={[
+    "Decidir a arquitetura do novo sistema",
+    "Renomear uma variável em 30 arquivos, com os testes como juiz",
+    "Mudar a regra de cálculo de pagamento em produção",
+  ]}
+  correta={1}
+  explicacao="Repetitiva, mecânica e com verificação rápida e objetiva. Decisão de arquitetura e mudança em dinheiro ficam com gente."
+/>
+
+<Cartoes itens={[
+  { frente: "O ciclo do agente", verso: "Pensa, pede ferramenta, o seu código executa, ele olha o resultado e repete até terminar ou atingir o limite." },
+  { frente: "O modelo executa as ferramentas?", verso: "Não: ele pede. Quem executa é o seu código, e é lá que ficam validação, permissão e limite." },
+  { frente: "As três proteções de toda ferramenta", verso: "Validar o argumento, checar permissão e limitar a frequência." },
+  { frente: "Quais ações nunca são automáticas?", verso: "Apagar, alterar produção, enviar mensagem a cliente, pagar, publicar e push na branch principal." },
+  { frente: "O que é MCP?", verso: "Um protocolo aberto que padroniza a conexão entre IA e ferramentas: escreve uma vez, encaixa em qualquer aplicação." },
+  { frente: "Quando vale usar agente?", verso: "Quando a tarefa é mecânica e você consegue verificar o resultado rápido (teste, comando, diff)." },
+  { frente: "Os três jeitos de um agente estragar a tarde", verso: "Laço infinito educado, mudança colateral e teste adaptado para passar." },
+]} />
+
+## Resumindo
+
+- Agente é um **laço**: pensa, pede ferramenta, o seu código executa, ele olha o resultado e repete.
+- O modelo **pede**; quem executa é você. Toda proteção vive do seu lado.
+- Toda ferramenta precisa de **validação, permissão e limite**.
+- Ação com consequência (apagar, pagar, publicar, enviar) **pede confirmação humana**.
+- **MCP** é a tomada padrão entre IA e ferramentas — e servidor de terceiro é código de terceiro.
+- Vale agente quando a tarefa é mecânica e a **verificação é rápida**: tarefa pequena, plano aprovado, commit miúdo e diff lido na mão.

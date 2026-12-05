@@ -1,0 +1,165 @@
+<Aquecimento perguntas={[
+  { p: "Quantas das oito etapas da engenharia a IA faz muito bem?", r: "Uma: escrever o código. As outras sete continuam sendo responsabilidade de quem faz engenharia." },
+  { p: "Qual é o erro mais perigoso da IA?", r: "Acertar o pedido errado, quando quem pediu não tinha o modelo mental do problema." },
+  { p: "O que é o teste do porquê?", r: "Conseguir explicar por que cada linha está ali e o que acontece se tirar. Se não consegue, é dívida." },
+]} />
+
+Nos últimos dois anos apareceu um monte de cargo com nome novo, e todo mundo ficou com a sensação de estar atrasado. Esta aula organiza a bagunça: o que é profissão de verdade, o que é nome novo para coisa antiga, e por que **nenhuma** delas é porta de entrada.
+
+## Primeiro, a bagunça dos nomes
+
+<Nota tipo="curiosidade" titulo="Vinte e quatro títulos em uma semana">
+
+Um CTO publicou em 2026 a lista de vagas de IA que apareceram para ele em **uma única semana**: AI Engineer, Applied AI Engineer, AI Software Engineer, Generative AI Engineer, GenAI Engineer, LLM Engineer, Prompt Engineer, Context Engineer, Agent Engineer, Agentic AI Engineer, RAG Engineer, AI Systems Engineer, AI Platform Engineer, AI Infrastructure Engineer, AI Reliability Engineer, Model Deployment Engineer, LLMOps Engineer, AI Ops Engineer, AIOps Engineer, AI Evaluator, Evals Engineer, AI Red Teamer, AI Alignment Engineer, AI Safety Engineer.
+
+Vinte e quatro nomes. Para mais ou menos **quatro trabalhos**. Quando um mercado é novo, cada empresa inventa o seu título — como restaurante chamando o mesmo prato de "petit gâteau", "bolo vulcão" e "sobremesa quente de chocolate".
+
+</Nota>
+
+## Os quatro trabalhos de verdade
+
+| O trabalho | Em uma frase | Títulos que você vai ver na vaga |
+| --- | --- | --- |
+| **Construir o produto em cima do modelo** | Transformar um modelo que já existe em funcionalidade que serve alguém | AI Engineer, Applied AI Engineer, LLM Engineer, GenAI Engineer, RAG Engineer, Agent Engineer |
+| **Decidir o que o modelo vê** | Montar o contexto: que dados, quando, em que ordem, dentro de qual limite | Context Engineer, Knowledge Engineer, Prompt Engineer |
+| **Provar que está bom** | Criar os testes e as métricas que pegam a piora antes do usuário | AI Evals Engineer, AI Quality Engineer, AI Red Teamer, AI Safety Engineer |
+| **Impedir que o encanamento pegue fogo** | Subir, monitorar, escalar e segurar o custo em produção | MLOps, LLMOps, AI Platform, AI Infrastructure, AI Reliability Engineer |
+
+Decore os quatro trabalhos, não os vinte e quatro nomes. Quando uma vaga aparecer, você identifica qual dos quatro ela é pela descrição, mesmo que o título seja inventado.
+
+## As profissões, uma por uma
+
+### AI Engineer (ou Applied AI, ou LLM Engineer)
+
+Virou o título dominante, e vem absorvendo o antigo "ML Engineer". **O que faz:** liga o modelo ao produto — chama a API, busca os dados certos, define as ferramentas que o modelo pode usar, mede a qualidade e cuida do que acontece quando a resposta vem errada. **O que pede:** engenharia de software de verdade, API, banco de dados, fila, teste. Muito mais parecido com back-end do que com pesquisa.
+
+### Context Engineer
+
+É o título mais novo da lista: praticamente não existia antes de 2025. **O que faz:** projeta a informação que entra no modelo. Quais documentos, como são divididos em pedaços, como são ordenados, o que entra na janela de contexto e o que fica fora, como a memória da conversa é mantida. **Por que importa:** quando uma IA responde errado, o problema costuma estar na informação que ela recebeu, não no modelo. **O que pede:** dado, busca, modelagem de informação e muita medição.
+
+### AI Evals Engineer
+
+**O que faz:** constrói o conjunto de testes que diz se a mudança melhorou ou piorou. É QA para um sistema que não dá a mesma resposta duas vezes — portanto estatística, amostra e critério no lugar de "funciona/não funciona". **O que pede:** mentalidade de QA (o pão de queijo da padaria), noção de estatística e muita paciência. A maior parte dessas vagas ainda aparece escondida com o rótulo de "AI Ops" ou "MLOps".
+
+### MLOps / LLMOps
+
+**O que faz:** o DevOps da IA. Versão de modelo e de prompt, deploy, monitoramento de latência e de erro, cache, limite de uso e **custo** — porque chamada de modelo custa dinheiro por token, e sistema mal feito queima orçamento. **O que pede:** nuvem, contêiner, observabilidade, pipeline. É DevOps (o pão de fermentação natural) com mais um capítulo.
+
+### AI Red Teamer / AI Safety
+
+**O que faz:** ataca o próprio sistema de propósito e com autorização, para achar como ele pode ser enganado, vazar dado ou dar resposta perigosa. **O que pede:** segurança (a vigilância sanitária da cozinha) mais criatividade adversarial.
+
+### Forward-Deployed Engineer
+
+**O que faz:** um papel que cresceu com a IA — a pessoa de engenharia que trabalha **dentro** do cliente, entendendo o processo dele e implementando a solução ali. **O que pede:** base técnica somada a conversa, escuta e tradução entre negócio e código.
+
+<Nota tipo="dica" titulo="Quer essa área? A padaria tem a trilha">
+
+A profissão **Engenharia de IA** (o bolo de pote 🍰) entrou na padaria do Café, com as ferramentas, os conceitos e um roadmap do nosso jeito. É onde esses quatro trabalhos aparecem com código e exemplo.
+
+</Nota>
+
+## O que todas elas têm em comum
+
+Aqui está o ponto da aula. Olhe o que cada uma pede:
+
+- programar bem, em alguma linguagem (quase sempre Python, às vezes TypeScript);
+- entender API, HTTP e JSON;
+- entender banco de dados e modelagem;
+- saber testar e medir;
+- saber subir no ar e monitorar;
+- saber depurar o que não está óbvio.
+
+Isso é a grade de **engenharia de software**. As profissões de IA não são um atalho que pula a base: são uma **especialização em cima dela**. Por isso praticamente nenhuma vaga dessas é para quem está começando: são papéis que pedem experiência justamente porque o sistema é imprevisível e precisa de alguém que saiba julgar.
+
+<Nota tipo="cuidado" titulo="Os salários que aparecem nas manchetes">
+
+Você vai ver número impressionante circulando para Context Engineer e AI Engineer. Vale ler com três ressalvas: quase sempre são vagas **sêniores**, em geral **nos Estados Unidos**, e muitas vezes em **laboratório de fronteira** (as empresas que treinam os modelos). Comparar aquele valor com uma vaga júnior no Brasil é comparar o salão do restaurante três estrelas com a praça de alimentação.
+
+E tem o efeito colateral: título novo também **desaparece rápido**. "Prompt Engineer" era o cargo da moda em 2023 e hoje está sendo absorvido por Context Engineer. Aposte na base, não no nome do cargo.
+
+</Nota>
+
+## E o que não é profissão nova
+
+Duas coisas importantes:
+
+1. **"Usar IA" não é cargo.** É o novo "saber usar e-mail": virou requisito de todas as vagas, inclusive das clássicas. Em 2026, a expectativa é que qualquer pessoa de desenvolvimento use as ferramentas no dia a dia.
+2. **As profissões antigas continuam sendo a maioria das vagas.** Front-end, back-end, mobile, dados, QA, DevOps, suporte, infraestrutura. Em número absoluto de vagas, elas ganham de longe das profissões de IA. A padaria inteira continua valendo.
+
+E tem uma oportunidade local: a Brasscom já alertou que o Brasil **não forma pós-graduados em IA** no ritmo que as empresas precisam. Quem combinar graduação, base sólida e especialização nessa área encontra pouca concorrência qualificada por aqui.
+
+<Explique pergunta="Uma vaga pede: 'montar a base de conhecimento do assistente, definir como os documentos são divididos e medir se a resposta melhorou'. Qual dos quatro trabalhos é esse, e qual título a empresa provavelmente usou?">
+
+São dois dos quatro trabalhos misturados numa vaga só, o que é comum em empresa pequena: decidir o que o modelo vê (dividir documento, montar a base de conhecimento) e provar que está bom (medir se a resposta melhorou). O título provável é Context Engineer, mas pode vir como AI Engineer, Knowledge Engineer ou até "AI Ops". O que identifica o trabalho é a descrição, não o nome.
+
+</Explique>
+
+<Tarefa titulo="Classifique cinco vagas reais">
+
+Abra o LinkedIn (ou qualquer site de vagas) e procure por "AI Engineer", "Context Engineer" e "MLOps". Pegue **cinco vagas de verdade** e preencha:
+
+| Vaga | Título na empresa | Qual dos 4 trabalhos | Pede experiência? | Requisitos que são de engenharia comum |
+| --- | --- | --- | --- | --- |
+| 1 | | | | |
+| 2 | | | | |
+| 3 | | | | |
+| 4 | | | | |
+| 5 | | | | |
+
+Depois responda em duas linhas: **quantos** dos requisitos das cinco vagas você já poderia estudar hoje na padaria e na cozinha do Café, sem precisar saber nada de IA?
+
+<Dica>
+
+Na última coluna, procure coisas como: Python, Git, Docker, SQL, API REST, testes, nuvem, CI/CD, observabilidade. Em muitas vagas, de 70% a 80% dos requisitos não têm nada de específico de IA.
+
+</Dica>
+
+<Resposta>
+
+O resultado que quase sempre aparece: a maioria dos requisitos é de engenharia de software comum, e a parte específica de IA é uma lista curta (API de modelo, RAG, avaliação, algum framework). Isso confirma a conclusão da aula: o caminho para as profissões de IA passa **por dentro** da base, não por fora dela.
+
+Um segundo achado comum: quase todas pedem de 3 a 5 anos de experiência. Quem está começando entra pela porta clássica (júnior ou estágio em front, back, dados ou QA) e especializa depois — e já pode ir colocando IA no trabalho do dia a dia desde agora.
+
+</Resposta>
+
+</Tarefa>
+
+<Quiz
+  pergunta="Qual é o caminho realista para uma vaga de AI Engineer hoje?"
+  opcoes={[
+    "Fazer um curso de prompts e aplicar direto",
+    "Construir base de engenharia de software e especializar depois",
+    "Esperar o mercado amadurecer",
+  ]}
+  correta={1}
+  explicacao="A maior parte dos requisitos dessas vagas é engenharia comum: Python, API, banco, teste, deploy. A parte de IA é especialização em cima disso."
+/>
+
+<Quiz
+  pergunta="O que aconteceu com o título 'Prompt Engineer'?"
+  opcoes={[
+    "Virou a profissão mais bem paga do mercado",
+    "Está sendo absorvido por papéis mais amplos, como Context Engineer",
+    "Nunca existiu de verdade",
+  ]}
+  correta={1}
+  explicacao="Era o cargo da moda em 2023 e perdeu força como título próprio: escrever o pedido é parte do trabalho de quem projeta todo o contexto do sistema."
+/>
+
+<Cartoes itens={[
+  { frente: "Os quatro trabalhos por trás dos 24 títulos", verso: "Construir o produto sobre o modelo; decidir o que o modelo vê; provar que está bom (evals); e manter o encanamento no ar." },
+  { frente: "O que faz um Context Engineer?", verso: "Projeta a informação que entra no modelo: quais documentos, como dividir, em que ordem e o que fica fora da janela de contexto." },
+  { frente: "O que faz um AI Evals Engineer?", verso: "Cria testes e métricas para um sistema que não repete a mesma resposta: QA com estatística e critério." },
+  { frente: "O que todas as vagas de IA pedem em comum?", verso: "Engenharia de software: linguagem, API, banco, teste, deploy e depuração. A IA é a especialização em cima." },
+  { frente: "Por que elas não são porta de entrada?", verso: "Porque pedem julgamento sobre um sistema imprevisível, e quase todas exigem anos de experiência." },
+  { frente: "'Usar IA' é profissão?", verso: "Não: virou requisito de todas as vagas, como saber usar e-mail." },
+]} />
+
+## Resumindo
+
+- São **24 títulos** para mais ou menos **quatro trabalhos**: construir sobre o modelo, decidir o contexto, provar a qualidade e manter no ar.
+- **Context Engineer** é o cargo mais novo; **AI Engineer** é o mais comum; **evals** é o mais escondido nos anúncios.
+- Praticamente todo requisito dessas vagas é **engenharia de software comum**. A IA entra como especialização.
+- Nenhuma delas é porta de entrada: entre pela porta clássica e especialize depois.
+- As profissões antigas continuam sendo a **maioria das vagas**, e "usar IA" virou requisito de todas elas.

@@ -1,0 +1,223 @@
+<Aquecimento perguntas={[
+  { p: "Qual é a ordem das habilidades para quem programa?", r: "Ler, escrever, ouvir e por último falar." },
+  { p: "Qual nível de inglês já resolve o trabalho diário?", r: "Leitura básica, com dicionário em algumas palavras. Conversação só é obrigatória em parte das vagas." },
+  { p: "Entender 40% de uma página de documentação é o quê?", r: "Sucesso: você tirou o que precisava e melhora lendo mais." },
+]} />
+
+Esta aula é um atalho. Você já decorou centenas de palavras em inglês sem perceber, porque elas estão no seu teclado todo dia. A diferença é que você as conhece como **comando**, e não como **palavra**. Transformar uma coisa na outra dobra o seu vocabulário em uma tarde.
+
+## O cozinheiro que já sabia francês
+
+<Nota tipo="analogia" titulo="Pensa assim: mise en place, julienne, sauté">
+
+Cozinheiro brasileiro que nunca estudou francês usa dezenas de palavras francesas sem pensar: *mise en place*, *julienne*, *sauté*, *brunoise*, *roux*, *demi-glace*. Ele não acha que sabe francês — mas sabe o que cada uma significa, porque aprendeu **fazendo**.
+
+No dia que alguém explica que *sauté* vem de "saltar" (porque o alimento salta na frigideira), três coisas acontecem: a palavra gruda de vez, o gesto fica óbvio e ele acabou de aprender um verbo francês de verdade.
+
+É exatamente isso que vamos fazer com o seu código.
+
+</Nota>
+
+## As palavras do teclado, destravadas
+
+Cada uma destas você já usa. Agora olhe o significado do dia a dia:
+
+| No código | Significado comum | Por que o nome faz sentido |
+| --- | --- | --- |
+| `return` | voltar, retornar | a função **volta** com um valor |
+| `push` | empurrar | você **empurra** o item para dentro da lista |
+| `pop` | estourar, saltar | o último item **salta** para fora |
+| `find` | achar | ele acha o primeiro que combina |
+| `length` | comprimento | o **tamanho** da lista ou do texto |
+| `sort` | ordenar; também "tipo" | *sort of* = "meio que" |
+| `merge` | fundir, juntar | dois galhos se **fundem** num só |
+| `branch` | galho de árvore | linha de desenvolvimento que **brota** do tronco |
+| `commit` | comprometer-se | você **se compromete** com aquela mudança |
+| `fetch` | ir buscar e trazer | é o que o cachorro faz com a bolinha |
+| `queue` | fila | o primeiro que entra é o primeiro que sai |
+| `stack` | pilha | o último que entra é o primeiro que sai |
+| `thread` | fio | um **fio** de execução |
+| `handle` | lidar com; alça | *handle the error* = lidar com o erro |
+| `trigger` | gatilho | algo **dispara** a ação |
+| `deploy` | implantar, posicionar | palavra militar: colocar a tropa em campo |
+| `cache` | esconderijo | guarda perto para pegar rápido |
+| `fallback` | plano B | para onde você cai quando o principal falha |
+| `legacy` | herança, legado | o sistema que você herdou de quem veio antes |
+| `pipeline` | encanamento | a tubulação por onde a coisa passa, etapa por etapa |
+| `wrapper` | embalagem | envolve outra coisa para facilitar o uso |
+| `seed` | semente | o dado inicial que **planta** o banco |
+| `throttle` | estrangular, limitar | limita o fluxo, como o acelerador |
+| `rollback` | voltar atrás | desfaz e volta ao estado anterior |
+
+<Nota tipo="dica" titulo="Use isso como gancho de memória">
+
+A regra de ouro para memorizar: **ligue a palavra nova a algo que você já sabe**. Você nunca vai esquecer que *fetch* é "ir buscar e trazer" depois de pensar no cachorro, nem que *stack* é pilha depois de visualizar a pilha de pratos. Palavra solta na lista de vocabulário se esquece; palavra com imagem fica.
+
+</Nota>
+
+## Os falsos amigos que derrubam gente
+
+Estas parecem português e significam outra coisa. Elas aparecem **muito** em documentação:
+
+| Palavra | Parece | É |
+| --- | --- | --- |
+| **actual** | atual | real, verdadeiro ("the actual value" = o valor de verdade) |
+| **eventually** | eventualmente | no fim, acabando por acontecer |
+| **library** | livraria | biblioteca |
+| **realize** | realizar | perceber, dar-se conta |
+| **support** | suportar (aguentar) | dar suporte, ser compatível |
+| **assist** | assistir (ver) | ajudar |
+| **pretend** | pretender | fingir |
+| **push** | puxar | empurrar (e *pull* é puxar) |
+| **deprecated** | depreciado (valor) | marcado para sumir, não use mais |
+| **sanitize** | sanitizar | limpar a entrada para não virar comando |
+| **issue** | questão judicial | problema, assunto, ou o "ticket" no repositório |
+| **argument** | briga | parâmetro passado para a função |
+| **parse** | passar | analisar e transformar texto em estrutura |
+| **commodity** | comodidade | mercadoria comum |
+| **sensible** | sensível | sensato, razoável (*sensitive* é sensível) |
+
+<Nota tipo="cuidado" titulo="Dois que mudam o sentido do erro">
+
+**deprecated** não significa "quebrado": significa que ainda funciona, mas vai ser removido e você deve migrar. Ignorar isso é o jeito mais comum de levar um susto na próxima atualização.
+
+**actual** ao lado de **expected** é o par mais importante dos testes: `expected 5, actual 3` quer dizer "esperava 5, veio 3". Quem lê "actual" como "atual" entende a mensagem ao contrário.
+
+</Nota>
+
+## As palavras que toda documentação usa
+
+Se você aprender só estas, a leitura muda de patamar:
+
+| Palavra | Significado | Palavra | Significado |
+| --- | --- | --- | --- |
+| **however** | porém | **otherwise** | caso contrário |
+| **although** | embora | **unless** | a menos que |
+| **whether** | se (ou não) | **regardless** | independentemente |
+| **therefore** | portanto | **instead** | em vez disso |
+| **in order to** | para, a fim de | **as well as** | assim como |
+| **keep in mind** | tenha em mente | **note that** | observe que |
+| **make sure** | certifique-se | **be aware** | fique atento |
+| **required** | obrigatório | **optional** | opcional |
+| **default** | valor padrão | **custom** | personalizado |
+| **available** | disponível | **missing** | faltando |
+| **allowed** | permitido | **forbidden** | proibido |
+| **expected** | esperado | **actual** | o que veio de fato |
+| **above / below** | acima / abaixo | **previous / next** | anterior / próximo |
+| **overwrite** | sobrescrever | **append** | acrescentar ao fim |
+| **retrieve** | recuperar, obter | **discard** | descartar |
+| **enable / disable** | ativar / desativar | **toggle** | alternar |
+| **nested** | aninhado (um dentro do outro) | **flat** | plano, sem níveis |
+| **edge case** | caso de borda | **workaround** | solução de contorno temporária |
+
+## As pronúncias que todo mundo erra
+
+Você vai ouvir isso em reunião e em vídeo:
+
+| Escrito | Soa mais ou menos como |
+| --- | --- |
+| cache | *cash* (como dinheiro), não "cachê" |
+| queue | *kiu* |
+| null | *nal* |
+| char | *kár* (de *character*) |
+| tuple | *tiupol* |
+| async | *êi-sinc* |
+| route | *raut* |
+| SQL | *es-kiu-el* ou *síquel*: as duas se usam |
+| GUI | *gui* (como "gooey") ou "G-U-I" |
+| Linux | *línucs* |
+| data | *dêita* (ou *dáta*: as duas existem) |
+
+<Nota tipo="dica" titulo="Caderno de vocabulário: frase, não palavra">
+
+Não anote `retrieve = recuperar`. Anote a frase inteira onde ela apareceu:
+
+> *"Use this method to **retrieve** the user from the database."*
+
+Por três motivos: você aprende a palavra **com a gramática em volta**, aprende com que outras palavras ela costuma andar (*retrieve data*, *retrieve a record*) e consegue reusar a frase inteira quando for escrever o seu PR.
+
+</Nota>
+
+<Explique pergunta="Por que anotar a frase inteira ensina mais do que anotar a palavra e a tradução?">
+
+Porque idioma não é lista de equivalências: é padrão de uso. A frase traz a preposição certa, o tempo verbal usado naquele contexto e as palavras que normalmente acompanham aquele verbo. Com a frase, você aprende que se diz *retrieve data from the database* e não "retrieve data of the database" — e ganha um modelo pronto para reaproveitar quando precisar escrever. Palavra isolada você reconhece; frase você consegue usar.
+
+</Explique>
+
+<Tarefa titulo="O seu glossário de 30 palavras">
+
+1. Abra **um projeto seu** (qualquer um) e leia o código procurando palavras em inglês: nome de função, de variável, de método de biblioteca, comentário.
+2. Monte uma tabela com **20 palavras** que você usa sem nunca ter pensado no significado. Para cada uma: a palavra, o significado comum e **onde ela aparece no seu código**.
+3. Agora pegue **10 palavras** das tabelas desta aula que você não conhecia (falsos amigos ou conectores) e escreva uma frase de documentação de verdade com cada uma — pode copiar frase real do MDN em inglês.
+4. Marque as suas três pronúncias erradas: leia a tabela em voz alta e veja quais te surpreenderam.
+5. Guarde esse glossário num arquivo do seu repositório de estudos. Ele vai crescer, e em dois meses você vai rir do tamanho dele.
+
+<Dica>
+
+No item 2, procure também os nomes que **você** inventou. Se você nomeou uma variável `lista` ou `valorTotal`, repare que o padrão do mundo seria `items` e `totalAmount` — e isso já é uma aula de inglês e de convenção de código ao mesmo tempo.
+
+</Dica>
+
+<Resposta>
+
+Um pedaço de glossário real, feito a partir de um projeto de cadastro:
+
+| Palavra | Significado comum | No meu código |
+| --- | --- | --- |
+| `fetch` | ir buscar e trazer | `fetchUsers()` busca a lista na API |
+| `handle` | lidar com | `handleSubmit()` lida com o envio do formulário |
+| `toggle` | alternar | `toggleMenu()` abre e fecha o menu |
+| `payload` | carga transportada | o corpo do JSON que vai na requisição |
+| `trim` | aparar as bordas | `nome.trim()` corta espaço no começo e no fim |
+| `slice` | fatia, fatiar | `items.slice(0, 10)` pega as 10 primeiras |
+| `wrap` | embrulhar | o componente **envolve** o outro |
+| `throw` | lançar, arremessar | `throw new Error()` lança o erro para cima |
+| `catch` | pegar, capturar | `catch` pega o erro que foi lançado |
+| `seed` | semente | o script que planta dados de teste no banco |
+
+Note o par `throw` e `catch`: alguém **joga** o erro e alguém **pega**. Entendendo a imagem, você nunca mais confunde os dois.
+
+</Resposta>
+
+</Tarefa>
+
+<Quiz
+  pergunta="Num teste você vê: 'expected 5, actual 3'. O que isso quer dizer?"
+  opcoes={[
+    "O valor atual é 5 e o esperado é 3",
+    "Esperava 5 e veio 3",
+    "O teste passou com 5 de 3 casos",
+  ]}
+  correta={1}
+  explicacao="'Actual' é falso amigo: significa 'de fato, real', não 'atual'. Esperado 5, veio 3."
+/>
+
+<Quiz
+  pergunta="Uma função está marcada como 'deprecated'. O que fazer?"
+  opcoes={[
+    "Nada: significa que ela está barata",
+    "Parar de usar e migrar: ainda funciona, mas vai ser removida",
+    "Usar mais, porque é a versão nova",
+  ]}
+  correta={1}
+  explicacao="Deprecated é o aviso de que aquilo vai sair em alguma versão futura. Ignorar é levar susto na próxima atualização."
+/>
+
+<Cartoes itens={[
+  { frente: "Por que 'fetch' significa buscar e trazer?", verso: "É o que o cachorro faz com a bolinha: vai, pega e volta com ela." },
+  { frente: "Stack e queue", verso: "Stack é pilha (o último entra, o primeiro sai); queue é fila (o primeiro entra, o primeiro sai)." },
+  { frente: "O falso amigo mais perigoso em teste", verso: "'actual' não é 'atual': é 'de fato'. 'expected 5, actual 3' = esperava 5, veio 3." },
+  { frente: "O que significa 'deprecated'?", verso: "Ainda funciona, mas está marcado para ser removido: migre." },
+  { frente: "Library, realize, support, pretend", verso: "Biblioteca, perceber, dar suporte/ser compatível e fingir." },
+  { frente: "Como anotar vocabulário?", verso: "A frase inteira onde a palavra apareceu, não a palavra com a tradução." },
+  { frente: "Cache, queue e char se pronunciam como?", verso: "'cash', 'kiu' e 'kár'." },
+]} />
+
+## Resumindo
+
+- Você já conhece centenas de palavras em inglês: elas estão no seu **código**.
+- Ligar o comando ao **significado comum** (push, pop, branch, fetch, stack) faz a palavra grudar.
+- Cuidado com os **falsos amigos**: actual, library, realize, support, pretend, deprecated.
+- `expected` e `actual` são o par mais importante dos testes.
+- Decore os **conectores** de documentação: however, unless, otherwise, make sure, note that.
+- No caderno, anote **a frase**, não a palavra. Frase você consegue reusar.

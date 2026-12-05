@@ -1,0 +1,88 @@
+A pilha de ferramentas dessa área parece assustadora de longe, mas tem uma coisa tranquilizadora: **a maior parte dela não é de IA**. É Python, API, banco e Docker, exatamente o que o back-end usa.
+
+## Linguagens
+
+<Linguagens ids={["python", "typescript", "sql"]} />
+
+| Linguagem | Por que aparece |
+| --- | --- |
+| **Python** | O padrão da área: tem biblioteca para tudo, e a maior parte dos exemplos do mundo está nela |
+| **TypeScript / JavaScript** | Quando o produto é web e o time quer uma linguagem só do front ao back |
+| **SQL** | Porque o dado que o modelo precisa está quase sempre num banco |
+
+Python primeiro. Você não precisa de mais nenhuma para começar.
+
+## A chamada ao modelo
+
+Na prática, chamar um modelo é fazer uma requisição HTTP com texto e receber texto de volta. Nada de mágico:
+
+```python-exemplo
+# A ideia, simplificada: manda instrução + pergunta, recebe resposta
+resposta = modelo.gerar(
+    instrucoes="Você responde em português, em no máximo 3 frases.",
+    mensagens=[
+        {"papel": "usuario", "texto": "O que é uma chave estrangeira?"},
+    ],
+    maximo_de_tokens=300,
+)
+
+print(resposta.texto)
+```
+
+Cada provedor tem a sua biblioteca, e os nomes dos campos mudam. O que **não** muda: você monta o pedido, define um limite, trata o erro e paga por token.
+
+<Nota tipo="dica" titulo="A primeira regra do código que chama modelo">
+Trate como chamada de rede, porque é: pode demorar, pode falhar, pode devolver resposta fora do formato que você esperava. Então, desde o primeiro dia: **tempo limite**, **nova tentativa com espera** e **validação do formato** da resposta antes de usar.
+
+Quem esquece isso descobre em produção, com cliente na linha.
+</Nota>
+
+## As ferramentas por tipo de trabalho
+
+| Para quê | Ferramentas que você vai ver |
+| --- | --- |
+| **Chamar modelos** | As bibliotecas oficiais dos provedores (Anthropic, OpenAI, Google), ou um gateway que unifica as duas |
+| **Orquestrar** | LangChain, LlamaIndex e similares: ajudam a encadear etapas. Úteis, mas aprenda a fazer sem eles primeiro |
+| **Guardar significado (vetores)** | pgvector (dentro do PostgreSQL), Qdrant, Chroma, Pinecone |
+| **Conectar a ferramentas e dados** | MCP (Model Context Protocol), o protocolo aberto para isso |
+| **Avaliar** | Conjuntos de teste próprios, mais ferramentas de eval e observabilidade (LangSmith, Langfuse, Phoenix) |
+| **Infra** | Docker, fila (Redis, RabbitMQ), cache, nuvem, CI/CD |
+| **Dados** | pandas, SQL, e o banco que a empresa já usa |
+| **Rodar modelo local** | Ollama e similares, para testar sem pagar por chamada |
+
+<Nota tipo="cuidado" titulo="Cuidado com o framework antes da base">
+A tentação é começar por um framework de orquestração, porque o tutorial fica pronto em 20 linhas. O problema aparece no primeiro bug: você não sabe o que a biblioteca está mandando para o modelo, e não consegue consertar.
+
+Faça uma vez na mão: requisição HTTP crua, você montando o texto, você lendo a resposta. Depois use o framework entendendo o que ele faz por você.
+</Nota>
+
+## O painel que ninguém mostra nos tutoriais
+
+Três números que a pessoa de engenharia de IA olha todo dia:
+
+| Número | Por que importa |
+| --- | --- |
+| **Custo por requisição** | Modelo cobra por token de entrada e de saída. Contexto grande multiplica a conta |
+| **Latência** | Resposta que demora 12 segundos é funcionalidade quebrada, mesmo estando correta |
+| **Taxa de falha** | Quantas respostas vieram fora do formato, vazias ou com erro de serviço |
+
+Dominar esses três é o que separa demonstração bonita de produto que fica no ar. Em todo projeto real, alguém pergunta "quanto isso vai custar por mês?" — e essa pergunta é sua.
+
+<Nota tipo="dica" titulo="Começando de graça">
+Para estudar você não precisa gastar: a maioria dos provedores tem camada gratuita ou crédito inicial, modelos abertos rodam no seu computador com Ollama, e `pgvector` roda num PostgreSQL em Docker. O seu primeiro projeto da área cabe num notebook comum.
+</Nota>
+
+<Quiz
+  pergunta="Qual é a primeira linguagem a aprender para essa área?"
+  opcoes={["Python", "C++", "Rust"]}
+  correta={0}
+  explicacao="Python é o padrão da área: tem biblioteca para tudo e a maior parte dos exemplos está nela."
+/>
+
+## Resumindo
+
+- Comece em **Python**, com SQL ao lado. TypeScript se o produto for web.
+- Chamar modelo é **requisição de rede**: tempo limite, nova tentativa e validação do formato.
+- Ferramentas por trabalho: bibliotecas de provedor, banco vetorial, MCP, avaliação e a infra de sempre.
+- **Faça na mão antes do framework**, para saber o que está sendo enviado.
+- Olhe sempre os três números: **custo, latência e taxa de falha**.

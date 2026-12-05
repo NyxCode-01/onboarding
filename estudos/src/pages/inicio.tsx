@@ -305,14 +305,16 @@ export function Inicio() {
           <p className="kicker">🛍️ PARA VIAGEM</p>
           <h2>O que você leva daqui</h2>
           <p>
-            Antes de sair da cafeteria para o mercado de trabalho, retire o seu pedido no balcão.
+            Antes de sair da cafeteria para o mercado de trabalho, retire o seu pedido no balcão: a
+            vitrine que faz o recrutador te achar, o idioma que destrava o resto e o plano de
+            carreira com os números de hoje.
           </p>
         </div>
+        <GrupoDoCardapio grupo={grupoDe("viagem")} concluidas={concluidas} />
         <EmBreve
           itens={[
-            { icone: "🇺🇸", nome: "Inglês para devs", item: "O cardápio bilíngue" },
-            { icone: "🪟", nome: "LinkedIn e portfólio", item: "A vitrine da fachada" },
-            { icone: "🧾", nome: "Entrevistas", item: "O teste do cozinheiro novo" },
+            { icone: "💰", nome: "Salário e negociação", item: "A conta no fim do jantar" },
+            { icone: "🌍", nome: "Trabalho remoto para fora", item: "Entrega internacional" },
           ]}
         />
       </section>

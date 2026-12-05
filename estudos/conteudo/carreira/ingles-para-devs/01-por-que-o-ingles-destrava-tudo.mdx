@@ -1,0 +1,180 @@
+<Chute pergunta="Para trabalhar como pessoa dev, você precisa ser fluente em inglês?">
+
+Não. Você precisa **ler** inglês técnico, que é a habilidade mais fácil das quatro e a que dá mais retorno. Falar vem depois, e só vira obrigatório em parte das vagas. Muita gente boa trabalha anos lendo documentação com tranquilidade e gaguejando numa chamada — e tudo bem: a ordem certa é ler, escrever, ouvir e por fim falar.
+
+</Chute>
+
+## O cardápio que ninguém traduziu
+
+<Nota tipo="analogia" titulo="Pensa assim: dois cozinheiros e uma estante">
+
+Dois cozinheiros, a mesma estante de livros de receita. A estante tem 100 livros: 10 em português e 90 em inglês. Os 90 chegaram primeiro, e alguns dos 10 são tradução de cinco anos atrás, com ingrediente que mudou de nome.
+
+Um cozinheiro lê só os 10. O outro lê os 100, mal, com dicionário do lado, e demora o dobro do tempo por página.
+
+No fim do ano, quem sabe mais? O segundo, e não é por talento: é por **acesso**. Essa é a conta inteira do inglês na nossa área.
+
+</Nota>
+
+## O que fica fora do seu alcance sem inglês
+
+| O que | Por que importa |
+| --- | --- |
+| **Documentação oficial** | Praticamente toda biblioteca documenta primeiro em inglês. Versão em português, quando existe, vem depois e envelhece |
+| **Mensagem de erro** | Erro não é traduzido. `Cannot read properties of undefined` é o que você vai ver pelo resto da carreira |
+| **Respostas de problema real** | Pergunta igual à sua, respondida em inglês em fórum ou em discussão de repositório, meses antes |
+| **Notas de versão** | O que mudou, o que quebrou e como migrar sai em inglês |
+| **Material de estudo** | Os melhores cursos, livros e palestras, muitos de graça |
+| **Vagas internacionais** | Trabalho remoto para fora paga em outra moeda, e a entrevista é em inglês |
+| **Código de outras pessoas** | Nome de variável, comentário e commit em inglês é o padrão do mundo |
+
+E tem o dado do seu próprio bolso: naquela tarefa das 10 vagas, lá na trilha da vitrine, inglês costuma aparecer em cerca de metade dos anúncios. Metade das portas.
+
+## As quatro habilidades, na ordem que serve para dev
+
+<Passos itens={[
+  { icone: "1️⃣", titulo: "Ler", texto: "80% do seu uso diário. Começa a dar retorno em semanas" },
+  { icone: "2️⃣", titulo: "Escrever", texto: "commit, PR, issue, mensagem no chat. Texto curto e simples" },
+  { icone: "3️⃣", titulo: "Ouvir", texto: "vídeo, reunião, call. Dá para treinar com legenda" },
+  { icone: "4️⃣", titulo: "Falar", texto: "o mais difícil e o último. Só obrigatório em parte das vagas" },
+]} />
+
+A maioria dos cursos de idioma ensina na ordem inversa, tentando te fazer falar sobre férias e família. Para a nossa área, inverter a ordem acelera muito: você já conhece metade do vocabulário técnico, e esse vocabulário aparece em texto, não em conversa de aeroporto.
+
+<Nota tipo="dica" titulo="O nível que já resolve">
+
+Dá para traduzir em metas concretas, sem sigla de prova:
+
+| Nível | Você consegue | Resolve |
+| --- | --- | --- |
+| **Básico de leitura** | Ler documentação com dicionário em algumas palavras | A maior parte do trabalho diário |
+| **Leitura confortável** | Ler sem parar, e procurar palavra só de vez em quando | Trabalho inteiro, estudo em inglês, pesquisa de erro |
+| **Escrita simples** | Escrever commit, PR e mensagem curta | Trabalhar em time internacional por escrito |
+| **Conversação** | Participar de reunião, pedir para repetir sem travar | Vaga internacional e reunião com cliente |
+
+Mire nos dois primeiros. Eles chegam rápido e mudam o seu dia a dia já no primeiro mês.
+
+</Nota>
+
+## Você já sabe mais do que pensa
+
+Leia isto em voz alta:
+
+```texto
+function getUserById(id) {
+  const user = users.find(item => item.id === id);
+  if (!user) {
+    throw new Error("User not found");
+  }
+  return user;
+}
+```
+
+Quantas palavras em inglês você acabou de entender sem pensar? `function`, `get`, `user`, `by`, `id`, `const`, `find`, `item`, `if`, `not`, `throw`, `new`, `error`, `found`, `return`. Quinze.
+
+Você programa há meses lendo inglês sem perceber. A próxima aula transforma isso em vocabulário consciente, que é um atalho enorme.
+
+<Nota tipo="cuidado" titulo="O erro que custa anos">
+
+**Esperar ficar fluente para começar a ler em inglês.** É o contrário: você fica bom lendo porque leu mal por muito tempo. Entender 40% de uma página de documentação e tirar dali o que você precisava **é sucesso**, não é fracasso.
+
+Ninguém aprende a nadar estudando natação na beira da piscina. Entra, engole água, e melhora.
+
+</Nota>
+
+<Nota tipo="ia" titulo="IA ajuda, mas pode virar muleta">
+
+O jeito ruim: traduzir a página inteira e ler sempre em português. Confortável, e você termina o ano no mesmo lugar.
+
+O jeito bom:
+
+- Leia primeiro **em inglês**, mesmo entendendo pela metade.
+- Use tradução para **palavra ou frase** que travou, não para a página.
+- Peça para a IA explicar um trecho **em inglês simples** ("explain this paragraph in simple English").
+- Peça para ela corrigir o **seu** texto em inglês e dizer **por que** mudou: aí você aprende em vez de só copiar.
+
+A mesma regra da cafeteria inteira: a ferramenta é a mão de obra, o aprendizado é seu.
+
+</Nota>
+
+## O plano: 15 minutos por dia
+
+Não precisa de hora de aula. O que funciona para a nossa área:
+
+- **5 minutos**: ler um pedaço de documentação oficial em inglês (o que você já ia ler mesmo).
+- **5 minutos**: anotar 3 palavras novas, com a frase onde elas apareceram (frase, não palavra solta).
+- **5 minutos**: escrever uma frase sua em inglês — um commit, um comentário, uma linha de README.
+
+Quinze minutos por dia, cinco dias por semana, é mais eficaz do que três horas no sábado. Aprendizado de idioma é como regar planta: pouco e sempre.
+
+<Explique pergunta="Por que, para quem programa, aprender a LER inglês dá mais retorno no começo do que aprender a FALAR?">
+
+Porque a maior parte do contato diário com inglês é escrito: documentação, mensagem de erro, código, discussão em repositório, notas de versão. Essa leitura destrava estudo e resolução de problema imediatamente, e é a habilidade mais fácil de desenvolver, porque você já conhece dezenas de palavras técnicas pelo próprio código e porque texto espera por você — dá para reler, parar e procurar. Falar exige velocidade em tempo real e só se torna indispensável em parte das vagas, normalmente depois que você já está dentro da área.
+
+</Explique>
+
+<Tarefa titulo="O seu diagnóstico de leitura">
+
+1. Abra a documentação do MDN **em inglês** (developer.mozilla.org/en-US) e escolha uma página de algo que você já conhece — por exemplo `Array.prototype.map` ou `fetch`.
+2. Leia a primeira seção **sem traduzir nada**. Cronometre 5 minutos.
+3. Feche a página e escreva, em português, **o que aquela seção dizia**. Três a cinco linhas.
+4. Agora reabra e confira. Quanto você acertou? Anote um número de 0 a 10.
+5. Liste **as cinco palavras** que mais atrapalharam e copie a frase inteira em que cada uma apareceu.
+
+Guarde esse número. Refaça a mesma tarefa em um mês, com outra página, e compare.
+
+<Dica>
+
+Escolher uma página de algo que você **já conhece** é o truque. Você usa o que já sabe de programação para adivinhar o que o texto diz, e é assim que o cérebro aprende idioma: por contexto, não por lista de palavra.
+
+</Dica>
+
+<Resposta>
+
+O resultado típico de quem nunca leu documentação em inglês: nota entre 4 e 6, e surpresa com o próprio desempenho. É quase sempre melhor do que a pessoa esperava, porque:
+
+- O vocabulário técnico já é conhecido (`array`, `function`, `return`, `value`, `index`).
+- A estrutura da documentação é previsível (descrição, sintaxe, parâmetros, exemplo).
+- O **código do exemplo** carrega metade do significado, e ele não está em idioma nenhum.
+
+Se a sua nota foi 4, a notícia é ótima: 4 já é suficiente para extrair o que você precisava, e esse número sobe rápido com 15 minutos por dia.
+
+</Resposta>
+
+</Tarefa>
+
+<Quiz
+  pergunta="Qual habilidade dá mais retorno no começo, para quem programa?"
+  opcoes={["Falar", "Ler", "Escrever redação"]}
+  correta={1}
+  explicacao="80% do contato diário com inglês é escrito, e ler é a habilidade mais fácil de desenvolver — você já conhece o vocabulário técnico pelo código."
+/>
+
+<Quiz
+  pergunta="Você entendeu 40% de uma página de documentação. Isso é...?"
+  opcoes={[
+    "Fracasso: melhor esperar ficar fluente",
+    "Sucesso: você tirou dali o que precisava e vai melhorar lendo mais",
+    "Indiferente: melhor traduzir a página toda",
+  ]}
+  correta={1}
+  explicacao="A leitura melhora lendo mal por muito tempo. Esperar a fluência para começar é o erro que custa anos."
+/>
+
+<Cartoes itens={[
+  { frente: "A ordem das habilidades para dev", verso: "Ler, escrever, ouvir e por último falar — o inverso da ordem dos cursos de idioma." },
+  { frente: "O que fica fora sem inglês", verso: "Documentação oficial, mensagem de erro, respostas de problema real, notas de versão, cursos e vagas internacionais." },
+  { frente: "Qual nível já resolve o trabalho diário?", verso: "Leitura básica com dicionário em algumas palavras. Conversação só é obrigatória em parte das vagas." },
+  { frente: "Por que você já sabe mais do que pensa?", verso: "Porque o código é inglês: function, return, find, error, not found, value, length." },
+  { frente: "O plano de 15 minutos", verso: "5 min lendo documentação, 5 min anotando 3 palavras com a frase, 5 min escrevendo uma frase sua." },
+  { frente: "A regra da IA no estudo de inglês", verso: "Leia primeiro em inglês; traduza palavra, não página; peça explicação em inglês simples e correção com o motivo." },
+]} />
+
+## Resumindo
+
+- Fluência não é requisito. **Leitura técnica** é, e é a habilidade mais fácil.
+- Sem inglês você perde documentação, erro, resposta de problema, notas de versão, curso e vaga internacional.
+- A ordem para dev: **ler → escrever → ouvir → falar**.
+- Você já conhece dezenas de palavras técnicas: elas estão no seu código.
+- Entender 40% de uma página **é sucesso**: não espere a fluência para começar.
+- O plano é **15 minutos por dia**, cinco dias por semana. Pouco e sempre.
