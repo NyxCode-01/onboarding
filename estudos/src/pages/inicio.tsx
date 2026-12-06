@@ -87,17 +87,15 @@ const SALAO = [
 
 function EmBreve({
   itens,
-  centralizado = false,
   largo = false,
 }: {
   itens: { icone: string; nome: string; item: string }[];
-  centralizado?: boolean;
   /** Duas colunas largas, alinhadas com uma grade larga logo acima */
   largo?: boolean;
 }) {
   return (
     <ul
-      className={`em-breve ${centralizado ? "em-breve--centralizado" : ""} ${largo ? "em-breve--largo" : ""}`}
+      className={`em-breve ${largo ? "em-breve--largo" : ""}`}
       aria-label="Trilhas que estão chegando"
     >
       {itens.map((i) => (
@@ -122,13 +120,10 @@ const TRILHA_EM_DESTAQUE = "algoritmos";
 function GrupoDoCardapio({
   grupo,
   concluidas,
-  centralizado = false,
   largo = false,
 }: {
   grupo: (typeof GRUPOS)[number];
   concluidas: string[];
-  /** Cartões largos, um embaixo do outro, como passos de um roteiro */
-  centralizado?: boolean;
   /** Duas colunas largas, para o texto caber sem quebrar */
   largo?: boolean;
 }) {
@@ -140,13 +135,7 @@ function GrupoDoCardapio({
         <span aria-hidden="true">📁</span> {grupo.pasta}
         <small>{grupo.texto}</small>
       </p>
-      <div
-        className={
-          centralizado
-            ? "cardapio-roteiro"
-            : `cardapio-grade ${largo ? "cardapio-grade--larga" : ""}`
-        }
-      >
+      <div className={`cardapio-grade ${largo ? "cardapio-grade--larga" : ""}`}>
         {trilhas.map((t) => (
           <CartaoTrilha key={t.id} trilha={t} concluidas={concluidas} />
         ))}
@@ -244,7 +233,7 @@ export function Inicio() {
           <h2>Para adoçar qualquer bebida</h2>
           <p>Jeitos de organizar o código que valem em qualquer linguagem.</p>
         </div>
-        <GrupoDoCardapio grupo={grupoDe("paradigmas")} concluidas={concluidas} centralizado />
+        <GrupoDoCardapio grupo={grupoDe("paradigmas")} concluidas={concluidas} largo />
       </section>
 
       <section className="cardapio mesa secao-cafe" id="mesa">

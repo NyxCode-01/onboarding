@@ -310,31 +310,6 @@
   }
 }
 
-/* Açucareiro: roteiro de cartões largos, alinhado à esquerda (só tem uma trilha por enquanto) */
-.cardapio-roteiro {
-  display: grid;
-  justify-items: start;
-  gap: 16px;
-}
-.cardapio-roteiro .cartao-trilha {
-  width: min(100%, 720px);
-}
-@media (min-width: 761px) {
-  .cardapio-roteiro .cartao-nome,
-  .cardapio-roteiro .cartao-frase {
-    white-space: nowrap;
-  }
-}
-.cardapio-conector--centro {
-  display: block;
-  margin: 8px 0 8px calc(min(100%, 720px) / 2);
-}
-.em-breve--centralizado {
-  grid-template-columns: min(100%, 720px);
-  justify-content: start;
-  margin-top: 0;
-}
-
 /* Mesa posta e Cozinha: duas colunas largas, para o texto caber sem quebrar */
 .cardapio-grade--larga,
 .em-breve--largo {
