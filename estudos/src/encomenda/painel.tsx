@@ -15,6 +15,7 @@ import { buscarTrilha } from "../catalogo";
 import { entrarComGithub, useConta } from "../conta/conta";
 import { idDaAula, useConcluidas } from "../progresso";
 import { dataBonita } from "./datas";
+import { BotaoCompartilhar } from "./compartilhar";
 import { cancelarEncomenda, retirarBolo, useForno, type Encomenda } from "./dados";
 import { buscarDestino, HORARIOS } from "./destinos";
 import { montarPlano, proximaAula, semanaDoCalendario } from "./plano";
@@ -51,7 +52,13 @@ export function PainelDaEncomenda() {
   }
   if (!forno.encomenda) return <Convite logado bolos={forno.bolos} />;
   if (forno.encomenda.estado === "pronta") {
-    return <EncomendaPronta encomenda={forno.encomenda} bolos={forno.bolos} />;
+    return (
+      <EncomendaPronta
+        encomenda={forno.encomenda}
+        bolos={forno.bolos}
+        dias={estadoDoFermento(forno.encomenda, forno.dias).diasAlimentados}
+      />
+    );
   }
   return (
     <NoForno
@@ -261,6 +268,18 @@ function NoForno({
               🎂 {bolos} {bolos === 1 ? "bolo" : "bolos"} na vitrine
             </span>
           )}
+          <BotaoCompartilhar
+            discreto
+            texto="Compartilhar meu pote"
+            dados={{
+              tipo: "pote",
+              destino: `${destino?.emoji ?? ""} ${destino?.nome ?? encomenda.destino}`.trim(),
+              github: encomenda.github,
+              semana,
+              semanas: encomenda.semanas,
+              estado,
+            }}
+          />
           <ProximasAulas plano={plano} concluidas={concluidas} />
           <Cancelar />
         </footer>
@@ -332,7 +351,15 @@ function Cancelar() {
   );
 }
 
-function EncomendaPronta({ encomenda, bolos }: { encomenda: Encomenda; bolos: number }) {
+function EncomendaPronta({
+  encomenda,
+  bolos,
+  dias,
+}: {
+  encomenda: Encomenda;
+  bolos: number;
+  dias: number;
+}) {
   const destino = buscarDestino(encomenda.destino);
   return (
     <section className="encomenda-painel encomenda-pronta" id="minha-encomenda">
@@ -352,6 +379,18 @@ function EncomendaPronta({ encomenda, bolos }: { encomenda: Encomenda; bolos: nu
           . Isso aqui é constância — a coisa mais difícil de aprender.
         </p>
         <div className="encomenda-convite-acoes">
+          <BotaoCompartilhar
+            texto="Mostrar no grupo"
+            dados={{
+              tipo: "bolo",
+              destino: `${destino?.emoji ?? ""} ${destino?.nome ?? encomenda.destino}`.trim(),
+              github: encomenda.github,
+              semanas: encomenda.semanas,
+              dias,
+              // Esta encomenda já conta: no mínimo, é o primeiro bolo.
+              bolos: Math.max(1, bolos),
+            }}
+          />
           <Link to="/encomenda" className="botao encomenda-botao">
             Fazer a próxima encomenda <ArrowRight size={16} />
           </Link>

@@ -103,6 +103,8 @@ O pote de fermento enche com o estudo de cada dia:
 - **O desenho** (pote, bolo e vitrine) é um componente só, em `src/components/fermento/`.
 - **Na comunidade**, o Meu cantinho mostra o pote público pela função `fermento_publico`, que devolve só o destino e os dias de estudo — nunca os medos, o texto livre ou o porquê.
 
+- **Compartilhar:** o bolo pronto (e o pote, no meio do caminho) vira um cartão 1080×1350 para o grupo do WhatsApp (`estudos/src/encomenda/cartao.tsx`). O próprio navegador desenha o PNG, sem servidor. No celular abre a folha de compartilhar do sistema; no computador, dá para copiar a imagem e colar no WhatsApp Web.
+
 Os testes do banco ficam em `supabase/testes/` (rodam num Postgres comum).
 
 ### Música: Worker e R2

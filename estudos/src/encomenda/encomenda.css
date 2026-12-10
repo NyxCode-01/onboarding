@@ -1511,3 +1511,134 @@
     transition: none !important;
   }
 }
+
+/* ==========================================================================
+   Compartilhar (o cartão para o grupo do WhatsApp)
+   ========================================================================== */
+
+.encomenda-compartilhar {
+  background: #25d366;
+  color: #0b3b1f;
+  box-shadow: 0 10px 22px rgba(37, 211, 102, 0.3);
+  cursor: pointer;
+}
+.encomenda-compartilhar-discreto {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--caramel-dark);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.compartilhar-janela {
+  width: min(460px, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  padding: 0;
+  border: 0;
+  border-radius: 24px;
+  background: var(--cartao);
+  color: var(--tinta);
+  box-shadow: 0 30px 80px rgba(10, 6, 14, 0.45);
+  overflow: auto;
+}
+.compartilhar-janela[open] {
+  animation: forno-nasce 380ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.compartilhar-janela::backdrop {
+  background: rgba(24, 16, 28, 0.6);
+  backdrop-filter: blur(3px);
+}
+.compartilhar-conteudo {
+  display: grid;
+  gap: 14px;
+  padding: 18px;
+}
+.compartilhar-conteudo header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.compartilhar-conteudo h2 {
+  font-size: 20px;
+  color: var(--espresso);
+}
+.compartilhar-fechar {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--papel-2);
+  color: var(--tinta);
+  cursor: pointer;
+}
+.compartilhar-previa {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 5;
+  max-height: 52dvh;
+  margin-inline: auto;
+  border-radius: 16px;
+  background: #3b2a36;
+  overflow: hidden;
+}
+.compartilhar-previa img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.compartilhar-previa p,
+.compartilhar-assando {
+  padding: 20px;
+  color: #f3e6d3;
+  text-align: center;
+}
+.compartilhar-assando {
+  animation: tigela-agora 1.4s ease-in-out infinite;
+}
+.compartilhar-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.compartilhar-acoes .botao {
+  padding: 11px 16px;
+  font-size: 14.5px;
+}
+.compartilhar-secundario {
+  border: 2px solid var(--borda);
+  background: #fff;
+  color: var(--tinta);
+  text-decoration: none;
+  cursor: pointer;
+}
+.compartilhar-texto {
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--papel);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+.compartilhar-texto button {
+  margin-top: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--caramel-dark);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.compartilhar-dica {
+  color: var(--tinta-suave);
+  font-size: 12.5px;
+  text-align: center;
+}
