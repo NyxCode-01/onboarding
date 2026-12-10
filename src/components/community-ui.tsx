@@ -97,13 +97,26 @@ export function MemberCard({
   member,
   highlight = false,
   badge,
+  bolos = 0,
 }: {
   member: Member;
   highlight?: boolean;
   badge?: string | undefined;
+  /** Encomendas completas no Café de Estudos (o selinho de bolo). */
+  bolos?: number;
 }) {
   return (
-    <article className={`member-card ${highlight ? "highlight-member" : ""}`}>
+    <article
+      className={`member-card ${highlight ? "highlight-member" : ""} ${bolos > 0 ? "member-card--confeiteiro" : ""}`}
+    >
+      {bolos > 0 && (
+        <span
+          className="member-bolos"
+          title={`Completou ${bolos === 1 ? "uma encomenda" : `${bolos} encomendas`} no Café de Estudos`}
+        >
+          🎂{bolos > 1 ? ` ×${bolos}` : ""}
+        </span>
+      )}
       {highlight && (
         <span className="member-badge">{badge ?? "Aparece após o PR aprovado ✨"}</span>
       )}

@@ -69,3 +69,8 @@ reset role; select 'estado = ' || estado || ', bolos = ' || (public.fermento_pub
 \echo '--- 14. sem encomenda no forno, alimentar devolve null'
 set role authenticated;
 select 'alimentar sem forno = ' || coalesce(public.alimentar_fermento('back-end/roadmap')::text, 'null');
+
+\echo '--- 15. a confeitaria do mural: quem tirou bolo, sem nada intimo'
+reset role; set role anon;
+select public.confeitaria();
+select 'tem medo ou porque? ' || (public.confeitaria()::text ~ '(medo|porque|horario|trabalhar fora)');

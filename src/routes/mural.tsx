@@ -7,6 +7,8 @@ import { Button } from "@/components/ui/button";
 import { loadMembers, sortMembers, AREAS, pageHead, type MemberSort } from "@/lib/community";
 import { MemberCard, GhostCard } from "@/components/community-ui";
 import { readSavedPassport } from "@/lib/draft";
+import { VitrineDaConfeitaria } from "@/components/fermento/confeitaria";
+import { bolosPorGithub, useConfeitaria } from "@/lib/confeitaria";
 export const Route = createFileRoute("/mural")({
   head: () =>
     pageHead(
@@ -33,6 +35,8 @@ function Mural() {
   // Quem se inscreveu neste navegador, mas ainda não tem card: lembrete do PR.
   const [meuPassaporte] = useState(readSavedPassport);
   const estouNoMural = !!meuPassaporte && all.some((m) => m.github === meuPassaporte.github);
+  const confeitaria = useConfeitaria();
+  const bolos = bolosPorGithub(confeitaria);
   return (
     <main className="content-page">
       <p className="section-kicker">GENTE DE VERDADE. APRENDIZADO COMPARTILHADO.</p>
@@ -50,6 +54,7 @@ function Mural() {
           ☕ {all.length} {all.length === 1 ? "pessoa" : "pessoas"} na mesa
         </p>
       )}
+      <VitrineDaConfeitaria dados={confeitaria} membros={all} />
       <div className="search-row">
         <label className="flex flex-1 items-center gap-2">
           <Search size={17} />
@@ -116,7 +121,7 @@ function Mural() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: (i % PAGE_SIZE) * 0.04 }}
               >
-                <MemberCard member={m} />
+                <MemberCard member={m} bolos={bolos.get(m.github.toLowerCase()) ?? 0} />
               </motion.div>
             ))}
           </div>

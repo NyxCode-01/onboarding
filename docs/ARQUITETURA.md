@@ -105,6 +105,8 @@ O pote de fermento enche com o estudo de cada dia:
 
 - **Compartilhar:** o bolo pronto (e o pote, no meio do caminho) vira um cartão 1080×1350 para o grupo do WhatsApp (`estudos/src/encomenda/cartao.tsx`). O próprio navegador desenha o PNG, sem servidor. No celular abre a folha de compartilhar do sistema; no computador, dá para copiar a imagem e colar no WhatsApp Web.
 
+- **A confeitaria do mural:** quem já tirou bolo aparece numa prateleira no topo do mural e ganha um selinho 🎂 no card, pela função `confeitaria()` (`supabase/migrations/0007_confeitaria.sql`). Ela devolve só o GitHub, quantos bolos e o destino do último, mais quantos fermentos estão no forno agora.
+
 Os testes do banco ficam em `supabase/testes/` (rodam num Postgres comum).
 
 ### Música: Worker e R2

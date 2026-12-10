@@ -114,6 +114,13 @@ export type Database = {
         Args: Record<string, never>;
         Returns: boolean;
       };
+      confeitaria: {
+        Args: Record<string, never>;
+        Returns: {
+          no_forno: number;
+          confeiteiros: { github: string; bolos: number; destino: string; ultimo: string }[];
+        };
+      };
       fermento_publico: {
         Args: { p_github: string };
         Returns: {

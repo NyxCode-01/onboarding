@@ -720,7 +720,8 @@ function Comanda({
       </div>
       <p className="ticket-privacidade">
         <Lock size={12} /> Seu pote aparece no seu cantinho da comunidade (o destino e os dias de
-        estudo). Os medos que você escreveu e o seu porquê ficam só com você.
+        estudo), e quando virar bolo você ganha lugar na confeitaria do mural. Os medos que você
+        escreveu e o seu porquê ficam só com você.
       </p>
     </div>
   );

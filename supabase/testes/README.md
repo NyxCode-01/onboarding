@@ -19,3 +19,5 @@ Os erros que aparecem na saída são **esperados** — cada bloco diz o que deve
 - o anônimo tentando alimentar o fermento (sem permissão)
 
 O resto mostra os números: a primeira batida vale 30 segundos, uma batida logo em seguida vale zero, o dia nunca passa da meta, uma pessoa não enxerga os dias da outra, o pote público não leva nada íntimo, e o bolo só sai quando as porções enchem o pote.
+
+O bloco 15 confere a `confeitaria()` do mural: quem já tirou bolo aparece com o GitHub, a quantidade e o destino do último — e nada mais.
