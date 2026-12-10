@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ArrowRight, Check, Coffee, Github, Palette, Search, Sparkles, X } from "lucide-react";
 import { ONBOARDING_URL } from "../catalogo";
+import { sair, useConta } from "../conta/conta";
+import { BotaoEntrarGithub, PainelDaEncomenda } from "../encomenda/painel";
 import {
   avatarDoPerfil,
   buscarPerfil,
@@ -167,13 +169,18 @@ export function CantinhoEstudos({
   tema: TemaId;
   onTemaChange: (novo: TemaId) => void;
 }) {
-  const [github, setGithub] = useState(() => {
+  const conta = useConta();
+  const comLogin = conta.fase !== "indisponivel";
+  // O username digitado antigamente: agora só serve para dizer "bem-vindo de volta".
+  const [digitado, setDigitado] = useState(() => {
     try {
       return normalizarGitHub(localStorage.getItem(CHAVE_PERFIL) ?? "");
     } catch {
       return "";
     }
   });
+  const github = conta.fase === "dentro" ? conta.conta.github : comLogin ? "" : digitado;
+  const setGithub = setDigitado;
   const [entrada, setEntrada] = useState(github);
   const [erro, setErro] = useState("");
   const [seletorAberto, setSeletorAberto] = useState(false);
@@ -199,6 +206,10 @@ export function CantinhoEstudos({
   }
 
   function trocarUsuario() {
+    if (conta.fase === "dentro") {
+      void sair();
+      return;
+    }
     setGithub("");
     setEntrada("");
     setErro("");
@@ -246,9 +257,65 @@ export function CantinhoEstudos({
                 ))}
               </div>
               <button type="button" className="cantinho-trocar" onClick={trocarUsuario}>
-                Não é você? Trocar perfil
+                {conta.fase === "dentro" ? "Sair" : "Não é você? Trocar perfil"}
               </button>
             </div>
+          </div>
+        ) : conta.fase === "dentro" ? (
+          <div className="cantinho-perfil">
+            <div className="cantinho-avatar">
+              <img
+                src={conta.conta.avatar}
+                alt={"Avatar de " + conta.conta.nome}
+                width={92}
+                height={92}
+              />
+              <span aria-hidden="true">✦</span>
+            </div>
+            <div className="cantinho-perfil-dados">
+              <span className="cantinho-kicker">☕ SEU CANTINHO</span>
+              <h2 id="cantinho-titulo">Olá, {conta.conta.nome}!</h2>
+              <a
+                className="cantinho-usuario"
+                href={"https://github.com/" + conta.conta.github}
+                target="_blank"
+                rel="noreferrer"
+              >
+                <Github size={14} /> @{conta.conta.github} <ArrowRight size={12} />
+              </a>
+              <p className="cantinho-ajuda">
+                Seu card ainda não está no mural.{" "}
+                <a href={ONBOARDING_URL} target="_blank" rel="noreferrer">
+                  Faça o primeiro desafio na comunidade <ArrowRight size={13} />
+                </a>
+              </p>
+              <button type="button" className="cantinho-trocar" onClick={trocarUsuario}>
+                Sair
+              </button>
+            </div>
+          </div>
+        ) : comLogin ? (
+          <div className="cantinho-convite">
+            <span className="cantinho-kicker">
+              <Coffee size={15} /> FAÇA PARTE DA MESA
+            </span>
+            <h2 id="cantinho-titulo">
+              {digitado ? `Bem-vindo de volta, @${digitado}!` : "Oi Esforçado, entra aí?"}
+            </h2>
+            <p>
+              {digitado
+                ? "Agora o cantinho usa o login do GitHub: um clique, sem senha, e ninguém mais entra no seu lugar."
+                : "Entre com o GitHub para o seu cantinho, a sua encomenda e o seu pote de fermento ficarem com você em qualquer aparelho."}
+            </p>
+            <div className="cantinho-entrar">
+              <BotaoEntrarGithub texto={digitado ? "Confirmar com GitHub" : "Entrar com GitHub"} />
+            </div>
+            <p className="cantinho-ajuda">
+              Sem senha nenhuma: quem confirma que é você é o GitHub.{" "}
+              <a href={ONBOARDING_URL} target="_blank" rel="noreferrer">
+                Conheça a comunidade <ArrowRight size={13} />
+              </a>
+            </p>
           </div>
         ) : (
           <div className="cantinho-convite">
@@ -352,6 +419,8 @@ export function CantinhoEstudos({
           <small className="cantinho-tema-ajuda">Seu ambiente fica salvo neste navegador.</small>
         </div>
       </div>
+
+      <PainelDaEncomenda />
 
       {seletorAberto && (
         <EscolherTema

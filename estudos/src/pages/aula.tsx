@@ -10,6 +10,7 @@ import {
   ListOrdered,
 } from "lucide-react";
 import { Suspense, lazy, useEffect, type ComponentType } from "react";
+import { useAlimentarNaAula } from "../encomenda/batida";
 import { Bebida } from "../components/bebida";
 import { componentesMdx } from "../components/mdx";
 import { Linguagens } from "../components/mapa";
@@ -66,6 +67,8 @@ function ListaDeAulas({ trilha, atual }: { trilha: Trilha; atual: string }) {
 export function PaginaAula({ trilha, slug }: { trilha: Trilha | undefined; slug: string }) {
   const concluidas = useConcluidas();
   const achado = trilha ? buscarAula(trilha, slug) : undefined;
+  // Enquanto a aula está aberta e a pessoa está aqui, o fermento da encomenda come.
+  useAlimentarNaAula(trilha && achado ? idDaAula(trilha.id, achado.aula.slug) : "");
   useEffect(() => {
     if (trilha && achado) document.title = `${achado.aula.titulo} · ${trilha.nome} · Estudos`;
   }, [trilha, achado]);

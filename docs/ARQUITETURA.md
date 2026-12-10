@@ -72,10 +72,10 @@ O cantinho de estudos fica em `estudos/src/cantinho/`.
 
 - `temas.ts` define os seis estilos, as imagens e as mensagens diárias.
 - `cantinho.tsx` mostra o perfil, a frase e o seletor lateral de temas.
-- `perfil.ts` procura o username informado entre os JSONs públicos aprovados.
+- `perfil.ts` procura o GitHub de quem entrou entre os JSONs públicos aprovados.
 - `cantinho.css` aplica a paleta e a capa à home e à nova faixa.
 
-A busca por username **não é autenticação** e não confirma que o visitante é dono daquela conta. O aluno apenas escolhe qual perfil público quer visualizar.
+Quem entra no Café usa o **login do GitHub** (OAuth do Supabase, sem senha), em `estudos/src/conta/`. O cliente do Supabase só é baixado por quem clica em entrar ou já tem sessão. Se as variáveis do Supabase não existirem no build, o cantinho volta ao campo antigo de digitar o username, que **não é autenticação**.
 
 O usuário não é identificado automaticamente a partir do armazenamento local do onboarding. Os dois sites têm origens diferentes e, portanto, não compartilham diretamente o mesmo `localStorage`.
 
@@ -83,13 +83,27 @@ As preferências do Café de Estudos ficam no navegador de quem está estudando:
 
 | Informação | Chave do `localStorage` |
 | --- | --- |
-| GitHub escolhido para o card | `unidunedev:estudos:github:v1` |
+| GitHub digitado (só sem login configurado) | `unidunedev:estudos:github:v1` |
+| Pedido da encomenda antes de ir ao forno | `unidunedev:estudos:encomenda:rascunho:v1` |
 | Tema do ambiente | `unidunedev:estudos:tema:v1` |
 | Aulas marcadas como concluídas | `unidunedev:estudos:concluidas` |
 
 Esses dados não são sincronizados entre dispositivos. O progresso das aulas é gerenciado por `estudos/src/progresso.ts`.
 
 O cabeçalho, o player, o Pomodoro e as animações dos cards das trilhas têm estilos próprios. O sistema de temas altera a ambientação da home e da faixa personalizada, sem reestilizar o cardápio das aulas.
+
+### A encomenda e o fermento
+
+Um plano de estudos com cara de padaria. O pedido (`/encomenda`, em `estudos/src/pages/encomenda.tsx`) pergunta de onde a pessoa sai, aonde quer chegar, os medos, quanto tempo cabe por dia, o horário, por quantas semanas e para quem é. `estudos/src/encomenda/plano.ts` transforma isso em uma receita semana a semana (cada aula pesa 1,5× o tempo escrito, para caber leitura e prática).
+
+O pote de fermento enche com o estudo de cada dia:
+
+- **Quem conta o tempo é o banco** (`supabase/migrations/0006_encomendas.sql`): a aula aberta manda uma batida a cada 30 segundos, só com a aba visível e a pessoa mexendo na página no último minuto (`estudos/src/encomenda/batida.ts`). Cada batida vale no máximo 30 segundos e o dia nunca passa da meta escolhida — estudar 2 horas não enche o pote num dia.
+- **As regras do pote** são funções puras em `src/lib/fermento.ts`, usadas pelos dois sites: uma porção por dia (proporcional à meta), dias de descanso sem fome, dois dias seguidos de fome tiram uma porção, e o pote nunca fica negativo. Pote cheio vira bolo (`retirar_bolo`).
+- **O desenho** (pote, bolo e vitrine) é um componente só, em `src/components/fermento/`.
+- **Na comunidade**, o Meu cantinho mostra o pote público pela função `fermento_publico`, que devolve só o destino e os dias de estudo — nunca os medos, o texto livre ou o porquê.
+
+Os testes do banco ficam em `supabase/testes/` (rodam num Postgres comum).
 
 ### Música: Worker e R2
 
@@ -153,3 +167,11 @@ O deploy requer as permissões e os recursos da conta Cloudflare responsável pe
 ## Onde registrar decisões futuras
 
 Esta documentação guarda o funcionamento do código que está versionado. Planejamento interno, credenciais e anotações pessoais devem ficar em um local privado, fora do repositório público. Quando uma decisão afetar quem contribui ou mantém o projeto, registre aqui apenas a parte necessária para compreender ou operar o sistema.
+
+## Ligar a encomenda em produção
+
+1. **Banco:** rode `supabase/migrations/0006_encomendas.sql` no SQL Editor do projeto Supabase da comunidade.
+2. **GitHub OAuth App:** em GitHub → Settings → Developer settings → OAuth Apps → New OAuth App. Homepage: `https://estudos.unidunedev.workers.dev`. Callback: `https://<projeto>.supabase.co/auth/v1/callback`.
+3. **Supabase → Authentication → Sign In / Providers → GitHub:** ligue e cole o Client ID e o Client Secret do passo 2.
+4. **Supabase → Authentication → URL Configuration:** Site URL `https://estudos.unidunedev.workers.dev` e, em Redirect URLs, `https://estudos.unidunedev.workers.dev/**` e `http://localhost:5173/**`.
+5. **Cloudflare → Worker `estudos` → Settings → Build → Variables:** `VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY` (os mesmos da comunidade) e faça um novo deploy.

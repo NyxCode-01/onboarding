@@ -14,6 +14,8 @@ import { Inicio } from "./pages/inicio";
 import { PaginaTrilha } from "./pages/trilha";
 import { PaginaAula } from "./pages/aula";
 import { NaoEncontrada } from "./pages/nao-encontrada";
+import { PaginaEncomenda } from "./pages/encomenda";
+import { PoteFlutuante } from "./encomenda/fermento-vivo";
 import { buscarTrilha } from "./catalogo";
 import { registrarRecuperacaoDeModulo } from "./recuperar-modulo";
 import "./estudos.css";
@@ -24,6 +26,7 @@ import "./components/mini-player.css";
 import "./components/pomodoro.css";
 import "./cantinho/cantinho.css";
 import "./cantinho/ambientes.css";
+import "./encomenda/encomenda.css";
 
 registrarRecuperacaoDeModulo();
 
@@ -34,6 +37,7 @@ const raiz = createRootRoute({
         <Cabecalho />
         <Outlet />
         <Rodape />
+        <PoteFlutuante />
       </div>
     </ProvedorAudio>
   ),
@@ -41,6 +45,12 @@ const raiz = createRootRoute({
 });
 
 const rotaInicio = createRoute({ getParentRoute: () => raiz, path: "/", component: Inicio });
+
+const rotaEncomenda = createRoute({
+  getParentRoute: () => raiz,
+  path: "encomenda",
+  component: PaginaEncomenda,
+});
 
 const rotaTrilha = createRoute({
   getParentRoute: () => raiz,
@@ -61,7 +71,7 @@ const rotaAula = createRoute({
 });
 
 const router = createRouter({
-  routeTree: raiz.addChildren([rotaInicio, rotaTrilha, rotaAula]),
+  routeTree: raiz.addChildren([rotaInicio, rotaEncomenda, rotaTrilha, rotaAula]),
   scrollRestoration: true,
   defaultNotFoundComponent: NaoEncontrada,
 });

@@ -1,0 +1,260 @@
+/* ==========================================================================
+   O pote de fermento e o bolo.
+
+   Os movimentos são lentos de propósito: é fermento, não é alarme. A massa
+   respira, as bolhas sobem devagar e estouram na superfície, e com fome tudo
+   para — mas nada some.
+   ========================================================================== */
+
+.pote,
+.bolo {
+  display: block;
+  overflow: visible;
+  flex: none;
+}
+
+.pote--grande,
+.bolo--grande {
+  width: 168px;
+  height: 224px;
+}
+.pote--medio,
+.bolo--medio {
+  width: 120px;
+  height: 160px;
+}
+.pote--pequeno,
+.bolo--pequeno {
+  width: 54px;
+  height: 72px;
+}
+
+@media (max-width: 560px) {
+  .pote--grande,
+  .bolo--grande {
+    width: 132px;
+    height: 176px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   O vidro
+   -------------------------------------------------------------------------- */
+
+.pote-vidro {
+  fill: rgba(232, 244, 250, 0.32);
+  stroke: #a7b8bf;
+  stroke-width: 2.2;
+}
+
+/* --------------------------------------------------------------------------
+   A massa subindo quando o pote aparece
+   -------------------------------------------------------------------------- */
+
+.pote--animar .pote-massa {
+  animation: pote-sobe 1.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes pote-sobe {
+  from {
+    transform: translateY(var(--altura, 40px));
+  }
+  to {
+    transform: none;
+  }
+}
+
+/* A superfície respira: sobe e desce um pouquinho, sem parar. */
+.pote-superficie {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: pote-respira 4.5s ease-in-out infinite;
+}
+@keyframes pote-respira {
+  0%,
+  100% {
+    transform: scaleY(1);
+  }
+  50% {
+    transform: scaleY(1.35) translateY(-0.6px);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   As bolhas: nascem no fundo, sobem até a superfície e estouram
+   -------------------------------------------------------------------------- */
+
+.pote-bolha {
+  fill: rgba(255, 250, 238, 0.9);
+  stroke: rgba(170, 120, 60, 0.45);
+  stroke-width: 0.6;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pote-bolha-sobe 4.2s ease-in infinite;
+}
+@keyframes pote-bolha-sobe {
+  0% {
+    opacity: 0;
+    transform: translateY(0) scale(0.6);
+  }
+  12% {
+    opacity: 0.95;
+  }
+  82% {
+    opacity: 0.9;
+    transform: translateY(calc(var(--altura, 40px) * -0.92)) scale(1);
+  }
+  92% {
+    opacity: 0.6;
+    transform: translateY(calc(var(--altura, 40px) * -0.98)) scale(1.5);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(calc(var(--altura, 40px) * -1)) scale(0.2);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Os humores
+   -------------------------------------------------------------------------- */
+
+/* Com fome: a massa fica parada e um pouco apagada. Nada some. */
+.pote--com-fome {
+  --pote-massa-topo: #e3d6bd;
+  --pote-massa-fundo: #c2ae8c;
+}
+.pote--com-fome .pote-superficie {
+  animation: none;
+}
+
+/* Alimentado hoje: um calorzinho em volta do pote. */
+.pote--alimentado .pote-vidro {
+  filter: drop-shadow(0 0 10px rgba(232, 176, 74, 0.35));
+}
+
+/* O elástico estica ao aparecer: é o estudo de hoje sendo marcado. */
+.pote-elastico {
+  fill: #c2572f;
+  opacity: 0.88;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pote-elastico 0.9s 0.9s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+@keyframes pote-elastico {
+  from {
+    transform: scaleX(0.4);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 0.88;
+  }
+}
+
+/* Cheio: a tampa sobe e a massa escapa pela boca. */
+.pote--transbordando .pote-tampa {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pote-tampa-salta 2.4s ease-in-out infinite;
+}
+@keyframes pote-tampa-salta {
+  0%,
+  100% {
+    transform: translateY(-10px) rotate(-6deg);
+  }
+  50% {
+    transform: translateY(-14px) rotate(-3deg);
+  }
+}
+.pote-escapando {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: pote-respira 3.2s ease-in-out infinite;
+}
+
+/* --------------------------------------------------------------------------
+   O bolo
+   -------------------------------------------------------------------------- */
+
+.bolo-corpo {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: bolo-chega 0.9s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+@keyframes bolo-chega {
+  from {
+    transform: scale(0.4) translateY(20px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+.bolo-brilhos path {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: bolo-brilha 2.4s ease-in-out infinite;
+}
+.bolo-brilhos path:nth-child(2) {
+  animation-delay: 0.8s;
+}
+.bolo-brilhos path:nth-child(3) {
+  animation-delay: 1.6s;
+}
+@keyframes bolo-brilha {
+  0%,
+  100% {
+    transform: scale(0.4);
+    opacity: 0.2;
+  }
+  50% {
+    transform: scale(1.15);
+    opacity: 1;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   A vitrine de bolos
+   -------------------------------------------------------------------------- */
+
+.vitrine {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+.vitrine-bolos {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  padding: 0 6px;
+}
+.vitrine-bolos .bolo-corpo {
+  animation: none;
+}
+.vitrine-mais {
+  align-self: center;
+  font:
+    600 13px/1 system-ui,
+    sans-serif;
+  color: #8a6a4e;
+  padding-left: 6px;
+}
+.vitrine-prateleira {
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #c9a274, #a37b4f);
+  box-shadow: 0 3px 6px rgba(80, 50, 20, 0.18);
+  margin-top: -6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pote *,
+  .bolo * {
+    animation: none !important;
+  }
+  .pote-bolha {
+    display: none;
+  }
+}

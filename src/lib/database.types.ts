@@ -40,6 +40,57 @@ export type Database = {
         Update: Partial<Database["public"]["Tables"]["medos"]["Insert"]>;
         Relationships: [];
       };
+      encomendas: {
+        Row: {
+          id: string;
+          usuario: string;
+          github: string;
+          partida: "zero" | "comecando" | "trabalho" | "experiente";
+          destino: string;
+          minutos_por_dia: 15 | 30 | 45 | 60;
+          dias_por_semana: number;
+          horario: "manha" | "almoco" | "tarde" | "noite";
+          semanas: 4 | 8 | 12;
+          fora: boolean;
+          medos: string[];
+          medo_texto: string | null;
+          porque: string | null;
+          estado: "assando" | "pronta" | "cancelada";
+          criada_em: string;
+          pronta_em: string | null;
+        };
+        Insert: {
+          id?: string;
+          usuario: string;
+          /** Preenchido pelo servidor a partir do login do GitHub; o que vier daqui é ignorado. */
+          github?: string;
+          partida: "zero" | "comecando" | "trabalho" | "experiente";
+          destino: string;
+          minutos_por_dia: 15 | 30 | 45 | 60;
+          dias_por_semana: number;
+          horario: "manha" | "almoco" | "tarde" | "noite";
+          semanas: 4 | 8 | 12;
+          fora?: boolean;
+          medos?: string[];
+          medo_texto?: string | null;
+          porque?: string | null;
+        };
+        Update: never;
+        Relationships: [];
+      };
+      alimentadas: {
+        Row: {
+          usuario: string;
+          dia: string;
+          segundos: number;
+          meta_segundos: number;
+          ultima_batida: string | null;
+          aulas: string[];
+        };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
     };
     Views: Record<string, never>;
     Functions: {
@@ -50,6 +101,32 @@ export type Database = {
       resumo_medos: {
         Args: Record<string, never>;
         Returns: { total: number; medos: Record<string, number> };
+      };
+      alimentar_fermento: {
+        Args: { p_aula?: string | null };
+        Returns: { dia: string; segundos: number; meta_segundos: number } | null;
+      };
+      retirar_bolo: {
+        Args: Record<string, never>;
+        Returns: boolean;
+      };
+      cancelar_encomenda: {
+        Args: Record<string, never>;
+        Returns: boolean;
+      };
+      fermento_publico: {
+        Args: { p_github: string };
+        Returns: {
+          destino: string;
+          semanas: 4 | 8 | 12;
+          dias_por_semana: number;
+          minutos_por_dia: 15 | 30 | 45 | 60;
+          estado: "assando" | "pronta";
+          criada_em: string;
+          pronta_em: string | null;
+          bolos: number;
+          dias: { dia: string; segundos: number; meta_segundos: number }[];
+        } | null;
       };
     };
     Enums: Record<string, never>;

@@ -10,6 +10,8 @@ import remarkGfm from "remark-gfm";
 export default defineConfig({
   root: fileURLToPath(new URL("./estudos", import.meta.url)),
   publicDir: fileURLToPath(new URL("./estudos/public", import.meta.url)),
+  // O .env fica na raiz do repositório (o mesmo Supabase da comunidade).
+  envDir: fileURLToPath(new URL(".", import.meta.url)),
   plugins: [
     // As aulas são arquivos .mdx (Markdown + componentes React) em estudos/conteudo/.
     // remark-gfm habilita tabelas e ~~riscado~~ do GitHub.

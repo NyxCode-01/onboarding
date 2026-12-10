@@ -1322,3 +1322,157 @@
     transition: none;
   }
 }
+
+/* ---------- A encomenda (o pote de fermento do Café de Estudos) ---------- */
+.ct-encomenda {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(22px, 4vw, 48px);
+  padding: clamp(24px, 4vw, 40px);
+  border-radius: 24px;
+  border: 1px solid var(--ct-linha);
+  background:
+    radial-gradient(circle at 14% 40%, oklch(0.9 0.07 70 / 0.55), transparent 42%), var(--ct-papel);
+}
+.ct-encomenda--carregando {
+  min-height: 220px;
+  opacity: 0.6;
+}
+.ct-encomenda h2 {
+  font-family: var(--font-display);
+  font-size: clamp(26px, 3.4vw, 36px);
+  font-weight: 500;
+  line-height: 1.15;
+}
+.ct-encomenda-texto > p:not(.ct-kicker) {
+  max-width: 600px;
+  margin-top: 10px !important;
+  color: var(--muted-foreground);
+  line-height: 1.65;
+}
+.ct-encomenda .ct-acoes {
+  margin-top: 20px;
+}
+.ct-encomenda-nota {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted-foreground);
+  font-size: 13px;
+}
+
+/* Sem encomenda: um pedido pregado no mural, chamando */
+.ct-encomenda--chamado {
+  border: 2px dashed oklch(0.7 0.1 60);
+  background:
+    repeating-linear-gradient(-45deg, transparent 0 18px, oklch(0.75 0.1 60 / 0.06) 18px 36px),
+    radial-gradient(circle at 14% 40%, oklch(0.9 0.08 70 / 0.7), transparent 42%), var(--ct-papel);
+  transform: rotate(-0.4deg);
+  animation: ct-chamado 5s ease-in-out infinite;
+}
+@keyframes ct-chamado {
+  0%,
+  100% {
+    transform: rotate(-0.4deg);
+  }
+  50% {
+    transform: rotate(0.3deg) translateY(-2px);
+  }
+}
+.ct-encomenda-alfinete {
+  position: absolute;
+  top: -11px;
+  left: 50%;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, oklch(0.75 0.17 30), oklch(0.5 0.17 30));
+  box-shadow: 0 4px 8px oklch(0.3 0.05 30 / 0.35);
+}
+.ct-encomenda--chamado .ct-encomenda-pote {
+  animation: ct-pote-respira 4s ease-in-out infinite;
+}
+@keyframes ct-pote-respira {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-3deg);
+  }
+  50% {
+    transform: translateY(-7px) rotate(3deg);
+  }
+}
+
+.ct-encomenda-fala {
+  font-weight: 600;
+  color: var(--foreground) !important;
+}
+.ct-encomenda-numeros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  font-size: 14.5px;
+}
+.ct-encomenda-numeros strong {
+  color: var(--foreground);
+  font-size: 19px;
+}
+.ct-encomenda-semana {
+  display: flex;
+  gap: 10px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.ct-encomenda-dia {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.ct-encomenda-dia span {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 2px solid oklch(0.82 0.05 70);
+  background: linear-gradient(
+    0deg,
+    oklch(0.78 0.11 70) calc(var(--porcao, 0) * 100%),
+    oklch(1 0 0) calc(var(--porcao, 0) * 100%)
+  );
+}
+.ct-encomenda-dia small {
+  color: var(--muted-foreground);
+  font-size: 11px;
+}
+.ct-encomenda-dia--alimentado span {
+  border-color: var(--caramel);
+}
+.ct-encomenda-dia--hoje span {
+  border-style: dashed;
+  border-color: var(--caramel);
+}
+.ct-encomenda-dia--futuro span,
+.ct-encomenda-dia--antes span {
+  opacity: 0.4;
+}
+
+@media (max-width: 720px) {
+  .ct-encomenda {
+    grid-template-columns: 1fr;
+    justify-items: center;
+  }
+  .ct-encomenda-texto {
+    width: 100%;
+  }
+  .ct-encomenda-semana {
+    justify-content: space-between;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ct-encomenda,
+  .ct-encomenda * {
+    animation: none !important;
+  }
+}

@@ -1,6 +1,16 @@
 {
   "extends": "../tsconfig.json",
-  "include": ["src/**/*.ts", "src/**/*.tsx", "../src/components/logo.tsx", "../src/config.ts"],
+  "include": [
+    "src/**/*.ts",
+    "src/**/*.tsx",
+    "../src/components/logo.tsx",
+    "../src/components/fermento/pote.tsx",
+    "../src/config.ts",
+    "../src/vite-env.d.ts",
+    "../src/lib/database.types.ts",
+    "../src/lib/fermento.ts",
+    "../src/lib/medos-lista.ts"
+  ],
   "compilerOptions": {
     "types": ["vite/client", "vitest/globals", "mdx"],
     "paths": {

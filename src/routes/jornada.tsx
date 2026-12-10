@@ -12,6 +12,7 @@ import {
   Turma,
 } from "@/components/cantinho";
 import { EntradaGitHub } from "@/components/entrada-github";
+import { EncomendaNaComunidade } from "@/components/fermento/encomenda-comunidade";
 import { aulasDaMissao } from "@/lib/aulas-missoes";
 import { carimbosDo, diasNaComunidade, numeroDoMembro, pulsoDa, saudacao } from "@/lib/cantinho";
 import { loadMembers, pageHead } from "@/lib/community";
@@ -88,6 +89,8 @@ function Cantinho() {
         <Passaporte membro={membro} numero={numero} total={pulso.total} dias={dias} />
       </section>
 
+      <EncomendaNaComunidade github={membro.github} />
+
       <ProximoPasso missao={missao} linguagem={linguagem} aulas={aulas} />
 
       <NaoEstaSozinho onRespondeu={() => setContouMedos(true)} />
@@ -99,8 +102,8 @@ function Cantinho() {
       <MesaAgora pulso={pulso} membro={membro} />
 
       <p className="ct-rodape">
-        A sua missão e as suas respostas ficam guardadas só neste navegador. O resto vem do seu card
-        no mural.
+        A sua missão e as suas respostas ficam guardadas só neste navegador. O pote de fermento vem
+        do Café de Estudos, e o resto vem do seu card no mural.
       </p>
     </main>
   );
