@@ -94,7 +94,7 @@ export function VitrineDaConfeitaria({
                     loading="lazy"
                   />
                   <span className="confeitaria-bolo" aria-hidden="true">
-                    <Bolo tamanho="pequeno" brilhar={false} />
+                    <Bolo tamanho="pequeno" brilhar={false} estilo={membro?.estilo} />
                   </span>
                 </span>
                 <strong>{membro?.nome.split(" ")[0] ?? `@${c.github}`}</strong>

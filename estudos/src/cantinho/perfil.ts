@@ -11,6 +11,8 @@ export type PerfilPublico = {
   areas: string[];
   frase: string;
   entrouEm: string;
+  /** O estilo votado no card (lofi, floresta…): também é a cara do bolo. */
+  estilo?: string;
 };
 
 export const CHAVE_PERFIL = "unidunedev:estudos:github:v1";
@@ -48,6 +50,10 @@ for (const [caminho, conteudo] of Object.entries(arquivos)) {
 
 export function buscarPerfil(github: string): PerfilPublico | null {
   return PERFIS.get(github.trim().replace(/^@/, "").toLowerCase()) ?? null;
+}
+
+export function estiloDoGithub(github: string): string | undefined {
+  return buscarPerfil(github)?.estilo;
 }
 
 export function normalizarGitHub(valor: string): string {

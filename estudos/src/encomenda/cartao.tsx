@@ -17,6 +17,7 @@ export type DadosDoCartao =
   | {
       tipo: "bolo";
       destino: string;
+      estilo?: string | undefined;
       github: string;
       semanas: number;
       dias: number;
@@ -44,7 +45,7 @@ function esc(texto: string): string {
 function figura(dados: DadosDoCartao, x: number, y: number, escala: number): string {
   const marcacao = renderToStaticMarkup(
     dados.tipo === "bolo" ? (
-      <Bolo tamanho="grande" />
+      <Bolo tamanho="grande" estilo={dados.estilo} />
     ) : (
       <PoteDeFermento estado={dados.estado} tamanho="grande" animar={false} />
     ),

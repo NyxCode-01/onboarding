@@ -13,6 +13,7 @@ import {
 
 import { buscarTrilha } from "../catalogo";
 import { entrarComGithub, useConta } from "../conta/conta";
+import { estiloDoGithub } from "../cantinho/perfil";
 import { idDaAula, useConcluidas } from "../progresso";
 import { dataBonita } from "./datas";
 import { BotaoCompartilhar } from "./compartilhar";
@@ -50,7 +51,14 @@ export function PainelDaEncomenda() {
       </section>
     );
   }
-  if (!forno.encomenda) return <Convite logado bolos={forno.bolos} />;
+  if (!forno.encomenda)
+    return (
+      <Convite
+        logado
+        bolos={forno.bolos}
+        estilo={conta.fase === "dentro" ? estiloDoGithub(conta.conta.github) : undefined}
+      />
+    );
   if (forno.encomenda.estado === "pronta") {
     return (
       <EncomendaPronta
@@ -70,7 +78,15 @@ export function PainelDaEncomenda() {
   );
 }
 
-function Convite({ logado, bolos = 0 }: { logado: boolean; bolos?: number }) {
+function Convite({
+  logado,
+  bolos = 0,
+  estilo,
+}: {
+  logado: boolean;
+  bolos?: number;
+  estilo?: string | undefined;
+}) {
   const vazio: EstadoDoFermento = {
     nivel: 0,
     capacidade: 1,
@@ -115,7 +131,7 @@ function Convite({ logado, bolos = 0 }: { logado: boolean; bolos?: number }) {
       {bolos > 0 && (
         <div className="encomenda-convite-vitrine">
           <small>Sua vitrine</small>
-          <Vitrine bolos={bolos} />
+          <Vitrine bolos={bolos} estilo={estilo} />
         </div>
       )}
     </section>
@@ -161,7 +177,7 @@ function NoForno({
     <section className="encomenda-painel encomenda-no-forno" id="minha-encomenda">
       <div className={"encomenda-pote" + (virouBolo ? " encomenda-pote--virando" : "")}>
         {virouBolo ? (
-          <Bolo tamanho="grande" />
+          <Bolo tamanho="grande" estilo={estiloDoGithub(encomenda.github)} />
         ) : (
           <PoteDeFermento estado={estado} tamanho="grande" />
         )}
@@ -360,11 +376,12 @@ function EncomendaPronta({
   bolos: number;
   dias: number;
 }) {
+  const estilo = estiloDoGithub(encomenda.github);
   const destino = buscarDestino(encomenda.destino);
   return (
     <section className="encomenda-painel encomenda-pronta" id="minha-encomenda">
       <div className="encomenda-pote">
-        <Bolo tamanho="grande" />
+        <Bolo tamanho="grande" estilo={estilo} />
       </div>
       <div className="encomenda-detalhes">
         <span className="encomenda-selo">
@@ -383,6 +400,7 @@ function EncomendaPronta({
             texto="Mostrar no grupo"
             dados={{
               tipo: "bolo",
+              estilo,
               destino: `${destino?.emoji ?? ""} ${destino?.nome ?? encomenda.destino}`.trim(),
               github: encomenda.github,
               semanas: encomenda.semanas,
@@ -397,7 +415,7 @@ function EncomendaPronta({
         </div>
         <div className="encomenda-convite-vitrine">
           <small>Sua vitrine</small>
-          <Vitrine bolos={bolos} />
+          <Vitrine bolos={bolos} estilo={estilo} />
         </div>
       </div>
     </section>

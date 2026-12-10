@@ -14,15 +14,22 @@ import { Bolo, PoteDeFermento, Vitrine } from "./pote";
  * vazio respirando. Com encomenda, é o mesmo pote do Café enchendo — aqui só
  * para ver; quem alimenta é o estudo de lá.
  */
-export function EncomendaNaComunidade({ github }: { github: string }) {
+export function EncomendaNaComunidade({
+  github,
+  estilo,
+}: {
+  github: string;
+  /** O estilo do card no mural: o bolo sai com a cara dele. */
+  estilo?: string | undefined;
+}) {
   const estado = useFermentoPublico(github);
   if (estado.fase === "carregando") {
     return <section className="ct-encomenda ct-encomenda--carregando" aria-busy="true" />;
   }
   const pote = estado.fase === "pronto" ? estado.pote : null;
   if (!pote) return <Chamado />;
-  if (pote.estado === "pronta") return <Pronta pote={pote} />;
-  return <Assando pote={pote} />;
+  if (pote.estado === "pronta") return <Pronta pote={pote} estilo={estilo} />;
+  return <Assando pote={pote} estilo={estilo} />;
 }
 
 const VAZIO: EstadoDoFermento = {
@@ -67,7 +74,7 @@ function Chamado() {
   );
 }
 
-function Assando({ pote }: { pote: FermentoPublico }) {
+function Assando({ pote, estilo }: { pote: FermentoPublico; estilo?: string | undefined }) {
   const estado = estadoDoFermento(pote, pote.dias);
   const destino = NOMES_DOS_DESTINOS[pote.destino];
   const bolinhas = semanaAtual(pote, pote.dias);
@@ -109,19 +116,19 @@ function Assando({ pote }: { pote: FermentoPublico }) {
             {estado.hoje >= 1 ? "Ver no Café" : "Estudar agora"}{" "}
             <ArrowRight size={15} aria-hidden="true" />
           </a>
-          {pote.bolos > 0 && <Vitrine bolos={pote.bolos} />}
+          {pote.bolos > 0 && <Vitrine bolos={pote.bolos} estilo={estilo} />}
         </div>
       </div>
     </section>
   );
 }
 
-function Pronta({ pote }: { pote: FermentoPublico }) {
+function Pronta({ pote, estilo }: { pote: FermentoPublico; estilo?: string | undefined }) {
   const destino = NOMES_DOS_DESTINOS[pote.destino];
   return (
     <section className="ct-encomenda ct-encomenda--pronta" aria-labelledby="ct-encomenda-titulo">
       <div className="ct-encomenda-pote">
-        <Bolo tamanho="grande" />
+        <Bolo tamanho="grande" estilo={estilo} />
       </div>
       <div className="ct-encomenda-texto">
         <p className="ct-kicker">
@@ -138,7 +145,7 @@ function Pronta({ pote }: { pote: FermentoPublico }) {
           <a href={`${ESTUDOS_URL}/encomenda`} className="entrada-botao">
             Fazer a próxima encomenda <ArrowRight size={15} aria-hidden="true" />
           </a>
-          <Vitrine bolos={pote.bolos} />
+          <Vitrine bolos={pote.bolos} estilo={estilo} />
         </div>
       </div>
     </section>

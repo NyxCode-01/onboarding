@@ -2,6 +2,10 @@ import "./pote.css";
 
 import type { EstadoDoFermento } from "@/lib/fermento";
 
+import { Bolo } from "./bolo";
+
+export { Bolo } from "./bolo";
+
 /**
  * O pote de fermento — e o bolo em que ele vira.
  *
@@ -249,116 +253,15 @@ export function PoteDeFermento({
   );
 }
 
-/**
- * O bolo: a encomenda pronta.
- *
- * É o troféu da constância, e por isso tem cobertura escorrendo, cereja e
- * brilho. Quem é mais ativo junta uma prateleira deles.
- */
-export function Bolo({
-  tamanho = "medio",
-  brilhar = true,
-}: {
-  tamanho?: Tamanho;
-  brilhar?: boolean;
-}) {
-  return (
-    <svg
-      className={`bolo bolo--${tamanho}${brilhar ? " bolo--brilhando" : ""}`}
-      viewBox="0 0 120 160"
-      role="img"
-      aria-label="Um bolo: uma encomenda que ficou pronta."
-    >
-      <ellipse cx="60" cy="153" rx="42" ry="4.5" fill="#000" opacity="0.08" />
-      {/* A boleira */}
-      <rect x="55" y="138" width="10" height="12" rx="2" fill="#d8c6ad" />
-      <ellipse cx="60" cy="150" rx="22" ry="3.5" fill="#cbb699" />
-      <ellipse cx="60" cy="138" rx="48" ry="6" fill="#e9dcc8" />
-      <ellipse cx="60" cy="136.5" rx="48" ry="5" fill="#f3e9da" />
-
-      <g className="bolo-corpo">
-        {/* As camadas */}
-        <rect x="22" y="86" width="76" height="50" rx="7" fill="#7b4a31" />
-        <rect x="22" y="108" width="76" height="6" fill="#f5e3c8" />
-        <rect x="22" y="122" width="76" height="4" fill="#5f3825" opacity="0.5" />
-        {/* A cobertura: a tampa e as gotas escorrendo, cada uma de um tamanho */}
-        <path d="M20 92c0-8 6-12 14-12h52c8 0 14 4 14 12v3H20z" fill="#fff4e2" />
-        <path d="M26 93h7v10a3.5 3.5 0 0 1-7 0z" fill="#fff4e2" />
-        <path d="M40 93h8v17a4.0 4.0 0 0 1-8 0z" fill="#fff4e2" />
-        <path d="M56 93h7v8a3.5 3.5 0 0 1-7 0z" fill="#fff4e2" />
-        <path d="M70 93h8v14a4.0 4.0 0 0 1-8 0z" fill="#fff4e2" />
-        <path d="M86 93h7v9a3.5 3.5 0 0 1-7 0z" fill="#fff4e2" />
-        {/* Os confeitos */}
-        <g>
-          <rect
-            x="34"
-            y="84"
-            width="5"
-            height="2"
-            rx="1"
-            fill="#c2572f"
-            transform="rotate(-20 36 85)"
-          />
-          <rect
-            x="52"
-            y="82"
-            width="5"
-            height="2"
-            rx="1"
-            fill="#6aa0d8"
-            transform="rotate(15 54 83)"
-          />
-          <rect
-            x="74"
-            y="84"
-            width="5"
-            height="2"
-            rx="1"
-            fill="#7cb07c"
-            transform="rotate(-30 76 85)"
-          />
-          <rect
-            x="86"
-            y="86"
-            width="5"
-            height="2"
-            rx="1"
-            fill="#e3a93f"
-            transform="rotate(25 88 87)"
-          />
-        </g>
-        {/* A cereja */}
-        <path
-          d="M60 70q3-10 10-13"
-          fill="none"
-          stroke="#5c7a3a"
-          strokeWidth="2"
-          strokeLinecap="round"
-        />
-        <circle cx="60" cy="74" r="7" fill="#c2392b" />
-        <circle cx="57.5" cy="71.5" r="2" fill="#fff" opacity="0.6" />
-      </g>
-
-      {brilhar && (
-        <g className="bolo-brilhos" fill="#e8b04a">
-          <path d="M18 70l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" />
-          <path d="M100 60l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5z" />
-          <path d="M96 104l1.2 3 3 1.2-3 1.2-1.2 3-1.2-3-3-1.2 3-1.2z" />
-        </g>
-      )}
-    </svg>
-  );
-}
-
 /** A prateleira de bolos: cada um é uma encomenda que ficou pronta. */
-export function Vitrine({ bolos }: { bolos: number }) {
+export function Vitrine({ bolos, estilo }: { bolos: number; estilo?: string | undefined }) {
   if (bolos <= 0) return null;
   const mostrar = Math.min(bolos, 6);
   return (
     <div className="vitrine" aria-label={`${bolos} ${bolos === 1 ? "bolo" : "bolos"} na vitrine`}>
       <div className="vitrine-bolos">
         {Array.from({ length: mostrar }, (_, i) => (
-          <Bolo key={i} tamanho="pequeno" brilhar={false} />
+          <Bolo key={i} tamanho="pequeno" brilhar={false} estilo={estilo} />
         ))}
         {bolos > mostrar && <span className="vitrine-mais">+{bolos - mostrar}</span>}
       </div>

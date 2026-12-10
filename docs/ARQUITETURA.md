@@ -100,7 +100,7 @@ O pote de fermento enche com o estudo de cada dia:
 
 - **Quem conta o tempo é o banco** (`supabase/migrations/0006_encomendas.sql`): a aula aberta manda uma batida a cada 30 segundos, só com a aba visível e a pessoa mexendo na página no último minuto (`estudos/src/encomenda/batida.ts`). Cada batida vale no máximo 30 segundos e o dia nunca passa da meta escolhida — estudar 2 horas não enche o pote num dia.
 - **As regras do pote** são funções puras em `src/lib/fermento.ts`, usadas pelos dois sites: uma porção por dia (proporcional à meta), dias de descanso sem fome, dois dias seguidos de fome tiram uma porção, e o pote nunca fica negativo. Pote cheio vira bolo (`retirar_bolo`).
-- **O desenho** (pote, bolo e vitrine) é um componente só, em `src/components/fermento/`.
+- **O desenho** (pote, bolo e vitrine) é um componente só, em `src/components/fermento/`. O bolo sai no estilo que a pessoa votou no card do mural (lofi, gamificado, floresta, clean, terminal ou brutalismo); sem estilo, é o bolo clássico.
 - **Na comunidade**, o Meu cantinho mostra o pote público pela função `fermento_publico`, que devolve só o destino e os dias de estudo — nunca os medos, o texto livre ou o porquê.
 
 - **Compartilhar:** o bolo pronto (e o pote, no meio do caminho) vira um cartão 1080×1350 para o grupo do WhatsApp (`estudos/src/encomenda/cartao.tsx`). O próprio navegador desenha o PNG, sem servidor. No celular abre a folha de compartilhar do sistema; no computador, dá para copiar a imagem e colar no WhatsApp Web.

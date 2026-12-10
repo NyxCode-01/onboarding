@@ -89,7 +89,7 @@ function Cantinho() {
         <Passaporte membro={membro} numero={numero} total={pulso.total} dias={dias} />
       </section>
 
-      <EncomendaNaComunidade github={membro.github} />
+      <EncomendaNaComunidade github={membro.github} estilo={membro.estilo} />
 
       <ProximoPasso missao={missao} linguagem={linguagem} aulas={aulas} />
 
